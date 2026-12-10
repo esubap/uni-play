@@ -1,0 +1,784 @@
+{
+  "app": {
+    "name": "Uni Play",
+    "tagline": "Taphadhu. Wal qunnami. Dorgomi. Gammadi.",
+    "subtitle": "Waltajjii tapha hawaasaa kan barattoonniifi miseensonni itti wal qunnaman, taphoota waliin taphatan, haasa'anii fi afeerraa bunaa ykn shaayii walii ergan.",
+    "stageBadge": "v1.0 Xumurameera · Sadarkaan Hundi Qophii Dha",
+    "supabaseNotice": "Qindaa'inni Supabase amma iyyuu uni-play/.env keessatti hin guutamne. Galmeen kallattii fi kuusaan deetaa akka hojjetuuf VITE_SUPABASE_URL fi VITE_SUPABASE_ANON_KEY galchi."
+  },
+  "nav": {
+    "home": "Mana",
+    "games": "Wiirtuu Taphaa",
+    "social": "Maxxansa Hawaasaa",
+    "chat": "Haasawa",
+    "leaderboard": "Gabatee Sadarkaa",
+    "dashboard": "Daashboordii",
+    "profile": "Piroofaayilii",
+    "settings": "Qindaa'ina",
+    "admin": "Bulchiinsa",
+    "login": "Seeni",
+    "register": "Akkaawuntii Uumi",
+    "logout": "Ba'i",
+    "menu": "Baafata",
+    "closeMenu": "Baafata cufi"
+  },
+  "theme": {
+    "label": "Bifa",
+    "dark": "Bifa Dukkanaa",
+    "light": "Bifa Ifaa",
+    "switchToDark": "Gara bifa dukkanaatti jijjiiri",
+    "switchToLight": "Gara bifa ifaatti jijjiiri",
+    "darkDescription": "Duubbee cuquliisa dukkanaa miidhagina halluu dhiilgee fi vaayooleetii waliin.",
+    "lightDescription": "Duubbee adii qulqulluu kaardii daalacha salphaa fi halluu dhiilgee/cuquliisaa waliin."
+  },
+  "language": {
+    "label": "Afaan",
+    "select": "Afaan waltajjichaa filadhu",
+    "instantSwitch": "Osootti hin ba'in yeroodhuma sana jijjiirama; filannoon kees ni kuufama.",
+    "en": "English",
+    "am": "አማርኛ",
+    "om": "Afaan Oromoo"
+  },
+  "hero": {
+    "badge": "Waltajjii Tapha Hawaasaa Yuunivarsiitii",
+    "titleStart": "Waliin taphadhu,",
+    "titleHighlight": "mooraa keessatti wal qunnami.",
+    "description": "Hiriyootaa fi barattoota daree waliin taphoota namoota hedduu 7 irratti dorgomi, gabatee sadarkaa irra ol ba'i, kallattiin haasa'i, akkasumas fedhiidhaan afeerraa bunaa, shaayii, cuunfaa ykn nyaata salphaa ergi.",
+    "ctaPlay": "Wiirtuu Taphaa Daawwadhu",
+    "ctaRegister": "Uni Playtti Makami",
+    "statGames": "Taphoota Taphataman 7",
+    "statLanguages": "Afaanota Guutuu 3",
+    "statCommunity": "Galmee Hundaaf Banaa"
+  },
+  "features": {
+    "sectionTitle": "Waan hundi tapha michoomaaf qophaa'e",
+    "sectionSubtitle": "Salphaa, haqa qabeessaa fi walitti dhufeenya dhugaatiif kan ijaarame — imeeliin yuunivarsiitii dirqama miti.",
+    "items": {
+      "games": {
+        "title": "Taphoota Dhugaa Namoota Hedduu 7",
+        "description": "XO, Dhagaa Waraqaa Maqasii, Afur Wal Qabsiisi, Daamaa fi Cheezii irraa hanga Tilmaama Lakkoofsa dijiitii-2 fi Dorgommii Herregaa gaaffii 10 qabuutti."
+      },
+      "results": {
+        "title": "Bu'aa Qixa Cinaan Mul'atu",
+        "description": "Taphni hundi piroofaayilii taphattootaa dhugaa, kaardii Moo'ataa / Moo'atamaa / Qixa ifaa ta'e fi gaaffii irra deebiin taphachuu agarsiisa."
+      },
+      "social": {
+        "title": "Haasawa, Maxxansaa fi Afeerraa",
+        "description": "Maxxansa qooddadhu, hiriyootaaf kallattiin ergaa ergi, akkasumas fedhiidhaan afeerraa bunaa, shaayii, cuunfaa ykn nyaata salphaa ergi."
+      },
+      "multilingual": {
+        "title": "English, አማርኛ fi Afaan Oromoo",
+        "description": "Yeroo barbaaddetti akkaawuntii kee osoo hin cufin afaanota sadan gidduutti salphaatti jijjiiri."
+      }
+    }
+  },
+  "games": {
+    "sectionTitle": "Wiirtuu Taphaa",
+    "sectionSubtitle": "Seeraa fi haala taphaa ilaaluuf tapha filadhu. Dorgommiin kallattii Sadarkaa 5–7 keessatti jalqaba.",
+    "viewAll": "Taphoota 7 Hunda Ilaali",
+    "filterAll": "Taphoota Hunda",
+    "filterStrategy": "Tarsiimoo",
+    "filterQuick": "Tapha Ariifataa",
+    "filterBrain": "Sammuu fi Herrega",
+    "players": {
+      "twoPlayer": "Taphattoota 2",
+      "soloOrTwo": "Taphattoota 1–2"
+    },
+    "categories": {
+      "strategy": "Tarsiimoo",
+      "quick": "Tapha Ariifataa",
+      "brain": "Sammuu fi Herrega"
+    },
+    "stageReady": "Sadarkaa {{stage}}f karoorfame",
+    "previewRules": "Seera Ilaali",
+    "hideRules": "Seera Dhoksi",
+    "rulesLabel": "Akkaataa Taphaa",
+    "featuredBadge": "Filatamaa",
+    "playNow": "Amma Taphadhu",
+    "liveBadge": "Qophii",
+    "hangoutBannerTitle": "Haala Tapha Michoomaa Mooraa (Fedhiidhaan)",
+    "hangoutBannerBody": "Gammachuu fi walitti dhufeenyaaf taphadhaa! Tapha osoo hin jalqabin dura, kan moo'atame nama moo'ateef mooraa alatti Buna, Shaayii, Ertib ykn Nyaata fedhiidhaan akka afeeru waliigaluu dandeessu.",
+    "cardScenario": "Haala Taphaa: Kan moo'atame mooraa alatti Buna, Shaayii, Ertib ykn Nyaata fedhiidhaan afeera!",
+    "lobbyTreatLabel": "Haala Afeerraa Taphaa (Filannoo fi Fedhiin)",
+    "treatJustFun": "Gammachuu Qofaaf",
+    "catalog": {
+      "ticTacToe": {
+        "title": "Tiik Taak Too (XO)",
+        "description": "Dorgommii gabatee 3×3 beekamaa. Mallattoo X ykn O sadii dalgaan, olka'aa ykn qaxxaamuraan hiriirsi.",
+        "rules": "Taphattoonni lama dabareedhaan X fi O gabatee 3×3 irra kaa'u. Kan dura sadii walitti aansuun hiriirse ni moo'ata; yoo manni 9 hundi guute qixa ta'a."
+      },
+      "rockPaperScissors": {
+        "title": "Dhagaa Waraqaa Maqasii",
+        "description": "Filannoo dhokataa erga taphattoonni lamaanuu mirkaneessanii booda waliin mul'atu.",
+        "rules": "Marsaa hunda keessatti Dhagaa, Waraqaa ykn Maqasii filadhu. Dhagaan Maqasii moo'a, Maqasiin Waraqaa moo'a, Waraqaan ammoo Dhagaa moo'a."
+      },
+      "connectFour": {
+        "title": "Afur Wal Qabsiisi (Connect Four)",
+        "description": "Diiskii halluu qaban gabatee 7×6 keessatti buusuun morkataa kee dura afur wal qabsiisi.",
+        "rules": "Taphattoonni dabareedhaan diiskii tarree gadii keessatti buusu. Kan dura dalgaan, olka'aa ykn qaxxaamuraan afur wal qabsiise ni moo'ata."
+      },
+      "checkers": {
+        "title": "Daamaa (Checkers)",
+        "description": "Tapha tarsiimoo qaxxaamuraa tarkaanfii seera qabeessa, nyaachuu, mootii ta'uu fi moo'ataa adda baasuu qabu.",
+        "rules": "Meeyiiwwan sanduuqa dukkanaa irra qaxxaamuraan sochoosi. Meeyii morkataa irra utaaluun nyaadhu, tarree dhumaa yoo geessu mootii godhi."
+      },
+      "chess": {
+        "title": "Cheezii (Chess)",
+        "description": "Cheezii guutuu seera mirkanaa'een, check, checkmate fi stalemate adda baasuu danda'u.",
+        "rules": "Seera Cheezii idilee: castling, en passant, guddina pawn, check, checkmate fi qixa bahuu."
+      },
+      "numberGuessing": {
+        "title": "Tilmaama Lakkoofsaa",
+        "description": "Tapha tilmaama lakkoofsa dijiitii 1 fi dijiitii 2 salphaa fi bashannansiisaa gorsa Olka'aa / Gadi aanaa waliin.",
+        "rules": "Lakkoofsa dhokataa dijiitii 1 ykn 2 (gonkumaa 99 ol hin taane) gorsa 'Baay'ee Olka'aa' ykn 'Baay'ee Gadi aanaa' fayyadamuun tilmaami."
+      },
+      "mathChallenge": {
+        "title": "Dorgommii Herregaa",
+        "description": "Dorgommii herregaa sammuu gaaffii 10 (+, −, ×, ÷) filannoo A–D fi gaaffii wal fakkaataa taphattoota lamaaniif.",
+        "rules": "Taphattoonni lamaanuu gaaffii wal fakkaataa 10 tartiiba tokkoon lakkoofsa dijiitii 1 fi 2 fayyadamuun filannoo A–D keessaa deebisu. Qabxii olaanaa kan qabu ni moo'ata."
+      }
+    }
+  },
+  "profilePreview": {
+    "title": "Kaardii Taphataa",
+    "subtitle": "Tapha hunda keessatti maqaan galmaa'e dhugaa, suuraan piroofaayilii fi ragaan taphaa mirkanaa'e ni mul'ata.",
+    "guestTitle": "Piroofaayilii Taphataa Kee Uumi",
+    "guestHandle": "@maqaa_fayyadamaa",
+    "guestUniversity": "Akkaawuntii Imeelii OTPn Mirkanaa'e",
+    "guestDepartment": "Taphoota taphadhu, qabxii argadhu, badhaasota bani",
+    "viewProfile": "Piroofaayilii Ilaali",
+    "wins": "Moo'icha",
+    "losses": "Moo'atamuu",
+    "draws": "Qixa",
+    "points": "Qabxii"
+  },
+  "treats": {
+    "badge": "Afeerraa Mooraa Fedhiirratti Hundaa'e",
+    "title": "Hiriyoota Buna, Shaayii, Cuunfaa ykn Nyaata Salphaaf Afeeri",
+    "description": "Afeerraan hawaasaa Uni Play irraa yeroo hunda fedhiidhaani — tapha moo'atamuun eenyuun iyyuu waan tokko akka bitu dirqama hin uumu.",
+    "coffee": "Buna",
+    "tea": "Shaayii",
+    "juice": "Cuunfaa",
+    "snacks": "Nyaata Salphaa"
+  },
+  "roadmap": {
+    "title": "Adeemsa Ijaarsaa",
+    "subtitle": "Uni Play sadarkaa sadarkaan ijaaramaa fi qoratamaa jira.",
+    "completed": "Xumurameera",
+    "upcoming": "Kan Dhufu",
+    "currentStage": "Sadarkaan 11 Hundi Xumuramaniiru — Taphoota 7, Hiriyoota, Haasawa, Maxxansa & Bulchiinsa"
+  },
+  "pages": {
+    "comingSoonBadge": "Sadarkaa {{stage}}f karoorfame",
+    "backHome": "Gara Manaatti Deebi'i",
+    "auth": {
+      "title": "Akkaawuntii fi Mirkaneessa Imeelii OTP",
+      "description": "Galmeen imeelii Supabase dhugaa mirkaneessa OTP dijiitii 6, seenuu fi deebisa jecha darbii waliin Sadarkaa 2 keessatti hojjetama."
+    },
+    "social": {
+      "title": "Maxxansa Hawaasaa fi Afeerraa",
+      "description": "Maxxansi mooraa, yaadawwan, deebiiwwan fi afeerraan fedhii Bunaa / Shaayii / Cuunfaa / Nyaata Salphaa Sadarkaa 10 keessatti ijaaramu."
+    },
+    "chat": {
+      "title": "Haasawa Kallattii fi Hiriyoota",
+      "description": "Ergaa dhuunfaa, mallattoo barreessuu, haala dubbifamuu fi tapha hiriyootaa Sadarkaa 9 keessatti dhufu."
+    },
+    "leaderboard": {
+      "title": "Gabatee Sadarkaa fi Badhaasota",
+      "description": "Sadarkaan torbanii, ji'aa, yeroo hundaa fi tapha dhuunfaa bu'aa taphaa mirkanaa'een Sadarkaa 8–10 keessatti dhufu."
+    },
+    "profile": {
+      "title": "Piroofaayilii Taphataa fi Ragaalee",
+      "description": "Gulaallii piroofaayilii, olkaa'iinsa suuraa Supabase Storage fi seenaan taphaa Sadarkaa 3 keessatti ijaaramu."
+    },
+    "admin": {
+      "title": "Wiirtuu Bulchiinsaa fi To'annoo",
+      "description": "To'annoon fayyadamtootaa gahee irratti hundaa'e, gamaaggamni gabaasaa, beeksisoonni fi galmeen gochaa Sadarkaa 4 keessatti ijaaramu."
+    },
+    "settings": {
+      "title": "Filannoo fi Mijataa",
+      "description": "Amma bifa waltajjichaa fi afaan itti fayyadamtu jijjiiri. Filannoon kee biraawuzerii kee keessatti ni kuufama."
+    },
+    "notFound": {
+      "title": "Fuulli Hin Argamne",
+      "description": "Fuulli ati barbaaddu hin jiru ykn gara biraatti geeffameera."
+    }
+  },
+  "footer": {
+    "tagline": "Taphadhu. Wal qunnami. Dorgomi. Gammadi.",
+    "note": "Pirojektii barumsaa dhuunfaa React, TypeScript, Tailwind CSS, i18next fi Supabase fayyadamuun ijaarame.",
+    "privacyNote": "Galmee hundaaf banaa · Lakkoofsi bilbilaa hin barbaachisu · Afeerraa hawaasaa fedhii qofaan.",
+    "contactUs": "Nu Quunnamaa"
+  },
+  "auth": {
+    "tabs": {
+      "login": "Seeni",
+      "register": "Akkaawuntii Uumi"
+    },
+    "setupWarningTitle": "Wal Qabsiisni Supabase Barbaachisaadha",
+    "setupWarningBody": "Imeelii OTP dhugaa qoruuf VITE_SUPABASE_URL fi VITE_SUPABASE_ANON_KEY gara uni-play/.env galchiitii iskiriiptii SQL Sadarkaa 2 hojii irra oolchi.",
+    "login": {
+      "title": "Baga gara Uni Play deebite",
+      "subtitle": "Daashboordii kee fi taphoota argachuuf imeelii fi jecha darbii keetiin seeni.",
+      "submit": "Seeni",
+      "signingIn": "Seenaa jira...",
+      "forgotLink": "Jecha darbii dagattee?",
+      "noAccount": "Uni Playtti haaraadhaa?",
+      "createAccountLink": "Akkaawuntii uumi"
+    },
+    "register": {
+      "title": "Akkaawuntii Uni Play kee uumi",
+      "subtitle": "Barattootaa fi hawaasa hundaaf banaadha — imeeliin yuunivarsiitii ykn lakkoofsi bilbilaa hin barbaachisu.",
+      "submit": "Koodii Mirkaneessaa Ergi",
+      "submitting": "Akkaawuntiin uumamaa jira...",
+      "alreadyHave": "Duraan akkaawuntii qabdaa?",
+      "signInLink": "Seeni"
+    },
+    "fields": {
+      "fullName": "Maqaa Guutuu",
+      "fullNamePlaceholder": "Maqaa guutuu kee galchi",
+      "username": "Maqaa Fayyadamaa Addaa",
+      "usernamePlaceholder": "Maqaa fayyadamaa addaa filadhu",
+      "usernameHint": "Arfiilee 3–24: qubee xiqqaa, lakkoofsota fi _ qofa.",
+      "usernameAvailable": "Maqaan fayyadamaa kun ni argama",
+      "usernameChecking": "Mirkaneessaa jira...",
+      "email": "Teessoo Imeelii",
+      "emailPlaceholder": "Teessoo imeelii kee galchi",
+      "password": "Jecha Darbii",
+      "passwordPlaceholder": "Yoo xiqqaate arfiilee 8 qubee fi lakkoofsa waliin",
+      "confirmPassword": "Jecha Darbii Mirkaneessi",
+      "confirmPasswordPlaceholder": "Jecha darbii kee irra deebi'ii galchi",
+      "university": "Yuunivarsiitii / Hawaasa",
+      "universityPlaceholder": "Fkn Yuunivarsiitii Finfinnee",
+      "department": "Muummee / Damee Barnootaa",
+      "departmentPlaceholder": "Fkn Saayinsii Kompiitaraa",
+      "academicYear": "Waggaa Barnootaa",
+      "avatarOptional": "Suuraa Piroofaayilii (Filannoo)",
+      "avatarHint": "JPG, PNG ykn WebP hanga 2 MB. Yoo duwwaa dhiiste mallattoon qubee maqaa ni mul'ata.",
+      "choosePhoto": "Suuraa Filadhu",
+      "removePhoto": "Haqi"
+    },
+    "years": {
+      "year1": "Waggaa 1ffaa",
+      "year2": "Waggaa 2ffaa",
+      "year3": "Waggaa 3ffaa",
+      "year4": "Waggaa 4ffaa",
+      "year5": "Waggaa 5ffaa+",
+      "postgrad": "Digirii Lammaffaa+",
+      "community": "Barataa Miti / Hawaasa"
+    },
+    "otp": {
+      "title": "Imeelii kee mirkaneessi",
+      "subtitle": "Koodii mirkaneessaa dijiitii 6 gara {{email}} ergame galchi.",
+      "codeLabel": "Koodii Mirkaneessaa Dijiitii 6",
+      "verify": "Mirkaneessi & Itti Fufi",
+      "verifying": "Koodiin mirkanaa'aa jira...",
+      "resend": "Koodii OTP Irra Deebi'ii Ergi",
+      "resending": "Ergaa jira...",
+      "resendCountdown": "Irra deebi'uuf sekondii {{seconds}} eegi",
+      "resendSuccess": "Koodiin mirkaneessaa dijiitii 6 haaraan gara imeelii keetti ergameera.",
+      "verifiedSuccess": "Imeeliin mirkanaa'eera! Daashboordiin kee banamaa jira...",
+      "backToAuth": "Imeelii biraa fayyadami",
+      "tip": "Sanduuqa ergaa fi Spam kee ilaali. Qophii Confirm Signup Supabase keessatti {{ .Token }} jiraachuu mirkaneessi."
+    },
+    "forgot": {
+      "title": "Jecha darbii kee haaromsi",
+      "subtitle": "Koodii ykn geessituu deebisaa argachuuf imeelii galmaa'e galchi.",
+      "send": "Imeelii Deebisaa Ergi",
+      "sending": "Imeelii ergaa jira...",
+      "sentNotice": "Qajeelfamni deebisaa gara {{email}} ergameera. Koodii deebisaa dijiitii 6 armaan gadiitti galchi ykn geessituu imeelii keessaa cuqaasi.",
+      "recoveryCodeLabel": "Koodii Deebisaa Dijiitii 6",
+      "verifyRecovery": "Koodii Deebisaa Mirkaneessi",
+      "backToLogin": "Gara Seensaatti Deebi'i"
+    },
+    "reset": {
+      "title": "Jecha darbii haaraa filadhu",
+      "subtitle": "Imeeliin kee mirkanaa'eera. Jecha darbii haaraa kee armaan gadiitti galchi.",
+      "newPassword": "Jecha Darbii Haaraa",
+      "confirmNewPassword": "Jecha Darbii Haaraa Mirkaneessi",
+      "submit": "Jecha Darbii Haaraa Olkaa'i",
+      "saving": "Haaromsaa jira...",
+      "success": "Jechi darbii milkaa'inaan haaromfameera! Amma jecha darbii haaraan seenuu dandeessa.",
+      "noSession": "Fuula kana geessituu imeelii deebisaa irraa bani ykn dura koodii OTP deebisaa mirkaneessi."
+    },
+    "errors": {
+      "fullNameInvalid": "Maaloo maqaa guutuu kee galchi (arfiilee 2–80).",
+      "usernameInvalid": "Maqaan fayyadamaa qubee xiqqaa, lakkoofsota ykn _ qofa (3–24) ta'uu qaba.",
+      "usernameTaken": "Maqaan fayyadamaa kun qabameera. Maaloo kan biraa filadhu.",
+      "emailInvalid": "Maaloo teessoo imeelii sirrii galchi.",
+      "passwordWeak": "Jechi darbii yoo xiqqaate arfiilee 8 ta'ee qubee fi lakkoofsa qabaachuu qaba.",
+      "passwordsMismatch": "Jechi darbii wal hin simu.",
+      "universityRequired": "Maaloo maqaa yuunivarsiitii ykn hawaasa keetii galchi.",
+      "departmentRequired": "Maaloo muummee ykn damee keetii galchi.",
+      "avatarInvalidType": "Suuraan JPG, PNG fi WebP qofatu hayyamama.",
+      "avatarTooLarge": "Guddinni suuraa 2 MB caaluu hin qabu.",
+      "avatarUploadFailed": "Suuraa piroofaayilii olkaa'uun hin danda'amne. Kuusaan avatars qophaa'uu mirkaneessi.",
+      "avatarRemoveFailed": "Suuraa piroofaayilii amma haquun hin danda'amne.",
+      "otpIncomplete": "Maaloo dijiitii 6 hunda galchi.",
+      "otpInvalid": "Koodiin mirkaneessaa sirrii miti. Irra deebi'ii mirkaneessi.",
+      "otpExpired": "Yeroon koodii kanaa darbeera. Haaraa argachuuf Irra Deebi'ii Ergi cuqaasi.",
+      "rateLimited": "Yaalii baay'ee taasisteetta. Maaloo xiqqoo eegii yaali.",
+      "emailNotConfirmed": "Imeeliin kee amma iyyuu hin mirkanoofne. Koodii dijiitii 6 galchi ykn irra deebi'ii ergi.",
+      "invalidCredentials": "Imeeliin ykn jechi darbii sirrii miti.",
+      "emailAlreadyRegistered": "Imeeliin kun duraan galmaa'eera. Seenuu yaali.",
+      "accountSuspended": "Akkaawuntiin kee yeroof dhaabameera. Bulchaa qunnami.",
+      "accountBanned": "Akkaawuntiin kun dhorkameera.",
+      "samePassword": "Maaloo jecha darbii haaraa isa duraanii irraa adda ta'e filadhu.",
+      "databaseSetupIncomplete": "Qindaa'inni kuusaa deetaa hin xumuramne (gabateen profiles ykn check_username_available hir'ateera). Maaloo SQL Sadarkaa 2 guutuu Supabase keessatti hojii irra oolchi.",
+      "emailDeliveryFailed": "Supabase imeelii mirkaneessaa erguu hin dandeenye. Qindaa'ina Imeelii / SMTP Supabase Auth mirkaneessi.",
+      "signupsDisabled": "Galmeen imeelii qindaa'ina Supabase Authentication keessatti cufameera.",
+      "emailConfirmDisabled": "Mirkaneessi Imeelii OTP Supabase keessatti cufameera. Gara Supabase -> Authentication -> Providers -> Email deemiitii 'Confirm email' bani, akkasumas unka Confirm signup keessatti {{ .Token }} dabali.",
+      "supabaseNotConfigured": "Supabase amma iyyuu uni-play/.env keessatti hin qindoofne.",
+      "unknown": "Dogoggorri uumameera. Maaloo irra deebi'ii yaali."
+    }
+  },
+  "dashboard": {
+    "welcome": "Baga nagaan dhufte, {{name}}",
+    "subtitle": "Wiirtuu dhuunfaa Uni Play keetii — piroofaayilii mooraa, ragaalee taphaa fi geessituuwwan ariifataa ilaali.",
+    "accountActive": "Akkaawuntii Hojii Irra Jiru",
+    "profileMissing": "Imeeliin kee mirkanaa'eera, piroofaayiliin kee qophaa'aa jira. Yoo yeroodhumaan mul'achuu baate Haaromsi cuqaasi.",
+    "refresh": "Piroofaayilii Haaromsi",
+    "quickActions": "Tarkaanfii Ariifataa",
+    "openGames": "Taphoota 7 Ilaali",
+    "editSettings": "Bifaa fi Afaan",
+    "profileStageNote": "Gulaalliin piroofaayilii guutuu fi to'annoon suuraa Sadarkaa 3 keessatti dhufu.",
+    "academicInfo": "Odeeffannoo Mooraa fi Barnootaa",
+    "statsSummary": "Cuunfaa Taphaa",
+    "roleLabel": "Gahee",
+    "totalGames": "Taphoota Waliigalaa",
+    "winRate": "Dhibbeentaa Moo'ichaa",
+    "editProfile": "Piroofaayilii Gulaali",
+    "completeProfileTip": "Hiriyoonni tapha keessatti salphaatti akka si adda baasaniif ibsa gabaabaa ykn suuraa dabali.",
+    "syncedPreference": "Akkaawuntii kee keessatti olkaa'ameera."
+  },
+  "profile": {
+    "title": "Piroofaayilii Koo",
+    "subtitle": "Kaardii mooraa, suuraa piroofaayilii, ibsa dhuunfaa fi badhaasota kee bulchi.",
+    "avatarTitle": "Suuraa Piroofaayilii",
+    "avatarHint": "JPG, PNG ykn WebP hanga 2 MB. Suuraan ofumaan xiqqeeffama.",
+    "uploadAvatar": "Suuraa Olkaa'i",
+    "changeAvatar": "Suuraa Jijjiiri",
+    "removeAvatar": "Suuraa Haqi",
+    "uploading": "Olkaa'aa jira...",
+    "avatarUpdated": "Suuraan piroofaayilii haaromfameera!",
+    "avatarRemoved": "Suuraan haqameera. Mallattoon qubee maqaa ni mul'ata.",
+    "detailsTitle": "Odeeffannoo Piroofaayilii",
+    "bioLabel": "Ibsa Dhuunfaa (Filannoo)",
+    "bioPlaceholder": "Taphoota jaallattu, fedhii barnootaa ykn garee mooraa kee qooddadhu...",
+    "bioCounter": "Arfiilee {{count}}/300",
+    "saveChanges": "Jijjiirama Olkaa'i",
+    "saving": "Olkaa'aa jira...",
+    "savedSuccess": "Piroofaayiliin milkaa'inaan haaromfameera!",
+    "notFoundTitle": "Taphataan Hin Argamne",
+    "notFoundDesc": "Piroofaayiliin @{{username}} jedhamu hin argamne.",
+    "memberSince": "Miseensa bara {{date}}"
+  },
+  "achievements": {
+    "title": "Badhaasota",
+    "subtitle": "Bu'aa taphoota mirkanaa'anii fi hirmaannaa hawaasaa irraa ofumaan kennamu.",
+    "earnedCount": "{{total}} keessaa {{earned}} banameera",
+    "unlocked": "Banameera",
+    "locked": "Hin banamne",
+    "pointsBadge": "+{{points}} qabxii",
+    "items": {
+      "first_victory": {
+        "title": "Moo'icha Jalqabaa",
+        "description": "Uni Play irratti tapha namoota hedduu jalqabaa kee moo'i."
+      },
+      "five_wins": {
+        "title": "Moo'icha Shan",
+        "description": "Moo'icha taphaa mirkanaa'e 5 galmeessi."
+      },
+      "ten_wins": {
+        "title": "Moo'icha Kudhan",
+        "description": "Moo'icha taphaa mirkanaa'e 10 galmeessi."
+      },
+      "xo_champion": {
+        "title": "Shaampiyoona XO",
+        "description": "Tapha Tiik Taak Too (XO) yeroo 5 moo'i."
+      },
+      "math_champion": {
+        "title": "Shaampiyoona Herregaa",
+        "description": "Dorgommii Herregaa gaaffii 10 qabu deebii sirrii 8 ol galmeessuun moo'i."
+      },
+      "chess_champion": {
+        "title": "Shaampiyoona Cheezii",
+        "description": "Tapha Cheezii idilee 3 moo'i."
+      },
+      "social_connector": {
+        "title": "Wal Qunnamsiisaa Hawaasaa",
+        "description": "Hiriyoota 3 horadhuutii afeerraa bunaa/shaayii ergi ykn fudhadhu."
+      }
+    }
+  },
+  "admin": {
+    "badge": "Wiirtuu Hojjettootaa Eegamaa",
+    "title": "Daashboordii Bulchiinsaa fi To'annoo",
+    "subtitle": "Akkaawuntii fayyadamtootaa bulchi, gabaasota gamaaggami, beeksisoota maxxansi fi galmee gochaa to'adhu.",
+    "accessDeniedTitle": "Hayyamni Bulchiinsaa Barbaachisaadha",
+    "accessDeniedDesc": "Fuulli kun akkaawuntii Moderator, Admin fi Super Admin qofaaf eeyyamame. Gaheen kee ammaa: {{role}}.",
+    "promoteHint": "Yeroo jalqabaaf akkaawuntii kee gara Super Adminitti guddisuuf SQL kana Supabase SQL Editor keessatti hojii irra oolchi:",
+    "tabs": {
+      "overview": "Cuunfaa",
+      "users": "Fayyadamtoota",
+      "reports": "Gabaasota",
+      "announcements": "Beeksisoota",
+      "logs": "Galmee Gochaa"
+    },
+    "stats": {
+      "totalUsers": "Fayyadamtoota Waliigalaa",
+      "activeUsers": "Akkaawuntii Hojii Irra Jiru",
+      "suspendedUsers": "Yeroof Dhaabame",
+      "bannedUsers": "Dhorkame",
+      "openReports": "Gabaasota Banaa",
+      "activeAnnouncements": "Beeksisoota Hojii Irra Jiran"
+    },
+    "overviewNoteTitle": "Sochii Taphaa fi Eegumsa Iccitii",
+    "overviewNoteBody": "Ragaan sochii taphaa yeroo taphoonni Sadarkaa 5–8 keessatti jalqaban ofumaan mul'ata. Bulchitoonni imeelii deebisa jecha darbii erguu danda'u; garuu jechi darbii fi imeeliin dhuunfaa gonkumaa hin mul'atan.",
+    "users": {
+      "searchPlaceholder": "Maqaa, @username ykn yuunivarsiitiin barbaadi...",
+      "allRoles": "Gahee Hunda",
+      "allStatuses": "Haala Hunda",
+      "viewProfile": "Piroofaayilii Ilaali",
+      "suspend": "Yeroof Dhaabi",
+      "ban": "Dhorki",
+      "restore": "Deebisi",
+      "sendRecovery": "Deebisa Jecha Darbii Ergi",
+      "recoverySent": "Imeeliin deebisa jecha darbii @{{username}}f ergameera.",
+      "recoveryEdgeError": "Imeelii erguun hin danda'amne. Edge Function admin-password-recovery Supabase keessatti fe'amuu mirkaneessi.",
+      "reasonPrompt": "Sababa to'annoo (filannoo, galmee keessatti kuufama):",
+      "statusUpdated": "Haalli akkaawuntii haaromfameera.",
+      "roleUpdated": "Gaheen fayyadamaa haaromfameera.",
+      "selfActionBlocked": "Gahee ykn haala akkaawuntii mataa keetii jijjiiruu hin dandeessu.",
+      "empty": "Fayyadamaan walsimu hin argamne."
+    },
+    "roles": {
+      "user": "Fayyadamaa",
+      "moderator": "Moodereetara",
+      "admin": "Bulchaa",
+      "super_admin": "Suppar Bulchaa"
+    },
+    "statuses": {
+      "active": "Hojii Irra",
+      "suspended": "Yeroof Dhaabame",
+      "banned": "Dhorkame"
+    },
+    "reports": {
+      "all": "Hunda",
+      "open": "Banaa",
+      "reviewing": "Gamaaggamaa Jira",
+      "resolved": "Furameera",
+      "dismissed": "Cufameera",
+      "reportedBy": "Kan gabaase @{{username}}",
+      "targetUser": "Irratti gabaafame: @{{username}}",
+      "notePlaceholder": "Yaada furmaataa dabali (filannoo)...",
+      "updated": "Haalli gabaasaa haaromfameera.",
+      "empty": "Kutaalee kana keessa gabaasni hin jiru.",
+      "submitTitle": "Gabaasa Dhiyeessi",
+      "submitPlaceholder": "Rakkoo ykn cabsa seeraa ibsi...",
+      "submitButton": "Gabaasa Ergi",
+      "submitSuccess": "Gabaasni kee gara bulchitootaatti ergameera."
+    },
+    "announcements": {
+      "createTitle": "Beeksisa Haaraa",
+      "titleLabel": "Mata Duree Beeksisa",
+      "titlePlaceholder": "Fkn Dorgommii Cheezii fi Herregaa Sanbataa!",
+      "bodyLabel": "Ergaa",
+      "bodyPlaceholder": "Taphattoota Uni Play hundaaf beeksisa ifaa barreessi...",
+      "publish": "Beeksisa Maxxansi",
+      "publishing": "Maxxansaa jira...",
+      "created": "Beeksisni maxxanfameera.",
+      "active": "Mul'ataa",
+      "inactive": "Dhokataa",
+      "toggleActive": "Mul'isi",
+      "toggleHide": "Dhoksi",
+      "delete": "Haqi",
+      "empty": "Beeksisni uumame amma iyyuu hin jiru.",
+      "bannerTitle": "Beeksisa Mooraa"
+    },
+    "logs": {
+      "empty": "Gochii bulchiinsaa galmaa'e amma iyyuu hin jiru.",
+      "actor": "Raawwataa",
+      "action": "Gocha",
+      "target": "Kaayyoo",
+      "date": "Yeroo"
+    }
+  },
+  "matchResult": {
+    "title": "Bu'aa Taphaa",
+    "winner": "MOO'ATAA (WINNER)",
+    "loser": "MOO'ATAMAA (LOSER)",
+    "draw": "QIXA (DRAW)",
+    "duration": "Yeroo Fudhate",
+    "playAgain": "Irra Deebi'ii Taphadhu",
+    "rematch": "Irra Deebi'anii Taphachuu",
+    "rematchAccepted": "Irra Deebii Fudhatameera",
+    "waitingRematchOpponent": "Irra deebiin gaafatameera — morkataan kee hanga fudhatutti eegaa jira...",
+    "opponentWantsRematch": "Morkataan kee irra deebii barbaada! Fudhachuuf cuqaasi.",
+    "rematchStarting": "Lamaanuu walii galaniiru! Taphni haaraan jalqabamaa jira...",
+    "viewDetails": "Bal'ina Bu'aa Ilaali",
+    "returnToCenter": "Gara Wiirtuu Taphaatti Deebi'i",
+    "inviteTreat": "Buna / Shaayii / Ertib / Nyaataaf Afeeri"
+  },
+  "lobby": {
+    "multiplayerTitle": "Kutaa Namoota Hedduu",
+    "createRoom": "Kutaa Taphaa Uumi",
+    "codePlaceholder": "KOODII KUTAA",
+    "joinByCode": "Koodiin Seeni",
+    "playPractice": "Tapha Kophaa / Shaakala",
+    "openRooms": "Kutaalee Banaa Eegaa Jiran",
+    "refresh": "Haaromsi",
+    "noOpenRooms": "Amma kutaan banaa hin jiru. Tokko uumiitii koodicha qoodi!",
+    "join": "Makami",
+    "rejoin": "Deebi'ii Seeni",
+    "signInForMultiplayer": "Piroofaayilii dhugaa fi seenaa taphaa waliin taphachuuf seeni. Yookaan tapha shaakalaa armaan gadii yaali!",
+    "waitingOpponent": "Morkataan hanga makamuutti eegaa jira...",
+    "roomCodeLabel": "Koodii Kutaa",
+    "copyCode": "Koodii Garagalchi",
+    "copied": "Garagalfameera!",
+    "forfeitMatch": "Ba'i / Dhiisi",
+    "cancelRoom": "Kutaa Haqi",
+    "backToLobby": "Gara Kutaaleetti Deebi'i",
+    "matchHistory": "Seenaa Taphaa Dhihoo",
+    "noHistory": "Taphni xumurame amma iyyuu hin galmoofne.",
+    "botName": "Uni Play Bootii",
+    "guestName": "Taphataa Keessummaa",
+    "vs": "VS"
+  },
+  "xo": {
+    "yourTurn": "Dabaree Kee ({{mark}})",
+    "opponentTurn": "Dabaree {{name}} ({{mark}}) eegaa jira...",
+    "paused": "Taphni Dhaabameera",
+    "pause": "Dhaabi",
+    "resume": "Itti Fufi",
+    "restart": "Irra Deebi'ii Jalqabi",
+    "markLabel": "Mallattoo",
+    "movesStat": "Tarkaanfii Taphatame",
+    "winSummary": "{{name}} mallattoo sadii walitti aanse!",
+    "drawSummary": "Gabateen moo'ataa malee guutameera."
+  },
+  "rps": {
+    "roundsLabel": "Haala Marsaa",
+    "bestOf": "{{count}} keessaa",
+    "roundProgress": "Marsaa {{current}} / {{total}}",
+    "chooseMove": "Filannoo kee filadhu:",
+    "rock": "Dhagaa",
+    "paper": "Waraqaa",
+    "scissors": "Maqasii",
+    "lockedIn": "Filannoon kee qabameera! {{name}} eegaa jira...",
+    "opponentLocked": "{{name}} filannoo isaa galcheera.",
+    "roundsWon": "Marsaa Moo'atame",
+    "roundHistory": "Bu'aa Marsaawwanii",
+    "roundLabel": "Marsaa {{round}}",
+    "roundDraw": "Qixa",
+    "roundWinner": "{{name}} marsicha moo'ate"
+  },
+  "connect4": {
+    "yourTurn": "Dabaree Kee — Diiskii buusi",
+    "opponentTurn": "{{name}} eegaa jira...",
+    "discColor": "Halluu",
+    "purpleDisc": "Dhiilgee",
+    "blueDisc": "Cuquliisa",
+    "movesStat": "Diiskii Taphatame",
+    "dropColumn": "Tarree {{col}} keessatti buusi"
+  },
+  "checkers": {
+    "yourTurn": "Dabaree Kee",
+    "opponentTurn": "{{name}} eegaa jira...",
+    "mustJump": "Irra deebiin utaali! Meeyii filatameen ammas nyaadhu.",
+    "piecesLeft": "Meeyii Hafe",
+    "purplePieces": "Dhiilgee",
+    "bluePieces": "Cuquliisa"
+  },
+  "chess": {
+    "white": "Adii",
+    "black": "Gurraacha",
+    "colorLabel": "Halluu",
+    "inCheck": "CHECK!",
+    "checkmate": "Checkmate",
+    "stalemate": "Stalemate (Qixa)",
+    "drawReason": "Qixa ({{reason}})",
+    "yourTurn": "Dabaree Kee ({{color}})",
+    "opponentTurn": "{{name}} ({{color}}) eegaa jira...",
+    "moveHistory": "Tarkaanfiiwwan",
+    "choosePromotion": "Guddina Pawn Filadhu:",
+    "resign": "Harka Kennadhu"
+  },
+  "guess": {
+    "rangeTitle": "Daangaa Lakkoofsaa (Dijiitii 1–2 Qofa)",
+    "currentRange": "Daangaa Ammaa: {{min}} – {{max}}",
+    "attemptsLeft": "Carraa Hafe: {{left}} / {{max}}",
+    "inputLabel": "Lakkoofsa dijiitii 1 ykn 2 (1–99) galchi",
+    "submit": "Tilmaami",
+    "invalidNumber": "Maaloo lakkoofsa guutuu 1 hanga 99 qofa galchi.",
+    "tooLow": "Baay'ee Gadi Aanaa!",
+    "tooHigh": "Baay'ee Olka'aa!",
+    "correct": "Sirrii!",
+    "secretRevealed": "Lakkoofsi Dhokataan: {{secret}}",
+    "guessesCount": "Tilmaama Taasifame",
+    "yourTurn": "Dabaree Tilmaamaa Keeti",
+    "opponentTurn": "Tilmaama {{name}} eegaa jira...",
+    "attemptsLog": "Seenaa Tilmaamaa"
+  },
+  "math": {
+    "questionProgress": "Gaaffii {{current}} / {{total}}",
+    "scoreStat": "Qabxii (10 keessaa)",
+    "correctCount": "{{count}} / 10 sirrii",
+    "incorrectCount": "{{count}} / 10 dogoggora",
+    "waitingOpponentFinish": "Gaaffii 10 hunda deebisteetta! {{name}} hanga xumurutti eegaa jira ({{done}} / 10)...",
+    "opponentProgress": "Adeemsa {{name}}: {{done}} / 10",
+    "immediateFeedback": "Deebii tokko tokko booda bu'aa agarsiisi",
+    "correctBadge": "Sirrii (+1 qabxii)",
+    "incorrectBadge": "Dogoggora (0 qabxii)",
+    "reviewTitle": "Gamaaggama Deebii Taphaa Boodaa",
+    "yourAnswer": "Deebii Kee",
+    "opponentAnswer": "Deebii {{name}}",
+    "correctAnswer": "Deebii Sirrii",
+    "nextQuestion": "Gaaffii Itti Aanu",
+    "submitAnswer": "Deebii Galchi"
+  },
+  "leaderboard": {
+    "title": "Gabatee Sadarkaa",
+    "subtitle": "Sadarkaan bu'aa taphoota mirkanaa'an qofa irraa herregama.",
+    "weekly": "Torbanii",
+    "monthly": "Ji'aa",
+    "allTime": "Yeroo Hunda",
+    "allGames": "Taphoota Hunda",
+    "rank": "Sadarkaa",
+    "player": "Taphataa",
+    "wins": "M",
+    "losses": "K",
+    "draws": "Q",
+    "total": "Tapha",
+    "winRate": "Moo'icha %",
+    "points": "Qabxii",
+    "empty": "Yeroo kana keessatti taphni mirkanaa'e amma iyyuu hin jiru.",
+    "signInHint": "Gabatee sadarkaa ilaaluu fi dorgomuuf seeni."
+  },
+  "matches": {
+    "title": "Seenaa Taphaa",
+    "subtitle": "Taphoota xumuraman hunda ilaali, bu'aa cinaan qoradhu ykn irra deebii gaafadhu.",
+    "navLabel": "Taphoota",
+    "filterAllOutcomes": "Bu'aa Hunda",
+    "filterWins": "Moo'icha",
+    "filterLosses": "Moo'atamuu",
+    "filterDraws": "Qixa",
+    "viewMatch": "Bu'aa Ilaali",
+    "notFound": "Bu'aan taphichaa hin argamne.",
+    "scoreLabel": "Qabxii Taphaa",
+    "backToHistory": "Gara Seenaa Taphaatti Deebi'i",
+    "telemetryTitle": "Sochii Taphootaa",
+    "totalSessions": "Kutaawwan Waliigalaa",
+    "activeNow": "Hojii Irra / Eegaa Jira",
+    "completedMatches": "Taphoota Xumuraman",
+    "practiceNote": "Asitti kan galmaa'u tapha namoota lamaa taphataa galmaa'e biraa waliin xumurame qofa."
+  },
+  "matchmaking": {
+    "randomTitle": "Barbaacha Morkataa Ariifataa",
+    "findOpponent": "Morkataa Barbaadi",
+    "searching": "Morkataa barbaadaa jira...",
+    "cancelSearch": "Barbaacha Haqi",
+    "inviteFriend": "Hiriyaa Afeeri"
+  },
+  "friends": {
+    "title": "Hiriyootaa fi Barbaacha",
+    "searchPlaceholder": "Barattoota @username ykn maqaan barbaadi...",
+    "addFriend": "Hiriyaa Godhadhu",
+    "requested": "Gaaffiin Ergameera",
+    "accept": "Fudhadhu",
+    "decline": "Dhiisi",
+    "remove": "Haqi",
+    "block": "Dhorki",
+    "unblock": "Dhorkaa Kaasi",
+    "message": "Ergaa",
+    "inviteGame": "Taphaaf Afeeri",
+    "incoming": "Gaaffii Hiriyyummaa Dhufe",
+    "outgoing": "Gaaffii Hiriyyummaa Ergame",
+    "discoverAll": "Taphattoota Galmaa'an",
+    "myFriends": "Hiriyoota Koo",
+    "blockedList": "Fayyadamtoota Dhorkaman",
+    "noFriends": "Hiriyoonni amma iyyuu hin dabalamne. Bitaa irraa taphataa filadhu!",
+    "noResults": "Taphataan walsimu hin argamne.",
+    "inviteSent": "Afeerraan taphaa gara {{name}} ergameera!"
+  },
+  "chat": {
+    "title": "Haasawaa fi Hiriyoota",
+    "subtitle": "Ergaa dhuunfaa kallattiin ergadhuu hiriyoota taphaaf afeeri — lakkoofsi bilbilaa hin barbaachisu.",
+    "conversations": "Haasawawwan",
+    "noConversations": "Haasawni amma iyyuu hin jiru. Gadi irraa taphataa filadhu ykn hiriyoota barbaadi!",
+    "selectChat": "Ergaa barreessuuf haasawa ykn taphataa filadhu.",
+    "findPlayersBtn": "Taphattoota Barbaadii Hiriyoota Dabali",
+    "quickPlayers": "Taphattoota Galmaa'an Waliin Haasawa Jalqabi",
+    "imageAttached": "Suuraan qophaa'eera",
+    "typing": "barreessaa jira...",
+    "messagePlaceholder": "Ergaa barreessi...",
+    "send": "Ergi",
+    "deletedMessage": "Ergaan haqameera",
+    "deleteMessage": "Haqi",
+    "reportUser": "Gabaasi",
+    "reportPrompt": "Sababa fayyadamaa/ergaa kana gabaastuuf:",
+    "reportSent": "Gabaasni kee gara bulchitootaatti ergameera.",
+    "attachImage": "Suuraa dabali (filannoo)"
+  },
+  "social": {
+    "title": "Maxxansa Hawaasaa fi Afeerraa Mooraa",
+    "subtitle": "Yeroo mooraa qooddadhu, yaada kenni, akkasumas fedhiidhaan afeerraa bunaa, shaayii, cuunfaa ykn nyaata salphaa ergi.",
+    "tabFeed": "Maxxansa Hawaasaa",
+    "tabInvites": "Afeerraa Fedhii",
+    "postPlaceholder": "Moo'icha taphaa, boqonnaa qo'annoo ykn ergaa michoomaa qooddadhu...",
+    "addPhoto": "Suuraa Dabali",
+    "publishPost": "Maxxansi",
+    "publishing": "Maxxansaa jira...",
+    "deletePost": "Haqi",
+    "commentPlaceholder": "Yaada barreessi...",
+    "commentSubmit": "Deebisi",
+    "noPosts": "Maxxansi amma iyyuu hin jiru. Jalqabaa ta'i!",
+    "reactions": {
+      "like": "Jaalladhe",
+      "love": "Jaalala",
+      "gg": "GG",
+      "fire": "Gaarii"
+    },
+    "invites": {
+      "voluntaryNotice": "Afeerraan hundi 100% fedhiidhaan qofa — tapha moo'atamuun eenyuun iyyuu waan tokko akka bitu dirqama hin uumu. Bakka jireenyaa dhuunfaa gonkumaa hin qoodin.",
+      "sendTitle": "Afeerraa Fedhii Ergi",
+      "recipientLabel": "Hiriyaa ykn Taphataa Filadhu",
+      "categoryLabel": "Gosa",
+      "categories": {
+        "coffee": "Buna",
+        "tea": "Shaayii",
+        "juice": "Cuunfaa",
+        "snacks": "Ertib / Nyaata Salphaa",
+        "food": "Nyaata / Laaqana",
+        "other": "Kan Biraa"
+      },
+      "messageLabel": "Ergaa (Filannoo)",
+      "messagePlaceholder": "Fkn Taphni cheezii gaarii ture! Booda shaayii dhugnaa?",
+      "timeLabel": "Guyyaa fi Yeroo Yaadame",
+      "timePlaceholder": "Fkn Boru sa'aatii 10:00",
+      "placeLabel": "Bakka Walgahii Mooraa Waliigalaa (Uummataa)",
+      "placePlaceholder": "Fkn Kaaffee Mana Kitaabaa / Bakka Boqonnaa Barattootaa",
+      "sendBtn": "Afeerraa Ergi",
+      "sentSuccess": "Afeerraan ergameera!",
+      "received": "Afeerraa Siif Dhufe",
+      "sent": "Afeerraa Ergame",
+      "empty": "Afeerraan amma iyyuu hin jiru.",
+      "statuses": {
+        "pending": "Eegaa Jira",
+        "accepted": "Fudhatameera",
+        "declined": "Didameera",
+        "cancelled": "Haqameera",
+        "completed": "Xumurameera"
+      },
+      "accept": "Fudhadhu",
+      "decline": "Dhiisi",
+      "cancel": "Haqi",
+      "complete": "Xumurameera Jedhi"
+    }
+  },
+  "notifications": {
+    "title": "Beeksisawwan",
+    "markAllRead": "Hunda akka dubbifametti mallatteessi",
+    "empty": "Beeksisni haaraan hin jiru!"
+  }
+}

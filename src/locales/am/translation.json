@@ -1,0 +1,784 @@
+{
+  "app": {
+    "name": "Uni Play",
+    "tagline": "ይጫወቱ። ይገናኙ። ይወዳደሩ። ይደሰቱ።",
+    "subtitle": "ተማሪዎችና አባላት የሚገናኙበት፣ ጨዋታዎችን የሚጫወቱበት፣ የሚወያዩበት እና ለቡና ወይም ለሻይ ግብዣ የሚላላኩበት የማህበራዊ ጨዋታ መድረክ።",
+    "stageBadge": "v1.0 ተጠናቋል · ሁሉም ደረጃዎች ዝግጁ",
+    "supabaseNotice": "የSupabase መለያዎች በuni-play/.env ውስጥ ገና አልተሞሉም። ቀጥታ ምዝገባን እና የመረጃ ቋትን ለማገናኘት VITE_SUPABASE_URL እና VITE_SUPABASE_ANON_KEY ያስገቡ።"
+  },
+  "nav": {
+    "home": "መነሻ",
+    "games": "የጨዋታ ማዕከል",
+    "social": "ማህበራዊ ምግብ",
+    "chat": "ውይይት",
+    "leaderboard": "የደረጃ ሰንጠረዥ",
+    "dashboard": "ዳሽቦርድ",
+    "profile": "መገለጫ",
+    "settings": "ቅንብሮች",
+    "admin": "አስተዳደር",
+    "login": "ይግቡ",
+    "register": "መለያ ይፍጠሩ",
+    "logout": "ውጣ",
+    "menu": "ዝርዝር",
+    "closeMenu": "ዝርዝር ዝጋ"
+  },
+  "theme": {
+    "label": "ገጽታ",
+    "dark": "ጨለማ ገጽታ",
+    "light": "ብሩህ ገጽታ",
+    "switchToDark": "ወደ ጨለማ ገጽታ ቀይር",
+    "switchToLight": "ወደ ብሩህ ገጽታ ቀይር",
+    "darkDescription": "ጥቁር ሰማያዊ መደብ ከሐምራዊ እና ቫዮሌት ማድመቂያዎች ጋር።",
+    "lightDescription": "ንጹህ ነጭ መደብ ከቀላል ግራጫ ካርዶች እና ሐምራዊ/ሰማያዊ ማድመቂያዎች ጋር።"
+  },
+  "language": {
+    "label": "ቋንቋ",
+    "select": "የበይነገጽ ቋንቋ ይምረጡ",
+    "instantSwitch": "ሳይወጡ ወዲያውኑ ይቀየራል፤ ምርጫዎም ይቀመጣል።",
+    "en": "English",
+    "am": "አማርኛ",
+    "om": "Afaan Oromoo"
+  },
+  "hero": {
+    "badge": "የዩኒቨርሲቲ ማህበራዊ ጨዋታ መድረክ",
+    "titleStart": "አብረው ይጫወቱ፣",
+    "titleHighlight": "በግቢ ውስጥ ይገናኙ።",
+    "description": "ከክፍል ጓደኞችና ወዳጆች ጋር 7 አዝናኝ እና አእምሮ አጎልባች ጨዋታዎችን ይወዳደሩ፣ በደረጃ ሰንጠረዥ ይውጡ፣ በቀጥታ ይወያዩ እንዲሁም በፈቃደኝነት ለቡና፣ ሻይ፣ ጁስ ወይም መክሰስ ይጋብዙ።",
+    "ctaPlay": "የጨዋታ ማዕከሉን ይመልከቱ",
+    "ctaRegister": "Uni Play ይቀላቀሉ",
+    "statGames": "7 የሚጫወቱ ጨዋታዎች",
+    "statLanguages": "3 ሙሉ ቋንቋዎች",
+    "statCommunity": "ለሁሉም ክፍት ምዝገባ"
+  },
+  "features": {
+    "sectionTitle": "ለወዳጃዊ ጨዋታ የተዘጋጀ ሁሉን አቀፍ መድረክ",
+    "sectionSubtitle": "ለቀላልነት፣ ለፍትሃዊነት እና ለእውነተኛ ግንኙነት የተገነባ — የዩኒቨርሲቲ ኢሜይል አያስፈልግም።",
+    "items": {
+      "games": {
+        "title": "7 እውነተኛ የጋራ ጨዋታዎች",
+        "description": "ከኤክስ-ኦ፣ ድንጋይ ወረቀት መቀስ፣ አራት አገናኝ፣ ዳማ እና ቼዝ እስከ ባለ ሁለት አሃዝ ቁጥር ግመታ እና ባለ 10 ጥያቄ የሂሳብ ውድድር።"
+      },
+      "results": {
+        "title": "ግልጽ ጎን ለጎን ውጤቶች",
+        "description": "እያንዳንዱ ጨዋታ የተጫዋቾችን ትክክለኛ መገለጫ፣ ግልጽ የአሸናፊ / ተሸናፊ / እኩል ካርዶችን እና የድጋሚ ጨዋታ ጥያቄን ያሳያል።"
+      },
+      "social": {
+        "title": "ውይይት፣ ልጥፎች እና የግብዣ ጥሪዎች",
+        "description": "ልጥፎችን ያጋሩ፣ በቀጥታ መልዕክት ይላላኩ፣ እና በፈቃደኝነት ለቡና፣ ሻይ፣ ጁስ ወይም መክሰስ ግብዣ ይላኩ።"
+      },
+      "multilingual": {
+        "title": "English፣ አማርኛ እና Afaan Oromoo",
+        "description": "መገለጫዎን ሳይዘጉ በማንኛውም ጊዜ በሦስቱ ቋንቋዎች መካከል በቀላሉ ይቀያይሩ።"
+      }
+    }
+  },
+  "games": {
+    "sectionTitle": "የጨዋታ ማዕከል",
+    "sectionSubtitle": "ህጎቹን እና አጨዋወቱን ለማየት ጨዋታ ይምረጡ። ቀጥታ ግጥሚያዎች በደረጃ 5–7 ይጀምራሉ።",
+    "viewAll": "ሁሉንም 7 ጨዋታዎች ይመልከቱ",
+    "filterAll": "ሁሉም ጨዋታዎች",
+    "filterStrategy": "ስትራቴጂ",
+    "filterQuick": "ፈጣን ጨዋታ",
+    "filterBrain": "አእምሮ እና ሂሳብ",
+    "players": {
+      "twoPlayer": "2 ተጫዋቾች",
+      "soloOrTwo": "1–2 ተጫዋቾች"
+    },
+    "categories": {
+      "strategy": "ስትራቴጂ",
+      "quick": "ፈጣን ጨዋታ",
+      "brain": "አእምሮ እና ሂሳብ"
+    },
+    "stageReady": "ለደረጃ {{stage}} የታቀደ",
+    "previewRules": "ህጎችን ይመልከቱ",
+    "hideRules": "ህጎችን ደብቅ",
+    "rulesLabel": "አጨዋወት",
+    "featuredBadge": "ልዩ",
+    "playNow": "አሁን ይጫወቱ",
+    "liveBadge": "ዝግጁ",
+    "hangoutBannerTitle": "የጓደኝነት የጨዋታ ሁኔታ (በፈቃደኝነት)",
+    "hangoutBannerBody": "ለደስታ እና ለመቀራረብ ይጫወቱ! ከመጀመርዎ በፊት የተሸነፈው ለአሸናፊው ከግቢ ውጭ ቡና፣ ሻይ፣ እርጥብ ወይም ምግብ በፈቃደኝነት እንዲጋብዝ መስማማት ይችላሉ።",
+    "cardScenario": "የጨዋታ ሁኔታ፦ የተሸነፈው ከግቢ ውጭ ቡና፣ ሻይ፣ እርጥብ ወይም ምግብ በፈቃደኝነት ይጋብዛል!",
+    "lobbyTreatLabel": "የጓደኝነት ግብዣ ምርጫ (አማራጭ እና በፈቃደኝነት)",
+    "treatJustFun": "ለደስታ ብቻ",
+    "catalog": {
+      "ticTacToe": {
+        "title": "ኤክስ-ኦ (Tic Tac Toe)",
+        "description": "ታዋቂው የ3×3 ፍልሚያ። ሦስት X ወይም O በአግድም፣ በቁም ወይም በሰያፍ ያስተካክሉ።",
+        "rules": "ሁለት ተጫዋቾች በተራ X እና O በ3×3 ሰሌዳ ላይ ያስቀምጣሉ። መጀመሪያ ሦስት ተከታታይ ምልክት ያገኘ ያሸንፋል፤ ቦታው ሙሉ በሙሉ ከተሞላ እኩል ይሆናል።"
+      },
+      "rockPaperScissors": {
+        "title": "ድንጋይ ወረቀት መቀስ",
+        "description": "ሁለቱም ተጫዋቾች ምርጫቸውን ካስገቡ በኋላ በአንድ ጊዜ የሚታይ ፈጣን ጨዋታ።",
+        "rules": "በእያንዳንዱ ዙር ድንጋይ፣ ወረቀት ወይም መቀስ ይምረጡ። ድንጋይ መቀስን፣ መቀስ ወረቀትን፣ ወረቀት ደግሞ ድንጋይን ያሸንፋል።"
+      },
+      "connectFour": {
+        "title": "አራት አገናኝ (Connect Four)",
+        "description": "ባለቀለም ዲስኮችን ወደ 7×6 ሰሌዳ በመጣል ከተጋጣሚዎ በፊት አራት በተከታታይ ያገናኙ።",
+        "rules": "ተጫዋቾች በተራ ዲስኮችን በአምዶች ውስጥ ይጥላሉ። በአግድም፣ በቁም ወይም በሰያፍ አራት ያገናኘ ያሸንፋል።"
+      },
+      "checkers": {
+        "title": "ዳማ (Checkers)",
+        "description": "ህጋዊ የሰያፍ እንቅስቃሴዎች፣ መብላት፣ ንጉሥ መሆን እና የአሸናፊነት መለያ ያለው ጨዋታ።",
+        "rules": "ቁርጥራጮችን በጥቁር ካሬዎች ላይ በሰያፍ ያንቀሳቅሱ። የተጋጣሚ ቁርጥራጮችን በመዝለል ይብሉ እና መጨረሻ ረድፍ ሲደርሱ ንጉሥ ያድርጉ።"
+      },
+      "chess": {
+        "title": "ቼዝ (Chess)",
+        "description": "በትክክለኛ የቼዝ ህጎች፣ ቼክ፣ ቼክሜት እና እኩል መሆን ማረጋገጫ የተገነባ ሙሉ ጨዋታ።",
+        "rules": "መደበኛ የቼዝ ህጎች፦ ካስሊንግ፣ ኢን ፓሳንት፣ የፓውን እድገት፣ ቼክ፣ ቼክሜት እና የአቻ ውጤት።"
+      },
+      "numberGuessing": {
+        "title": "ቁጥር ግመታ",
+        "description": "ቀላል እና አዝናኝ ባለ 1-አሃዝ እና ባለ 2-አሃዝ ቁጥር ግመታ ከፍ/ዝቅ ፍንጮች ጋር።",
+        "rules": "ከ99 የማይበልጠውን የተደበቀ ባለ 1 ወይም 2 አሃዝ ቁጥር 'በጣም ከፍ ያለ' ወይም 'በጣም ዝቅ ያለ' በሚሉ ፍንጮች ይገምቱ።"
+      },
+      "mathChallenge": {
+        "title": "የሂሳብ ውድድር",
+        "description": "10 የአእምሮ ሂሳብ ጥያቄዎች (+፣ −፣ ×፣ ÷) ከA–D ምርጫዎች ጋር ለሁለቱም ተጫዋቾች በተመሳሳይ ቅደም ተከተል።",
+        "rules": "ሁለቱም ተጫዋቾች ተመሳሳይ 10 ጥያቄዎችን በተመሳሳይ ቅደም ተከተል (A–D) ይመልሳሉ። ከ10 ብዙ ያገኘ ያሸንፋል፤ እኩል ከሆኑ አቻ ይሆናል።"
+      }
+    }
+  },
+  "profilePreview": {
+    "title": "የተጫዋች ካርድ",
+    "subtitle": "በእያንዳንዱ ጨዋታ የተጫዋቾች ትክክለኛ ስም፣ ፎቶ (ወይም የፊደል አርማ) እና የተረጋገጡ ውጤቶች ይታያሉ።",
+    "guestTitle": "የተጫዋች መገለጫዎን ይፍጠሩ",
+    "guestHandle": "@የተጠቃሚ_ስም",
+    "guestUniversity": "በኢሜይል OTP የተረጋገጠ መለያ",
+    "guestDepartment": "ጨዋታዎችን ይጫወቱ፣ ነጥብ ያግኙ እና ሽልማቶችን ይክፈቱ",
+    "viewProfile": "መገለጫ ይመልከቱ",
+    "wins": "ድሎች",
+    "losses": "ሽንፈቶች",
+    "draws": "አቻ",
+    "points": "ነጥቦች"
+  },
+  "treats": {
+    "badge": "በፈቃደኝነት የሚላኩ የግብዣ ጥሪዎች",
+    "title": "ጓደኞችን ለቡና፣ ሻይ፣ ጁስ ወይም መክሰስ ይጋብዙ",
+    "description": "በUni Play ላይ የሚላኩ ግብዣዎች ሁልጊዜ በፈቃደኝነት ብቻ ናቸው — በጨዋታ መሸነፍ ማንንም የመጋበዝ ግዴታ አይጥልበትም።",
+    "coffee": "ቡና",
+    "tea": "ሻይ",
+    "juice": "ጁስ",
+    "snacks": "መክሰስ"
+  },
+  "roadmap": {
+    "title": "የግንባታ ሂደት",
+    "subtitle": "Uni Play በደረጃ እየተገነባ እና እየተፈተነ ነው።",
+    "completed": "ተጠናቋል",
+    "upcoming": "ቀጣይ",
+    "currentStage": "ሁሉም 11 ደረጃዎች ተጠናቀዋል — 7 ጨዋታዎች፣ ጓደኞች፣ ውይይት፣ ምግብ፣ ግብዣ እና አስተዳደር"
+  },
+  "pages": {
+    "comingSoonBadge": "ለደረጃ {{stage}} የታቀደ",
+    "backHome": "ወደ መነሻ ተመለስ",
+    "auth": {
+      "title": "መለያ እና የኢሜይል OTP ማረጋገጫ",
+      "description": "ትክክለኛ የSupabase ኢሜይል ምዝገባ ከባለ 6-አሃዝ OTP ማረጋገጫ፣ መግቢያ እና የይለፍ ቃል መልሶ ማግኛ ጋር በደረጃ 2 ይገነባል።"
+    },
+    "social": {
+      "title": "ማህበራዊ ምግብ እና የግብዣ ጥሪዎች",
+      "description": "ልጥፎች፣ አስተያየቶች፣ ምላሾች እና በፈቃደኝነት የሚላኩ የቡና / ሻይ / ጁስ / መክሰስ ግብዣዎች በደረጃ 10 ይገነባሉ።"
+    },
+    "chat": {
+      "title": "ቀጥታ ውይይት እና ጓደኞች",
+      "description": "የግል መልዕክቶች፣ የመጻፍ ምልክቶች፣ የተነበበ ሁኔታ እና የጓደኛ ጨዋታ ግብዣዎች በደረጃ 9 ይመጣሉ።"
+    },
+    "leaderboard": {
+      "title": "የደረጃ ሰንጠረዥ እና ሽልማቶች",
+      "description": "ሳምንታዊ፣ ወርሃዊ፣ አጠቃላይ እና በየጨዋታው የተከፋፈሉ ደረጃዎች በደረጃ 8–10 ይገነባሉ።"
+    },
+    "profile": {
+      "title": "የተጫዋች መገለጫ እና ውጤቶች",
+      "description": "የመገለጫ ማስተካከያ፣ የፎቶ መጫኛ (Supabase Storage) እና የግጥሚያ ታሪክ በደረጃ 3 ይገነባሉ።"
+    },
+    "admin": {
+      "title": "የአስተዳዳሪ መቆጣጠሪያ ገጽ",
+      "description": "በሚና የተጠበቀ የተጠቃሚ አስተዳደር፣ የሪፖርት ግምገማ፣ ማስታወቂያዎች እና የድርጊት መዝገቦች በደረጃ 4 ይዘጋጃሉ።"
+    },
+    "settings": {
+      "title": "ምርጫዎች እና ተደራሽነት",
+      "description": "ገጽታዎን እና የበይነገጽ ቋንቋዎን አሁኑኑ ይቀይሩ። ምርጫዎችዎ በአሳሽዎ ውስጥ ይቀመጣሉ።"
+    },
+    "notFound": {
+      "title": "ገጹ አልተገኘም",
+      "description": "የፈለጉት ገጽ የለም ወይም ወደ ሌላ ቦታ ተዛውሯል።"
+    }
+  },
+  "footer": {
+    "tagline": "ይጫወቱ። ይገናኙ። ይወዳደሩ። ይደሰቱ።",
+    "note": "በReact፣ TypeScript፣ Tailwind CSS፣ i18next እና Supabase የተገነባ የግል የመማሪያ ፕሮጀክት።",
+    "privacyNote": "ለሁሉም ክፍት ምዝገባ · ስልክ ቁጥር አያስፈልግም · በፈቃደኝነት የሚላኩ ግብዣዎች ብቻ።",
+    "contactUs": "ያግኙን"
+  },
+  "auth": {
+    "tabs": {
+      "login": "ይግቡ",
+      "register": "መለያ ይፍጠሩ"
+    },
+    "setupWarningTitle": "የSupabase ግንኙነት ያስፈልጋል",
+    "setupWarningBody": "ቀጥታ የኢሜይል OTP ምዝገባን ለመሞከር VITE_SUPABASE_URL እና VITE_SUPABASE_ANON_KEY በuni-play/.env ውስጥ ያስገቡ እንዲሁም የደረጃ 2 SQL ስክሪፕቱን ያሂዱ።",
+    "login": {
+      "title": "እንኳን ወደ Uni Play በደህና ተመለሱ",
+      "subtitle": "ወደ ዳሽቦርድዎ እና ጨዋታዎች ለመግባት ኢሜይልዎን እና የይለፍ ቃልዎን ያስገቡ።",
+      "submit": "ይግቡ",
+      "signingIn": "በመግባት ላይ...",
+      "forgotLink": "የይለፍ ቃል ረሱ?",
+      "noAccount": "ለUni Play አዲስ ነዎት?",
+      "createAccountLink": "መለያ ይፍጠሩ"
+    },
+    "register": {
+      "title": "የUni Play መለያዎን ይፍጠሩ",
+      "subtitle": "ለተማሪዎች እና ለሁሉም ክፍት — የዩኒቨርሲቲ ኢሜይልም ሆነ ስልክ ቁጥር አያስፈልግም።",
+      "submit": "የማረጋገጫ ኮድ ላክ",
+      "submitting": "መለያ በመፍጠር ላይ...",
+      "alreadyHave": "ከዚህ በፊት መለያ አለዎት?",
+      "signInLink": "ይግቡ"
+    },
+    "fields": {
+      "fullName": "ሙሉ ስም",
+      "fullNamePlaceholder": "ሙሉ ስምዎን ያስገቡ",
+      "username": "ልዩ የተጠቃሚ ስም",
+      "usernamePlaceholder": "ልዩ የተጠቃሚ ስም ይምረጡ",
+      "usernameHint": "ከ3–24 ቁምፊዎች፦ ትናንሽ የእንግሊዝኛ ፊደላት፣ ቁጥሮች እና _ ብቻ።",
+      "usernameAvailable": "ይህ የተጠቃሚ ስም ይገኛል",
+      "usernameChecking": "በመፈተሽ ላይ...",
+      "email": "የኢሜይል አድራሻ",
+      "emailPlaceholder": "የኢሜይል አድራሻዎን ያስገቡ",
+      "password": "የይለፍ ቃል",
+      "passwordPlaceholder": "ቢያንስ 8 ቁምፊዎች ከፊደል እና ቁጥር ጋር",
+      "confirmPassword": "የይለፍ ቃል ያረጋግጡ",
+      "confirmPasswordPlaceholder": "የይለፍ ቃልዎን በድጋሚ ያስገቡ",
+      "university": "ዩኒቨርሲቲ / ማህበረሰብ",
+      "universityPlaceholder": "ለምሳሌ አዲስ አበባ ዩኒቨርሲቲ",
+      "department": "ትምህርት ክፍል / መስክ",
+      "departmentPlaceholder": "ለምሳሌ ኮምፒውተር ሳይንስ",
+      "academicYear": "የትምህርት ዓመት",
+      "avatarOptional": "የመገለጫ ፎቶ (አማራጭ)",
+      "avatarHint": "JPG፣ PNG ወይም WebP እስከ 2 MB። ባዶ ከተዉት የስም ፊደል አርማ ይታያል።",
+      "choosePhoto": "ፎቶ ይምረጡ",
+      "removePhoto": "አስወግድ"
+    },
+    "years": {
+      "year1": "1ኛ ዓመት",
+      "year2": "2ኛ ዓመት",
+      "year3": "3ኛ ዓመት",
+      "year4": "4ኛ ዓመት",
+      "year5": "5ኛ ዓመት+",
+      "postgrad": "ድህረ ምረቃ",
+      "community": "ተማሪ ያልሆነ / ማህበረሰብ"
+    },
+    "otp": {
+      "title": "ኢሜይልዎን ያረጋግጡ",
+      "subtitle": "ወደ {{email}} የተላከውን ባለ 6-አሃዝ የማረጋገጫ ኮድ ያስገቡ።",
+      "codeLabel": "ባለ 6-አሃዝ የማረጋገጫ ኮድ",
+      "verify": "አረጋግጥ እና ቀጥል",
+      "verifying": "ኮዱን በማረጋገጥ ላይ...",
+      "resend": "OTP ኮድ በድጋሚ ላክ",
+      "resending": "በመላክ ላይ...",
+      "resendCountdown": "በድጋሚ ለመላክ {{seconds}} ሰከንድ ይጠብቁ",
+      "resendSuccess": "አዲስ ባለ 6-አሃዝ የማረጋገጫ ኮድ ወደ ኢሜይልዎ ተልኳል።",
+      "verifiedSuccess": "ኢሜይልዎ ተረጋግጧል! ዳሽቦርድዎ በመከፈት ላይ ነው...",
+      "backToAuth": "ሌላ ኢሜይል ይጠቀሙ",
+      "tip": "የገቢ መልዕክት እና የSpam አቃፊዎን ይመልከቱ። በSupabase Confirm Signup ቅጽ ውስጥ {{ .Token }} መካተቱን ያረጋግጡ።"
+    },
+    "forgot": {
+      "title": "የይለፍ ቃልዎን ይቀይሩ",
+      "subtitle": "የመልሶ ማግኛ ኮድ ወይም ማስፈንጠሪያ ለማግኘት የተመዘገቡበትን ኢሜይል ያስገቡ።",
+      "send": "የመልሶ ማግኛ ኢሜይል ላክ",
+      "sending": "በመላክ ላይ...",
+      "sentNotice": "የመልሶ ማግኛ መመሪያ ወደ {{email}} ተልኳል። ከዚህ በታች ባለ 6-አሃዝ ኮዱን ያስገቡ ወይም በኢሜይሉ ውስጥ ያለውን ማስፈንጠሪያ ይጫኑ።",
+      "recoveryCodeLabel": "ባለ 6-አሃዝ የመልሶ ማግኛ ኮድ",
+      "verifyRecovery": "የመልሶ ማግኛ ኮዱን አረጋግጥ",
+      "backToLogin": "ወደ መግቢያ ተመለስ"
+    },
+    "reset": {
+      "title": "አዲስ የይለፍ ቃል ይምረጡ",
+      "subtitle": "ኢሜይልዎ ተረጋግጧል። አዲሱን የይለፍ ቃልዎን ከዚህ በታች ያስገቡ።",
+      "newPassword": "አዲስ የይለፍ ቃል",
+      "confirmNewPassword": "አዲሱን የይለፍ ቃል ያረጋግጡ",
+      "submit": "አዲሱን የይለፍ ቃል አስቀምጥ",
+      "saving": "በማስቀመጥ ላይ...",
+      "success": "የይለፍ ቃልዎ በተሳካ ሁኔታ ተቀይሯል! አሁን በአዲሱ የይለፍ ቃል መግባት ይችላሉ።",
+      "noSession": "ይህን ገጽ ከኢሜይልዎ ማስፈንጠሪያ ይክፈቱ ወይም መጀመሪያ የመልሶ ማግኛ OTP ኮድዎን ያረጋግጡ።"
+    },
+    "errors": {
+      "fullNameInvalid": "እባክዎ ሙሉ ስምዎን ያስገቡ (2–80 ቁምፊዎች)።",
+      "usernameInvalid": "የተጠቃሚ ስም ከ3–24 ትናንሽ ፊደላት፣ ቁጥሮች ወይም _ ብቻ መሆን አለበት።",
+      "usernameTaken": "ይህ የተጠቃሚ ስም ተይዟል። እባክዎ ሌላ ይምረጡ።",
+      "emailInvalid": "እባክዎ ትክክለኛ የኢሜይል አድራሻ ያስገቡ።",
+      "passwordWeak": "የይለፍ ቃል ቢያንስ 8 ቁምፊዎች ሆኖ ፊደልና ቁጥር ማካተት አለበት።",
+      "passwordsMismatch": "የይለፍ ቃሎቹ አይመሳሰሉም።",
+      "universityRequired": "እባክዎ የዩኒቨርሲቲ ወይም የማህበረሰብ ስምዎን ያስገቡ።",
+      "departmentRequired": "እባክዎ የትምህርት ክፍልዎን ያስገቡ።",
+      "avatarInvalidType": "JPG፣ PNG እና WebP ምስሎች ብቻ ይፈቀዳሉ።",
+      "avatarTooLarge": "የምስሉ መጠን ከ2 MB መብለጥ የለበትም።",
+      "avatarUploadFailed": "የመገለጫ ፎቶዎን መጫን አልተቻለም። የavatars ማከማቻ መዘጋጀቱን ያረጋግጡ።",
+      "avatarRemoveFailed": "የመገለጫ ፎቶዎን አሁን ማስወገድ አልተቻለም።",
+      "otpIncomplete": "እባክዎ ሁሉንም 6 አሃዞች ያስገቡ።",
+      "otpInvalid": "የተሳሳተ የማረጋገጫ ኮድ ነው። እባክዎ አረጋግጠው እንደገና ይሞክሩ።",
+      "otpExpired": "የኮዱ ጊዜ አልፏል። አዲስ ለማግኘት 'OTP ኮድ በድጋሚ ላክ' ይጫኑ።",
+      "rateLimited": "በጣም ብዙ ሙከራዎች ተደርገዋል። እባክዎ ጥቂት ቆይተው ይሞክሩ።",
+      "emailNotConfirmed": "ኢሜይልዎ ገና አልተረጋገጠም። ባለ 6-አሃዝ ኮድዎን ያስገቡ ወይም በድጋሚ ይላኩ።",
+      "invalidCredentials": "ኢሜይሉ ወይም የይለፍ ቃሉ ትክክል አይደለም።",
+      "emailAlreadyRegistered": "ይህ ኢሜይል ቀድሞውኑ ተመዝግቧል። በምትኩ ለመግባት ይሞክሩ።",
+      "accountSuspended": "መለያዎ ለጊዜው ታግዷል። እባክዎ አስተዳዳሪን ያነጋግሩ።",
+      "accountBanned": "ይህ መለያ ታግዷል።",
+      "samePassword": "እባክዎ ከቀድሞው የተለየ አዲስ የይለፍ ቃል ይምረጡ።",
+      "databaseSetupIncomplete": "የመረጃ ቋት ማዋቀሪያው አልተሟላም (የprofiles ሰንጠረዥ ወይም check_username_available ተግባር ይጎድላል)። እባክዎ ሙሉውን የደረጃ 2 SQL በSupabase ውስጥ ያሂዱ።",
+      "emailDeliveryFailed": "Supabase የማረጋገጫ ኢሜይል መላክ አልቻለም። በSupabase Auth ውስጥ የኢሜይል/SMTP ቅንብሮችን ያረጋግጡ።",
+      "signupsDisabled": "በSupabase Authentication ቅንብር ውስጥ የኢሜይል ምዝገባ ተዘግቷል።",
+      "emailConfirmDisabled": "በSupabase ውስጥ የኢሜይል OTP ማረጋገጫ ጠፍቷል። ወደ Supabase -> Authentication -> Providers -> Email ሄደው 'Confirm email' የሚለውን ያብሩ፣ እንዲሁም በConfirm signup ቅጽ ውስጥ {{ .Token }} ያካትቱ።",
+      "supabaseNotConfigured": "Supabase በuni-play/.env ውስጥ ገና አልተዋቀረም።",
+      "unknown": "ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።"
+    }
+  },
+  "dashboard": {
+    "welcome": "እንኳን በደህና መጡ፣ {{name}}",
+    "subtitle": "የግል የUni Play ማዕከልዎ — መገለጫዎን፣ የጨዋታ ውጤቶችዎን እና ፈጣን አገናኞችን ይመልከቱ።",
+    "accountActive": "ንቁ መለያ",
+    "profileMissing": "ኢሜይልዎ ተረጋግጧል፤ መገለጫዎ በመዘጋጀት ላይ ነው። ወዲያውኑ ካልታየ 'አድስ' የሚለውን ይጫኑ።",
+    "refresh": "መገለጫ አድስ",
+    "quickActions": "ፈጣን እርምጃዎች",
+    "openGames": "7 ጨዋታዎችን ይመልከቱ",
+    "editSettings": "ገጽታ እና ቋንቋ",
+    "profileStageNote": "ሙሉ የመገለጫ ማስተካከያ እና የፎቶ አስተዳደር በደረጃ 3 ይመጣሉ።",
+    "academicInfo": "የዩኒቨርሲቲ እና ትምህርት መረጃ",
+    "statsSummary": "የጨዋታ ማጠቃለያ",
+    "roleLabel": "ሚና",
+    "totalGames": "ጠቅላላ ጨዋታዎች",
+    "winRate": "የማሸነፍ መጠን",
+    "editProfile": "መገለጫ አስተካክል",
+    "completeProfileTip": "ጓደኞችዎ በጨዋታዎች ውስጥ በቀላሉ እንዲለዩዎት አጭር መግለጫ ወይም ፎቶ ያክሉ።",
+    "syncedPreference": "በመለያዎ ውስጥ ተቀምጧል።"
+  },
+  "profile": {
+    "title": "የእኔ መገለጫ",
+    "subtitle": "የግል መገለጫ ካርድዎን፣ ፎቶዎን፣ መግለጫዎን እና ሽልማቶችዎን ያስተዳድሩ።",
+    "avatarTitle": "የመገለጫ ፎቶ",
+    "avatarHint": "JPG፣ PNG ወይም WebP እስከ 2 MB። ምስሎች በራስ-ሰር ይጨመቃሉ።",
+    "uploadAvatar": "ፎቶ ጫን",
+    "changeAvatar": "ፎቶ ቀይር",
+    "removeAvatar": "ፎቶ አስወግድ",
+    "uploading": "በመጫን ላይ...",
+    "avatarUpdated": "የመገለጫ ፎቶዎ ተዘምኗል!",
+    "avatarRemoved": "ፎቶው ተወግዷል። የስም ፊደል አርማ ይታያል።",
+    "detailsTitle": "የመገለጫ መረጃ",
+    "bioLabel": "አጭር መግለጫ (አማራጭ)",
+    "bioPlaceholder": "የሚወዷቸውን ጨዋታዎች፣ የትምህርት ፍላጎት ወይም የግቢ ክበብ ያጋሩ...",
+    "bioCounter": "{{count}}/300 ቁምፊዎች",
+    "saveChanges": "ለውጦችን አስቀምጥ",
+    "saving": "በማስቀመጥ ላይ...",
+    "savedSuccess": "መገለጫዎ በተሳካ ሁኔታ ተዘምኗል!",
+    "notFoundTitle": "ተጫዋች አልተገኘም",
+    "notFoundDesc": "ለ@{{username}} የተመዘገበ መገለጫ አልተገኘም።",
+    "memberSince": "አባል ከ {{date}}"
+  },
+  "achievements": {
+    "title": "ሽልማቶች",
+    "subtitle": "ከተረጋገጡ ግጥሚያዎች እና ከማህበረሰብ ተሳትፎ በራስ-ሰር የሚገኙ።",
+    "earnedCount": "ከ{{total}} {{earned}} ተከፍቷል",
+    "unlocked": "ተከፍቷል",
+    "locked": "ገና አልተከፈተም",
+    "pointsBadge": "+{{points}} ነጥብ",
+    "items": {
+      "first_victory": {
+        "title": "የመጀመሪያ ድል",
+        "description": "በUni Play ላይ የመጀመሪያውን የጋራ ጨዋታ ያሸንፉ።"
+      },
+      "five_wins": {
+        "title": "አምስት ድሎች",
+        "description": "5 የተረጋገጡ ድሎችን ያስመዝግቡ።"
+      },
+      "ten_wins": {
+        "title": "አስር ድሎች",
+        "description": "10 የተረጋገጡ ድሎችን ያስመዝግቡ።"
+      },
+      "xo_champion": {
+        "title": "የXO ሻምፒዮን",
+        "description": "በኤክስ-ኦ (XO) ጨዋታ 5 ጊዜ ያሸንፉ።"
+      },
+      "math_champion": {
+        "title": "የሂሳብ ሻምፒዮን",
+        "description": "ባለ 10 ጥያቄ የሂሳብ ውድድርን 8 እና ከዚያ በላይ በማግኘት ያሸንፉ።"
+      },
+      "chess_champion": {
+        "title": "የቼዝ ሻምፒዮን",
+        "description": "3 መደበኛ የቼዝ ግጥሚያዎችን ያሸንፉ።"
+      },
+      "social_connector": {
+        "title": "ማህበራዊ አገናኝ",
+        "description": "3 ጓደኞችን ያፍሩ እና የቡና/ሻይ ግብዣ ይላኩ ወይም ይቀበሉ።"
+      }
+    }
+  },
+  "admin": {
+    "badge": "የተጠበቀ የአስተዳዳሪ ገጽ",
+    "title": "የአስተዳደር እና ቁጥጥር ዳሽቦርድ",
+    "subtitle": "የተጠቃሚ መለያዎችን ያስተዳድሩ፣ ሪፖርቶችን ይገምግሙ፣ ማስታወቂያዎችን ያትሙ እና የድርጊት መዝገቦችን ይከታተሉ።",
+    "accessDeniedTitle": "የአስተዳዳሪ ፈቃድ ያስፈልጋል",
+    "accessDeniedDesc": "ይህ ገጽ ለModerator፣ Admin እና Super Admin መለያዎች ብቻ የተፈቀደ ነው። የአሁኑ ሚናዎ፦ {{role}}።",
+    "promoteHint": "መለያዎን ለመጀመሪያ ጊዜ ወደ Super Admin ለማሳደግ በSupabase SQL Editor ውስጥ ይህን SQL ያሂዱ፦",
+    "tabs": {
+      "overview": "አጠቃላይ እይታ",
+      "users": "ተጠቃሚዎች",
+      "reports": "ሪፖርቶች",
+      "announcements": "ማስታወቂያዎች",
+      "logs": "የድርጊት መዝገብ"
+    },
+    "stats": {
+      "totalUsers": "ጠቅላላ ተጠቃሚዎች",
+      "activeUsers": "ንቁ መለያዎች",
+      "suspendedUsers": "የታገዱ (ጊዜያዊ)",
+      "bannedUsers": "የታገዱ (ቋሚ)",
+      "openReports": "ክፍት ሪፖርቶች",
+      "activeAnnouncements": "ንቁ ማስታወቂያዎች"
+    },
+    "overviewNoteTitle": "የጨዋታ እንቅስቃሴ እና የግላዊነት ጥበቃ",
+    "overviewNoteBody": "የጨዋታ እንቅስቃሴ መረጃዎች ጨዋታዎቹ በደረጃ 5–8 ሲጀመሩ በራስ-ሰር ይታያሉ። አስተዳዳሪዎች የይለፍ ቃል መቀየሪያ ኢሜይል መላክ ይችላሉ፤ ነገር ግን የይለፍ ቃሎች እና የግል ኢሜይሎች በጭራሽ አይታዩም።",
+    "users": {
+      "searchPlaceholder": "በስም፣ @username ወይም ዩኒቨርሲቲ ይፈልጉ...",
+      "allRoles": "ሁሉም ሚናዎች",
+      "allStatuses": "ሁሉም ሁኔታዎች",
+      "viewProfile": "መገለጫ እይ",
+      "suspend": "ለጊዜው አግድ",
+      "ban": "በቋሚነት አግድ",
+      "restore": "መልስ",
+      "sendRecovery": "የይለፍ ቃል መልሶ ማግኛ ላክ",
+      "recoverySent": "ለ@{{username}} የይለፍ ቃል መቀየሪያ ኢሜይል ተልኳል።",
+      "recoveryEdgeError": "ኢሜይሉን መላክ አልተቻለም። admin-password-recovery Edge Function በSupabase ላይ መጫኑን ያረጋግጡ።",
+      "reasonPrompt": "የእርምጃው ምክንያት (አማራጭ፣ በመዝገብ ይቀመጣል)፦",
+      "statusUpdated": "የመለያው ሁኔታ ተዘምኗል።",
+      "roleUpdated": "የተጠቃሚው ሚና ተዘምኗል።",
+      "selfActionBlocked": "የራስዎን ሚና ወይም የመለያ ሁኔታ መቀየር አይችሉም።",
+      "empty": "ተዛማጅ ተጠቃሚዎች አልተገኙም።"
+    },
+    "roles": {
+      "user": "ተጠቃሚ",
+      "moderator": "ሞደሬተር",
+      "admin": "አድሚን",
+      "super_admin": "ሱፐር አድሚን"
+    },
+    "statuses": {
+      "active": "ንቁ",
+      "suspended": "ጊዜያዊ እገዳ",
+      "banned": "የታገደ"
+    },
+    "reports": {
+      "all": "ሁሉም",
+      "open": "ክፍት",
+      "reviewing": "በግምገማ ላይ",
+      "resolved": "ተፈቷል",
+      "dismissed": "ተዘግቷል",
+      "reportedBy": "ሪፖርት ያደረገው @{{username}}",
+      "targetUser": "ተከሳሽ፦ @{{username}}",
+      "notePlaceholder": "የግምገማ ማስታወሻ ያክሉ (አማራጭ)...",
+      "updated": "የሪፖርቱ ሁኔታ ተዘምኗል።",
+      "empty": "በዚህ ክፍል ውስጥ ምንም ሪፖርት የለም።",
+      "submitTitle": "ሪፖርት ያቅርቡ",
+      "submitPlaceholder": "ችግሩን ወይም የህግ ጥሰቱን ይግለጹ...",
+      "submitButton": "ሪፖርት ላክ",
+      "submitSuccess": "ሪፖርትዎ ለአስተዳዳሪዎች ተልኳል።"
+    },
+    "announcements": {
+      "createTitle": "አዲስ የመድረክ ማስታወቂያ",
+      "titleLabel": "የማስታወቂያ ርዕስ",
+      "titlePlaceholder": "ለምሳሌ የሳምንቱ መጨረሻ የቼዝ እና የሂሳብ ውድድር!",
+      "bodyLabel": "መልዕክት",
+      "bodyPlaceholder": "ለሁሉም የUni Play ተጫዋቾች ግልጽ ማስታወቂያ ይጻፉ...",
+      "publish": "ማስታወቂያውን አትም",
+      "publishing": "በማተም ላይ...",
+      "created": "ማስታወቂያው ታትሟል።",
+      "active": "ንቁ",
+      "inactive": "የተደበቀ",
+      "toggleActive": "አሳይ",
+      "toggleHide": "ደብቅ",
+      "delete": "ሰርዝ",
+      "empty": "ገና ምንም ማስታወቂያ አልተፈጠረም።",
+      "bannerTitle": "የግቢ ማስታወቂያ"
+    },
+    "logs": {
+      "empty": "ገና ምንም የአስተዳደር ድርጊት አልተመዘገበም።",
+      "actor": "ፈጻሚ",
+      "action": "ድርጊት",
+      "target": "ተቀባይ",
+      "date": "ሰዓት"
+    }
+  },
+  "matchResult": {
+    "title": "የግጥሚያ ውጤት",
+    "winner": "አሸናፊ (WINNER)",
+    "loser": "ተሸናፊ (LOSER)",
+    "draw": "አቻ (DRAW)",
+    "duration": "የፈጀው ጊዜ",
+    "playAgain": "እንደገና ይጫወቱ",
+    "rematch": "ድጋሚ ግጥሚያ",
+    "rematchAccepted": "ድጋሚ ግጥሚያ ተቀብለዋል",
+    "waitingRematchOpponent": "ድጋሚ ግጥሚያ ተጠይቋል — ተጋጣሚዎ እስኪቀበል በመጠበቅ ላይ...",
+    "opponentWantsRematch": "ተጋጣሚዎ ድጋሚ ግጥሚያ ጠይቋል! ለመቀበል 'ድጋሚ ግጥሚያ' የሚለውን ይጫኑ።",
+    "rematchStarting": "ሁለቱም ተስማምተዋል! አዲስ ግጥሚያ በመጀመር ላይ...",
+    "viewDetails": "ዝርዝር ውጤት እይ",
+    "returnToCenter": "ወደ ጨዋታ ማዕከል ተመለስ",
+    "inviteTreat": "ለቡና / ሻይ / እርጥብ / ምግብ ጋብዝ"
+  },
+  "lobby": {
+    "multiplayerTitle": "የጋራ መጫወቻ ክፍል",
+    "createRoom": "የጋራ ክፍል ፍጠር",
+    "codePlaceholder": "የክፍል ኮድ",
+    "joinByCode": "በኮድ ግባ",
+    "playPractice": "የብቻ / ልምምድ ሁነታ",
+    "openRooms": "ክፍት መጠበቂያ ክፍሎች",
+    "refresh": "አድስ",
+    "noOpenRooms": "በአሁኑ ጊዜ ክፍት ክፍል የለም። አዲስ ይፍጠሩና ኮዱን ያጋሩ!",
+    "join": "ተቀላቀል",
+    "rejoin": "ተመለስ",
+    "signInForMultiplayer": "ከጓደኞች ጋር በቀጥታ ለመጫወት እና ውጤት ለማስቀመጥ ይግቡ። አለበለዚያ የልምምድ ሁነታን መሞከር ይችላሉ!",
+    "waitingOpponent": "ተጋጣሚ እስኪገባ በመጠበቅ ላይ...",
+    "roomCodeLabel": "የክፍል ኮድ",
+    "copyCode": "ኮድ ቅዳ",
+    "copied": "ተቀድቷል!",
+    "forfeitMatch": "ውጣ / ተሸንፌያለሁ",
+    "cancelRoom": "ክፍሉን ሰርዝ",
+    "backToLobby": "ወደ መጠበቂያ ተመለስ",
+    "matchHistory": "የቅርብ ጊዜ የግጥሚያ ታሪክ",
+    "noHistory": "ገና የተጠናቀቀ ግጥሚያ የለም።",
+    "botName": "Uni Play ቦት",
+    "guestName": "እንግዳ ተጫዋች",
+    "vs": "ከ"
+  },
+  "xo": {
+    "yourTurn": "የእርስዎ ተራ ({{mark}})",
+    "opponentTurn": "የ{{name}} ተራ ({{mark}}) በመጠበቅ ላይ...",
+    "paused": "ጨዋታው ቆሟል",
+    "pause": "አቁም",
+    "resume": "ቀጥል",
+    "restart": "እንደገና ጀምር",
+    "markLabel": "ምልክት",
+    "movesStat": "የተደረጉ እንቅስቃሴዎች",
+    "winSummary": "{{name}} ሦስት ተከታታይ ምልክቶችን አገናኝቷል!",
+    "drawSummary": "ሰሌዳው ያለ አሸናፊ ሙሉ በሙሉ ተሞልቷል።"
+  },
+  "rps": {
+    "roundsLabel": "የግጥሚያ ዙሮች",
+    "bestOf": "ከ{{count}} የተሻለ",
+    "roundProgress": "ዙር {{current}} ከ {{total}}",
+    "chooseMove": "ምርጫዎን ይምረጡ፦",
+    "rock": "ድንጋይ",
+    "paper": "ወረቀት",
+    "scissors": "መቀስ",
+    "lockedIn": "ምርጫዎ ተይዟል! {{name}} በመጠበቅ ላይ...",
+    "opponentLocked": "{{name}} ምርጫውን አስገብቷል።",
+    "roundsWon": "ያሸነፉት ዙሮች",
+    "roundHistory": "የእያንዳንዱ ዙር ውጤት",
+    "roundLabel": "ዙር {{round}}",
+    "roundDraw": "አቻ",
+    "roundWinner": "{{name}} ዙሩን አሸነፈ"
+  },
+  "connect4": {
+    "yourTurn": "የእርስዎ ተራ — ዲስክ ይጣሉ",
+    "opponentTurn": "{{name}} በመጠበቅ ላይ...",
+    "discColor": "ቀለም",
+    "purpleDisc": "ሐምራዊ",
+    "blueDisc": "ሰማያዊ",
+    "movesStat": "የተጣሉ ዲስኮች",
+    "dropColumn": "በአምድ {{col}} ጣል"
+  },
+  "checkers": {
+    "yourTurn": "የእርስዎ ተራ",
+    "opponentTurn": "{{name}} በመጠበቅ ላይ...",
+    "mustJump": "ተጨማሪ ዝላይ! በተመረጠው ቁርጥራጭ እንደገና ይዝለሉ።",
+    "piecesLeft": "የቀሩ ቁርጥራጮች",
+    "purplePieces": "ሐምራዊ",
+    "bluePieces": "ሰማያዊ"
+  },
+  "chess": {
+    "white": "ነጭ",
+    "black": "ጥቁር",
+    "colorLabel": "ቀለም",
+    "inCheck": "ቼክ!",
+    "checkmate": "ቼክሜት",
+    "stalemate": "ስቴልሜት (አቻ)",
+    "drawReason": "አቻ ({{reason}})",
+    "yourTurn": "የእርስዎ ተራ ({{color}})",
+    "opponentTurn": "{{name}} ({{color}}) በመጠበቅ ላይ...",
+    "moveHistory": "እንቅስቃሴዎች",
+    "choosePromotion": "የፓውን እድገት ይምረጡ፦",
+    "resign": "እጅ ሰጠሁ"
+  },
+  "guess": {
+    "rangeTitle": "የቁጥር ክልል (ባለ 1–2 አሃዝ ብቻ)",
+    "currentRange": "የአሁኑ ክልል፦ {{min}} – {{max}}",
+    "attemptsLeft": "የቀሩ ሙከራዎች፦ {{left}} / {{max}}",
+    "inputLabel": "ከ1 እስከ 99 ያለ ባለ 1 ወይም 2 አሃዝ ቁጥር ያስገቡ",
+    "submit": "ገምት",
+    "invalidNumber": "እባክዎ ከ1 እስከ 99 ያለ ሙሉ ቁጥር ብቻ ያስገቡ።",
+    "tooLow": "በጣም ዝቅተኛ!",
+    "tooHigh": "በጣም ከፍተኛ!",
+    "correct": "ትክክል!",
+    "secretRevealed": "የተደበቀው ቁጥር፦ {{secret}}",
+    "guessesCount": "የተደረጉ ግምቶች",
+    "yourTurn": "የመገመት ተራዎ ነው",
+    "opponentTurn": "{{name}} እስኪገምት በመጠበቅ ላይ...",
+    "attemptsLog": "የግምት ታሪክ"
+  },
+  "math": {
+    "questionProgress": "ጥያቄ {{current}} ከ {{total}}",
+    "scoreStat": "ውጤት (ከ10)",
+    "correctCount": "{{count}} / 10 ትክክል",
+    "incorrectCount": "{{count}} / 10 ስህተት",
+    "waitingOpponentFinish": "ሁሉንም 10 ጥያቄዎች መልሰዋል! {{name}} እስኪጨርስ በመጠበቅ ላይ ({{done}} / 10)...",
+    "opponentProgress": "የ{{name}} ሂደት፦ {{done}} / 10",
+    "immediateFeedback": "ከእያንዳንዱ መልስ በኋላ ውጤት አሳይ",
+    "correctBadge": "ትክክል (+1 ነጥብ)",
+    "incorrectBadge": "ስህተት (0 ነጥብ)",
+    "reviewTitle": "ከጨዋታ በኋላ የመልሶች ግምገማ",
+    "yourAnswer": "የእርስዎ መልስ",
+    "opponentAnswer": "የ{{name}} መልስ",
+    "correctAnswer": "ትክክለኛው መልስ",
+    "nextQuestion": "ቀጣይ ጥያቄ",
+    "submitAnswer": "መልስ አስገባ"
+  },
+  "leaderboard": {
+    "title": "የደረጃ ሰንጠረዥ",
+    "subtitle": "ከተረጋገጡ የጋራ ግጥሚያዎች ውጤት በቀጥታ የሚሰላ ደረጃ።",
+    "weekly": "ሳምንታዊ",
+    "monthly": "ወርሃዊ",
+    "allTime": "አጠቃላይ",
+    "allGames": "ሁሉም ጨዋታዎች",
+    "rank": "ደረጃ",
+    "player": "ተጫዋች",
+    "wins": "ድል",
+    "losses": "ሽንፈት",
+    "draws": "አቻ",
+    "total": "ጨዋታ",
+    "winRate": "የድል %",
+    "points": "ነጥብ",
+    "empty": "በዚህ ጊዜ ውስጥ ገና የተመዘገበ ግጥሚያ የለም።",
+    "signInHint": "ቀጥታ የደረጃ ሰንጠረዡን ለማየት እና ለመወዳደር ይግቡ።"
+  },
+  "matches": {
+    "title": "የግጥሚያ ታሪክ",
+    "subtitle": "ያጠናቀቋቸውን ግጥሚያዎች ይመልከቱ፣ ጎን ለጎን ውጤቶችን ያረጋግጡ ወይም ድጋሚ ግጥሚያ ይጠይቁ።",
+    "navLabel": "ግጥሚያዎች",
+    "filterAllOutcomes": "ሁሉም ውጤቶች",
+    "filterWins": "ድሎች",
+    "filterLosses": "ሽንፈቶች",
+    "filterDraws": "አቻ",
+    "viewMatch": "ውጤት እይ",
+    "notFound": "የግጥሚያው ውጤት አልተገኘም።",
+    "scoreLabel": "የግጥሚያ ውጤት",
+    "backToHistory": "ወደ ግጥሚያ ታሪክ ተመለስ",
+    "telemetryTitle": "የጨዋታዎች እንቅስቃሴ",
+    "totalSessions": "ጠቅላላ ክፍለ ጊዜዎች",
+    "activeNow": "ንቁ / በመጠባበቅ ላይ",
+    "completedMatches": "የተጠናቀቁ ግጥሚያዎች",
+    "practiceNote": "እዚህ የሚመዘገቡት ከሌላ የተመዘገበ ተጫዋች ጋር የተጠናቀቁ የጋራ ግጥሚያዎች ብቻ ናቸው።"
+  },
+  "matchmaking": {
+    "randomTitle": "ፈጣን የዘፈቀደ ተጋጣሚ ፍለጋ",
+    "findOpponent": "ተጋጣሚ ፈልግ",
+    "searching": "ተጋጣሚ በመፈለግ ላይ...",
+    "cancelSearch": "ፍለጋውን ሰርዝ",
+    "inviteFriend": "ጓደኛ ጋብዝ"
+  },
+  "friends": {
+    "title": "ጓደኞች እና ፍለጋ",
+    "searchPlaceholder": "ተማሪዎችን በ@username ወይም በስም ይፈልጉ...",
+    "addFriend": "ጓደኛ ጨምር",
+    "requested": "ጥያቄ ተልኳል",
+    "accept": "ተቀበል",
+    "decline": "አትቀበል",
+    "remove": "አስወግድ",
+    "block": "አግድ",
+    "unblock": "እገዳውን አንሳ",
+    "message": "መልዕክት",
+    "inviteGame": "ለጨዋታ ጋብዝ",
+    "incoming": "የገቡ የጓደኝነት ጥያቄዎች",
+    "outgoing": "የተላኩ የጓደኝነት ጥያቄዎች",
+    "discoverAll": "የተመዘገቡ ተጫዋቾች",
+    "myFriends": "ጓደኞቼ",
+    "blockedList": "የታገዱ ተጠቃሚዎች",
+    "noFriends": "ገና ምንም ጓደኛ አልተጨመረም። በግራ በኩል ካሉት ተጫዋቾች ይምረጡ!",
+    "noResults": "ተዛማጅ ተጫዋቾች አልተገኙም።",
+    "inviteSent": "የጨዋታ ግብዣ ለ{{name}} ተልኳል!"
+  },
+  "chat": {
+    "title": "ውይይት እና ጓደኞች",
+    "subtitle": "በቀጥታ የግል መልዕክት ይላላኩ እና ጓደኞችን ለጨዋታ ይጋብዙ — ስልክ ቁጥር አያስፈልግም።",
+    "conversations": "ውይይቶች",
+    "noConversations": "ገና ውይይት የለም። ከታች ተጫዋች ይምረጡ ወይም ጓደኞችን ያግኙ!",
+    "selectChat": "መልዕክት ለመጻፍ ውይይት ወይም ተጫዋች ይምረጡ።",
+    "findPlayersBtn": "ተጫዋቾችን ያግኙ እና ጓደኛ ይጨምሩ",
+    "quickPlayers": "ከተመዘገቡ ተጫዋቾች ጋር ፈጣን ውይይት",
+    "imageAttached": "ፎቶ ተያይዟል",
+    "typing": "በመጻፍ ላይ...",
+    "messagePlaceholder": "መልዕክት ይጻፉ...",
+    "send": "ላክ",
+    "deletedMessage": "መልዕክቱ ተሰርዟል",
+    "deleteMessage": "ሰርዝ",
+    "reportUser": "ሪፖርት",
+    "reportPrompt": "ይህን ተጠቃሚ/መልዕክት ሪፖርት የሚያደርጉበት ምክንያት፦",
+    "reportSent": "ሪፖርትዎ ለአስተዳዳሪዎች ተልኳል።",
+    "attachImage": "ምስል ያያይዙ (አማራጭ)"
+  },
+  "social": {
+    "title": "ማህበራዊ ምግብ እና የግቢ ግብዣዎች",
+    "subtitle": "የግቢ ጊዜያትን ያጋሩ፣ አስተያየት ይስጡ እና በፈቃደኝነት ለቡና፣ ሻይ፣ ጁስ ወይም መክሰስ ይጋብዙ።",
+    "tabFeed": "ማህበራዊ ምግብ",
+    "tabInvites": "የፈቃደኝነት ግብዣዎች",
+    "postPlaceholder": "የጨዋታ ድል፣ የጥናት እረፍት ወይም ወዳጃዊ መልዕክት ያጋሩ...",
+    "addPhoto": "ፎቶ ጨምር",
+    "publishPost": "ለጥፍ",
+    "publishing": "በመለጠፍ ላይ...",
+    "deletePost": "ሰርዝ",
+    "commentPlaceholder": "አስተያየት ይጻፉ...",
+    "commentSubmit": "መልስ",
+    "noPosts": "ገና ምንም ልጥፍ የለም። የመጀመሪያው ይሁኑ!",
+    "reactions": {
+      "like": "ወደድኩት",
+      "love": "ፍቅር",
+      "gg": "GG",
+      "fire": "ድንቅ"
+    },
+    "invites": {
+      "voluntaryNotice": "ሁሉም ግብዣዎች 100% በፈቃደኝነት ብቻ ናቸው — በጨዋታ መሸነፍ ማንንም የመጋበዝ ግዴታ አይጥልበትም። የግል አድራሻ በጭራሽ አያጋሩ።",
+      "sendTitle": "በፈቃደኝነት ግብዣ ይላኩ",
+      "recipientLabel": "ጓደኛ ወይም ተጫዋች ይምረጡ",
+      "categoryLabel": "ዓይነት",
+      "categories": {
+        "coffee": "ቡና",
+        "tea": "ሻይ",
+        "juice": "ጁስ",
+        "snacks": "እርጥብ / መክሰስ",
+        "food": "ምግብ / ምሳ",
+        "other": "ሌላ"
+      },
+      "messageLabel": "መልዕክት (አማራጭ)",
+      "messagePlaceholder": "ለምሳሌ ጥሩ የቼዝ ጨዋታ ነበር! ከክፍል በኋላ ሻይ እንጠጣ?",
+      "timeLabel": "የተመረጠ ቀን እና ሰዓት",
+      "timePlaceholder": "ለምሳሌ ነገ ከሰዓት 10:00",
+      "placeLabel": "አጠቃላይ የግቢ መገናኛ ቦታ (ህዝባዊ)",
+      "placePlaceholder": "ለምሳሌ ዋናው ቤተ-መጻሕፍት ካፌ / የተማሪዎች ማረፊያ",
+      "sendBtn": "ግብዣ ላክ",
+      "sentSuccess": "ግብዣው ተልኳል!",
+      "received": "የደረሱ ግብዣዎች",
+      "sent": "የተላኩ ግብዣዎች",
+      "empty": "ገና ምንም ግብዣ የለም።",
+      "statuses": {
+        "pending": "በመጠባበቅ ላይ",
+        "accepted": "ተቀብለዋል",
+        "declined": "ውድቅ ተደርጓል",
+        "cancelled": "ተሰርዟል",
+        "completed": "ተጠናቋል"
+      },
+      "accept": "ተቀበል",
+      "decline": "አትቀበል",
+      "cancel": "ሰርዝ",
+      "complete": "ተጠናቋል በል"
+    }
+  },
+  "notifications": {
+    "title": "ማሳወቂያዎች",
+    "markAllRead": "ሁሉንም እንደተነበበ ምልክት አድርግ",
+    "empty": "አዲስ ማሳወቂያ የለም!"
+  }
+}

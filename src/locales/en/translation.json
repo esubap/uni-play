@@ -1,0 +1,784 @@
+{
+  "app": {
+    "name": "Uni Play",
+    "tagline": "Play. Connect. Compete. Enjoy.",
+    "subtitle": "A friendly campus & community social gaming hub where players connect, challenge friends, chat, and share coffee or tea moments.",
+    "stageBadge": "v1.0 Complete · All Stages Live",
+    "supabaseNotice": "Supabase environment variables are not configured in uni-play/.env yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to enable live registration and database features."
+  },
+  "nav": {
+    "home": "Home",
+    "games": "Game Center",
+    "social": "Social Feed",
+    "chat": "Chat",
+    "leaderboard": "Leaderboard",
+    "dashboard": "Dashboard",
+    "profile": "Profile",
+    "settings": "Settings",
+    "admin": "Admin",
+    "login": "Sign In",
+    "register": "Create Account",
+    "logout": "Sign Out",
+    "menu": "Menu",
+    "closeMenu": "Close menu"
+  },
+  "theme": {
+    "label": "Theme",
+    "dark": "Dark Mode",
+    "light": "Light Mode",
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme",
+    "darkDescription": "Deep navy background with purple and violet accents.",
+    "lightDescription": "Clean white background with light-gray surfaces and purple/blue accents."
+  },
+  "language": {
+    "label": "Language",
+    "select": "Select interface language",
+    "instantSwitch": "Switches immediately without logging out and saves your preference.",
+    "en": "English",
+    "am": "አማርኛ",
+    "om": "Afaan Oromoo"
+  },
+  "hero": {
+    "badge": "University Social Gaming Platform",
+    "titleStart": "Play together,",
+    "titleHighlight": "connect across campus.",
+    "description": "Challenge classmates and friends in 7 classic and brain-boosting multiplayer games, climb the leaderboards, chat in real time, and send voluntary invites for coffee, tea, juice, or snacks.",
+    "ctaPlay": "Explore Game Center",
+    "ctaRegister": "Join Uni Play",
+    "statGames": "7 Playable Games",
+    "statLanguages": "3 Full Languages",
+    "statCommunity": "Open Registration"
+  },
+  "features": {
+    "sectionTitle": "Everything built around friendly play",
+    "sectionSubtitle": "Designed for simplicity, fairness, and real campus connections — no university email required.",
+    "items": {
+      "games": {
+        "title": "7 Real Multiplayer Games",
+        "description": "From XO, Rock Paper Scissors, Connect Four, Checkers, and Chess to 2-digit Number Guessing and our 10-question Math Challenge."
+      },
+      "results": {
+        "title": "Fair Side-by-Side Results",
+        "description": "Every match displays real player profiles, clear Winner / Loser / Draw cards, verified stats, and mutual rematch requests."
+      },
+      "social": {
+        "title": "Chat, Posts & Treat Invites",
+        "description": "Share campus posts, message friends in real time, and send voluntary invitations for coffee, tea, juice, or snacks."
+      },
+      "multilingual": {
+        "title": "English, አማርኛ & Afaan Oromoo",
+        "description": "Switch seamlessly between three complete interface translations anytime while keeping your session and preferences."
+      }
+    }
+  },
+  "games": {
+    "sectionTitle": "Game Center",
+    "sectionSubtitle": "Pick a game to preview its rules and format. Interactive matches launch in Stages 5–7.",
+    "viewAll": "View All 7 Games",
+    "filterAll": "All Games",
+    "filterStrategy": "Strategy",
+    "filterQuick": "Quick Play",
+    "filterBrain": "Brain & Math",
+    "players": {
+      "twoPlayer": "2 Players",
+      "soloOrTwo": "1–2 Players"
+    },
+    "categories": {
+      "strategy": "Strategy",
+      "quick": "Quick Play",
+      "brain": "Brain & Math"
+    },
+    "stageReady": "Planned for Stage {{stage}}",
+    "previewRules": "View Rules",
+    "hideRules": "Hide Rules",
+    "rulesLabel": "How to Play",
+    "featuredBadge": "Featured",
+    "playNow": "Play Now",
+    "liveBadge": "Live",
+    "hangoutBannerTitle": "Friendly Campus Game Scenario (Voluntary)",
+    "hangoutBannerBody": "Play for fun & connection! Before starting, players can agree that whoever loses voluntarily treats the winner to Coffee, Tea, Ertib, or a Meal outside the university.",
+    "cardScenario": "Friendly Scenario: Play for fun — loser voluntarily invites Coffee, Tea, Ertib, or a Meal outside campus!",
+    "lobbyTreatLabel": "Friendly Match Scenario (Optional & Voluntary)",
+    "treatJustFun": "Just for Fun",
+    "catalog": {
+      "ticTacToe": {
+        "title": "Tic Tac Toe (XO)",
+        "description": "Classic 3×3 grid showdown. Align three X or O marks horizontally, vertically, or diagonally.",
+        "rules": "Two players take turns placing X and O on a 3×3 board. First to align three marks wins; if all 9 cells fill with no line, the match is a draw."
+      },
+      "rockPaperScissors": {
+        "title": "Rock Paper Scissors",
+        "description": "Simultaneous hidden choices revealed together once both players lock in their move.",
+        "rules": "Choose Rock, Paper, or Scissors each round. Rock beats Scissors, Scissors beats Paper, and Paper beats Rock. Play single or multi-round matches."
+      },
+      "connectFour": {
+        "title": "Connect Four",
+        "description": "Drop colored discs into a 7×6 grid and connect four in any direction before your opponent.",
+        "rules": "Players alternate dropping discs into columns. The first player to form a horizontal, vertical, or diagonal line of four discs wins."
+      },
+      "checkers": {
+        "title": "Checkers",
+        "description": "Tactical diagonal board duel with legal jumps, multi-captures, king promotion, and win detection.",
+        "rules": "Move pieces diagonally on dark squares. Jump over opponent pieces to capture them, crown pieces reaching the far row, and win by capturing or blocking all opposing pieces."
+      },
+      "chess": {
+        "title": "Chess",
+        "description": "Full standard chess powered by verified legal move rules, check, checkmate, and stalemate detection.",
+        "rules": "Standard FIDE chess rules: castling, en passant, pawn promotion, check, checkmate, resignation, and draw detection."
+      },
+      "numberGuessing": {
+        "title": "Number Guessing",
+        "description": "Fast, friendly 1-digit and 2-digit number deduction with Too High / Too Low hints.",
+        "rules": "Guess the secret 1- or 2-digit number (never above 99) using Too High / Too Low clues and minimal attempts."
+      },
+      "mathChallenge": {
+        "title": "Math Challenge",
+        "description": "10-question mental arithmetic duel (+, −, ×, ÷) with choices A–D and identical questions for both players.",
+        "rules": "Both players answer the exact same 10 questions in order using 1- and 2-digit numbers with four options (A–D). Highest score out of 10 wins; ties end in a Draw."
+      }
+    }
+  },
+  "profilePreview": {
+    "title": "Player Card",
+    "subtitle": "Real registered names, profile photos (or initials avatars), and verified match stats appear in every game.",
+    "guestTitle": "Create Your Player Profile",
+    "guestHandle": "@your_username",
+    "guestUniversity": "Email OTP Verified Account",
+    "guestDepartment": "Play games, earn points & unlock achievements",
+    "viewProfile": "View Profile",
+    "wins": "Wins",
+    "losses": "Losses",
+    "draws": "Draws",
+    "points": "Points"
+  },
+  "treats": {
+    "badge": "Voluntary Campus Invitations",
+    "title": "Invite friends for Coffee, Tea, Juice, or Snacks",
+    "description": "Social invitations on Uni Play are always voluntary and friendly — losing a match never obligates anyone to buy anything.",
+    "coffee": "Coffee",
+    "tea": "Tea",
+    "juice": "Juice",
+    "snacks": "Snacks"
+  },
+  "roadmap": {
+    "title": "Build Progress",
+    "subtitle": "Uni Play is built and tested stage by stage.",
+    "completed": "Completed",
+    "upcoming": "Upcoming",
+    "currentStage": "All 11 Stages Complete — 7 Games, Friends, Chat, Social Feed, Invites & Admin"
+  },
+  "pages": {
+    "comingSoonBadge": "Planned in Stage {{stage}}",
+    "backHome": "Back to Home",
+    "auth": {
+      "title": "Account & Email OTP Authentication",
+      "description": "Real Supabase email registration with 6-digit OTP verification, login, and password recovery will be wired in Stage 2."
+    },
+    "social": {
+      "title": "Social Feed & Treat Invitations",
+      "description": "Campus posts, comments, reactions, and voluntary Coffee / Tea / Juice / Snacks invitations will be built in Stage 10."
+    },
+    "chat": {
+      "title": "Real-Time Chat & Friends",
+      "description": "Private messaging, typing indicators, read receipts, and friend matchmaking arrive in Stage 9."
+    },
+    "leaderboard": {
+      "title": "Leaderboards & Achievements",
+      "description": "Weekly, monthly, all-time, and game-specific rankings powered by verified match results arrive in Stages 8–10."
+    },
+    "profile": {
+      "title": "Player Profile & Stats",
+      "description": "Profile editing, Supabase Storage avatar uploads, bio, and match records will be built in Stage 3."
+    },
+    "admin": {
+      "title": "Admin & Moderation Console",
+      "description": "Role-protected user moderation, report review, announcements, and audit logs will be implemented in Stage 4."
+    },
+    "settings": {
+      "title": "Preferences & Accessibility",
+      "description": "Customize your theme and interface language right now. Preferences are saved locally in your browser."
+    },
+    "notFound": {
+      "title": "Page Not Found",
+      "description": "The page you are looking for does not exist or has been moved."
+    }
+  },
+  "footer": {
+    "tagline": "Play. Connect. Compete. Enjoy.",
+    "note": "Personal learning project built with React, TypeScript, Tailwind CSS, i18next, and Supabase.",
+    "privacyNote": "Open registration · No phone number required · Voluntary social invites only.",
+    "contactUs": "Contact Us"
+  },
+  "auth": {
+    "tabs": {
+      "login": "Sign In",
+      "register": "Create Account"
+    },
+    "setupWarningTitle": "Supabase Connection Required",
+    "setupWarningBody": "Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to uni-play/.env and run the Stage 2 SQL migration before testing live Email OTP.",
+    "login": {
+      "title": "Welcome back to Uni Play",
+      "subtitle": "Sign in with your email and password to access your dashboard and games.",
+      "submit": "Sign In",
+      "signingIn": "Signing in...",
+      "forgotLink": "Forgot password?",
+      "noAccount": "New to Uni Play?",
+      "createAccountLink": "Create an account"
+    },
+    "register": {
+      "title": "Create your Uni Play account",
+      "subtitle": "Open to students and all community players — no university email or phone number required.",
+      "submit": "Send Verification Code",
+      "submitting": "Creating account...",
+      "alreadyHave": "Already have an account?",
+      "signInLink": "Sign in"
+    },
+    "fields": {
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Enter your full name",
+      "username": "Unique Username",
+      "usernamePlaceholder": "Choose a unique username",
+      "usernameHint": "3–24 characters: lowercase letters, numbers, and underscores only.",
+      "usernameAvailable": "Username is available",
+      "usernameChecking": "Checking availability...",
+      "email": "Email Address",
+      "emailPlaceholder": "Enter your email address",
+      "password": "Password",
+      "passwordPlaceholder": "At least 8 characters with letters & numbers",
+      "confirmPassword": "Confirm Password",
+      "confirmPasswordPlaceholder": "Re-enter your password",
+      "university": "University / Community",
+      "universityPlaceholder": "e.g. Addis Ababa University",
+      "department": "Department / Field",
+      "departmentPlaceholder": "e.g. Computer Science",
+      "academicYear": "Academic Year",
+      "avatarOptional": "Profile Picture (Optional)",
+      "avatarHint": "JPG, PNG, or WebP up to 2 MB. Leave blank to use an initials avatar.",
+      "choosePhoto": "Choose Image",
+      "removePhoto": "Remove"
+    },
+    "years": {
+      "year1": "Year 1",
+      "year2": "Year 2",
+      "year3": "Year 3",
+      "year4": "Year 4",
+      "year5": "Year 5+",
+      "postgrad": "Postgraduate",
+      "community": "Non-Student / Community"
+    },
+    "otp": {
+      "title": "Verify your email",
+      "subtitle": "Enter the 6-digit verification code sent to {{email}}.",
+      "codeLabel": "6-Digit Verification Code",
+      "verify": "Verify & Continue",
+      "verifying": "Verifying code...",
+      "resend": "Resend OTP Code",
+      "resending": "Sending...",
+      "resendCountdown": "Resend available in {{seconds}}s",
+      "resendSuccess": "A new 6-digit verification code was sent to your email.",
+      "verifiedSuccess": "Email verified! Opening your dashboard...",
+      "backToAuth": "Use a different email",
+      "tip": "Check your inbox and spam folder. Make sure Confirm Signup email template in Supabase includes {{ .Token }}."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "Enter your registered email to receive a password recovery code or link.",
+      "send": "Send Recovery Email",
+      "sending": "Sending recovery email...",
+      "sentNotice": "Recovery instructions sent to {{email}}. Enter the 6-digit recovery code below or click the link in your email.",
+      "recoveryCodeLabel": "6-Digit Recovery Code",
+      "verifyRecovery": "Verify Recovery Code",
+      "backToLogin": "Back to Sign In"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "subtitle": "Your email is verified. Enter your new password below.",
+      "newPassword": "New Password",
+      "confirmNewPassword": "Confirm New Password",
+      "submit": "Save New Password",
+      "saving": "Updating password...",
+      "success": "Password updated successfully! You can now sign in with your new password.",
+      "noSession": "Open this page from your password recovery email link or verify your recovery OTP first."
+    },
+    "errors": {
+      "fullNameInvalid": "Please enter your full name (2–80 characters).",
+      "usernameInvalid": "Username must be 3–24 lowercase letters, numbers, or underscores.",
+      "usernameTaken": "This username is already taken. Please choose another.",
+      "emailInvalid": "Please enter a valid email address.",
+      "passwordWeak": "Password must be at least 8 characters and include a letter and a number.",
+      "passwordsMismatch": "Passwords do not match.",
+      "universityRequired": "Please enter your university or community name.",
+      "departmentRequired": "Please enter your department or field.",
+      "avatarInvalidType": "Only JPG, PNG, and WebP images are supported.",
+      "avatarTooLarge": "Image must be 2 MB or smaller.",
+      "avatarUploadFailed": "Could not upload your profile picture. Make sure the avatars bucket is configured.",
+      "avatarRemoveFailed": "Could not remove your profile picture right now.",
+      "otpIncomplete": "Please enter all 6 digits of your verification code.",
+      "otpInvalid": "Invalid verification code. Please double-check and try again.",
+      "otpExpired": "That code has expired. Click Resend OTP Code to get a fresh one.",
+      "rateLimited": "Too many attempts right now. Please wait a moment before trying again.",
+      "emailNotConfirmed": "Your email is not verified yet. Enter or resend your 6-digit verification code.",
+      "invalidCredentials": "Incorrect email or password.",
+      "emailAlreadyRegistered": "An account with this email is already registered. Try signing in instead.",
+      "accountSuspended": "Your account is currently suspended. Contact an administrator.",
+      "accountBanned": "This account has been banned.",
+      "samePassword": "Please choose a new password different from your current one.",
+      "databaseSetupIncomplete": "Database setup is incomplete (missing profiles table or check_username_available function). Please run the full Stage 2 SQL migration in Supabase.",
+      "emailDeliveryFailed": "Supabase could not send the verification email. Check Supabase Auth Email settings / SMTP rate limits.",
+      "signupsDisabled": "Email signups are currently disabled in your Supabase Authentication settings.",
+      "emailConfirmDisabled": "Email OTP verification is turned OFF in Supabase. Go to Supabase -> Authentication -> Providers -> Email and turn ON 'Confirm email', then add {{ .Token }} to the Confirm signup template.",
+      "supabaseNotConfigured": "Supabase is not configured in uni-play/.env yet.",
+      "unknown": "Something went wrong. Please try again."
+    }
+  },
+  "dashboard": {
+    "welcome": "Welcome back, {{name}}",
+    "subtitle": "Your personal Uni Play hub — view your campus profile, match statistics, and quick links.",
+    "accountActive": "Active Account",
+    "profileMissing": "Your email is verified, and your profile record is initializing. Click Refresh if it does not appear right away.",
+    "refresh": "Refresh Profile",
+    "quickActions": "Quick Actions",
+    "openGames": "Browse 7 Games",
+    "editSettings": "Theme & Language",
+    "profileStageNote": "Full profile editing and avatar management arrive in Stage 3.",
+    "academicInfo": "Campus & Academic Info",
+    "statsSummary": "Match Summary",
+    "roleLabel": "Role",
+    "totalGames": "Total Games",
+    "winRate": "Win Rate",
+    "editProfile": "Edit Profile",
+    "completeProfileTip": "Add a bio or profile picture so friends recognize you in matches.",
+    "syncedPreference": "Saved to your account profile."
+  },
+  "profile": {
+    "title": "My Profile",
+    "subtitle": "Manage your public campus card, profile picture, bio, and achievements.",
+    "avatarTitle": "Profile Picture",
+    "avatarHint": "JPG, PNG, or WebP up to 2 MB. Images are compressed automatically.",
+    "uploadAvatar": "Upload Picture",
+    "changeAvatar": "Change Picture",
+    "removeAvatar": "Remove Picture",
+    "uploading": "Uploading...",
+    "avatarUpdated": "Profile picture updated!",
+    "avatarRemoved": "Profile picture removed. Using initials avatar.",
+    "detailsTitle": "Profile Information",
+    "bioLabel": "Bio (Optional)",
+    "bioPlaceholder": "Share your favorite games, study interests, or campus club...",
+    "bioCounter": "{{count}}/300 characters",
+    "saveChanges": "Save Profile",
+    "saving": "Saving...",
+    "savedSuccess": "Profile updated successfully!",
+    "notFoundTitle": "Player Not Found",
+    "notFoundDesc": "No player profile was found for @{{username}}.",
+    "memberSince": "Member since {{date}}"
+  },
+  "achievements": {
+    "title": "Achievements",
+    "subtitle": "Earned automatically from verified matches and community activity.",
+    "earnedCount": "{{earned}} of {{total}} unlocked",
+    "unlocked": "Unlocked",
+    "locked": "Locked",
+    "pointsBadge": "+{{points}} pts",
+    "items": {
+      "first_victory": {
+        "title": "First Victory",
+        "description": "Win your very first multiplayer match on Uni Play."
+      },
+      "five_wins": {
+        "title": "Five Wins",
+        "description": "Reach 5 verified match victories."
+      },
+      "ten_wins": {
+        "title": "Ten Wins",
+        "description": "Reach 10 verified match victories."
+      },
+      "xo_champion": {
+        "title": "XO Champion",
+        "description": "Win 5 matches in Tic Tac Toe (XO)."
+      },
+      "math_champion": {
+        "title": "Math Champion",
+        "description": "Win a 10-question Math Challenge with 8 or more correct answers."
+      },
+      "chess_champion": {
+        "title": "Chess Champion",
+        "description": "Win 3 standard Chess matches."
+      },
+      "social_connector": {
+        "title": "Social Connector",
+        "description": "Make 3 friends and send or accept a campus treat invitation."
+      }
+    }
+  },
+  "admin": {
+    "badge": "Protected Staff Console",
+    "title": "Admin & Moderation Dashboard",
+    "subtitle": "Manage user accounts, review reports, publish announcements, and audit staff activity securely.",
+    "accessDeniedTitle": "Staff Access Required",
+    "accessDeniedDesc": "This console is restricted to Moderator, Admin, and Super Admin accounts. Your current role is: {{role}}.",
+    "promoteHint": "To promote your own account to Super Admin for the first time, run this SQL in Supabase SQL Editor:",
+    "tabs": {
+      "overview": "Overview",
+      "users": "Users",
+      "reports": "Reports",
+      "announcements": "Announcements",
+      "logs": "Activity Logs"
+    },
+    "stats": {
+      "totalUsers": "Total Users",
+      "activeUsers": "Active Accounts",
+      "suspendedUsers": "Suspended",
+      "bannedUsers": "Banned",
+      "openReports": "Open Reports",
+      "activeAnnouncements": "Active Notices"
+    },
+    "overviewNoteTitle": "Game Telemetry & Privacy Guard",
+    "overviewNoteBody": "Match counts and game activity charts will connect automatically once Games launch in Stages 5–8. Administrators can initiate password recovery emails, but passwords and private emails are never displayed.",
+    "users": {
+      "searchPlaceholder": "Search by name, @username, or university...",
+      "allRoles": "All Roles",
+      "allStatuses": "All Statuses",
+      "viewProfile": "View Profile",
+      "suspend": "Suspend",
+      "ban": "Ban",
+      "restore": "Restore",
+      "sendRecovery": "Send Password Recovery",
+      "recoverySent": "Password recovery email triggered for @{{username}}.",
+      "recoveryEdgeError": "Could not trigger recovery email. Make sure the admin-password-recovery Edge Function is deployed in Supabase.",
+      "reasonPrompt": "Optional moderation reason (stored in audit logs):",
+      "statusUpdated": "Account status updated.",
+      "roleUpdated": "User role updated.",
+      "selfActionBlocked": "You cannot modify your own role or account status.",
+      "empty": "No matching users found."
+    },
+    "roles": {
+      "user": "User",
+      "moderator": "Moderator",
+      "admin": "Admin",
+      "super_admin": "Super Admin"
+    },
+    "statuses": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "banned": "Banned"
+    },
+    "reports": {
+      "all": "All",
+      "open": "Open",
+      "reviewing": "Reviewing",
+      "resolved": "Resolved",
+      "dismissed": "Dismissed",
+      "reportedBy": "Reported by @{{username}}",
+      "targetUser": "Target: @{{username}}",
+      "notePlaceholder": "Add optional resolution note...",
+      "updated": "Report status updated.",
+      "empty": "No reports in this queue.",
+      "submitTitle": "Submit a Report",
+      "submitPlaceholder": "Describe the issue or policy violation...",
+      "submitButton": "Send Report",
+      "submitSuccess": "Your report has been sent to moderators."
+    },
+    "announcements": {
+      "createTitle": "New Platform Announcement",
+      "titleLabel": "Announcement Title",
+      "titlePlaceholder": "e.g. Weekend Chess & Math Tournament!",
+      "bodyLabel": "Message",
+      "bodyPlaceholder": "Write a clear campus announcement for all Uni Play players...",
+      "publish": "Publish Announcement",
+      "publishing": "Publishing...",
+      "created": "Announcement published.",
+      "active": "Active",
+      "inactive": "Hidden",
+      "toggleActive": "Show",
+      "toggleHide": "Hide",
+      "delete": "Delete",
+      "empty": "No announcements created yet.",
+      "bannerTitle": "Campus Announcement"
+    },
+    "logs": {
+      "empty": "No administrative actions recorded yet.",
+      "actor": "Actor",
+      "action": "Action",
+      "target": "Target",
+      "date": "Timestamp"
+    }
+  },
+  "matchResult": {
+    "title": "Match Result",
+    "winner": "WINNER",
+    "loser": "LOSER",
+    "draw": "DRAW",
+    "duration": "Duration",
+    "playAgain": "Play Again",
+    "rematch": "Rematch",
+    "rematchAccepted": "Rematch Accepted",
+    "waitingRematchOpponent": "Rematch requested — waiting for opponent to accept...",
+    "opponentWantsRematch": "Your opponent wants a rematch! Click Rematch to accept.",
+    "rematchStarting": "Both players accepted! Starting rematch...",
+    "viewDetails": "View Match Details",
+    "returnToCenter": "Return to Game Center",
+    "inviteTreat": "Invite for Coffee / Tea / Ertib / Meal"
+  },
+  "lobby": {
+    "multiplayerTitle": "Multiplayer Room",
+    "createRoom": "Create Multiplayer Room",
+    "codePlaceholder": "ROOM CODE",
+    "joinByCode": "Join Code",
+    "playPractice": "Play Solo / Practice Mode",
+    "openRooms": "Open Waiting Rooms",
+    "refresh": "Refresh",
+    "noOpenRooms": "No waiting rooms right now. Create one and share the room code!",
+    "join": "Join",
+    "rejoin": "Rejoin",
+    "signInForMultiplayer": "Sign in to play online multiplayer with real player profiles and saved match history. You can still try Practice Mode below!",
+    "waitingOpponent": "Waiting for an opponent to join...",
+    "roomCodeLabel": "Room Code",
+    "copyCode": "Copy Code",
+    "copied": "Copied!",
+    "forfeitMatch": "Leave / Forfeit",
+    "cancelRoom": "Cancel Room",
+    "backToLobby": "Back to Lobby",
+    "matchHistory": "Recent Match History",
+    "noHistory": "No completed matches recorded yet.",
+    "botName": "Uni Play Bot",
+    "guestName": "Guest Player",
+    "vs": "VS"
+  },
+  "xo": {
+    "yourTurn": "Your Turn ({{mark}})",
+    "opponentTurn": "Waiting for {{name}} ({{mark}})...",
+    "paused": "Game Paused",
+    "pause": "Pause",
+    "resume": "Resume",
+    "restart": "Restart",
+    "markLabel": "Mark",
+    "movesStat": "Moves Played",
+    "winSummary": "{{name}} aligned 3 in a row!",
+    "drawSummary": "Board filled with no 3-in-a-row winner."
+  },
+  "rps": {
+    "roundsLabel": "Match Format",
+    "bestOf": "Best of {{count}}",
+    "roundProgress": "Round {{current}} of {{total}}",
+    "chooseMove": "Pick your move:",
+    "rock": "Rock",
+    "paper": "Paper",
+    "scissors": "Scissors",
+    "lockedIn": "Move locked in! Waiting for {{name}}...",
+    "opponentLocked": "{{name}} has locked in a move.",
+    "roundsWon": "Rounds Won",
+    "roundHistory": "Round Breakdown",
+    "roundLabel": "Round {{round}}",
+    "roundDraw": "Draw",
+    "roundWinner": "{{name}} won the round"
+  },
+  "connect4": {
+    "yourTurn": "Your Turn — Drop a disc",
+    "opponentTurn": "Waiting for {{name}}...",
+    "discColor": "Disc",
+    "purpleDisc": "Purple",
+    "blueDisc": "Blue",
+    "movesStat": "Discs Played",
+    "dropColumn": "Drop in column {{col}}"
+  },
+  "checkers": {
+    "yourTurn": "Your Turn",
+    "opponentTurn": "Waiting for {{name}}...",
+    "mustJump": "Multi-capture! Jump again with the highlighted piece.",
+    "piecesLeft": "Pieces Remaining",
+    "purplePieces": "Purple",
+    "bluePieces": "Blue"
+  },
+  "chess": {
+    "white": "White",
+    "black": "Black",
+    "colorLabel": "Pieces",
+    "inCheck": "CHECK!",
+    "checkmate": "Checkmate",
+    "stalemate": "Stalemate",
+    "drawReason": "Draw ({{reason}})",
+    "yourTurn": "Your Turn ({{color}})",
+    "opponentTurn": "Waiting for {{name}} ({{color}})...",
+    "moveHistory": "Moves",
+    "choosePromotion": "Choose Pawn Promotion:",
+    "resign": "Resign"
+  },
+  "guess": {
+    "rangeTitle": "Target Range (1–2 Digits Only)",
+    "currentRange": "Active Range: {{min}} – {{max}}",
+    "attemptsLeft": "Attempts Remaining: {{left}} / {{max}}",
+    "inputLabel": "Enter a 1-digit or 2-digit number (1–99)",
+    "submit": "Guess",
+    "invalidNumber": "Please enter a whole number from 1 to 99 (two digits max).",
+    "tooLow": "Too Low!",
+    "tooHigh": "Too High!",
+    "correct": "Correct!",
+    "secretRevealed": "Secret Number Was: {{secret}}",
+    "guessesCount": "Guesses Made",
+    "yourTurn": "Your Turn to Guess",
+    "opponentTurn": "Waiting for {{name}} to guess...",
+    "attemptsLog": "Guess History"
+  },
+  "math": {
+    "questionProgress": "Question {{current}} of {{total}}",
+    "scoreStat": "Score (out of 10)",
+    "correctCount": "{{count}} / 10 correct",
+    "incorrectCount": "{{count}} / 10 incorrect",
+    "waitingOpponentFinish": "You answered all 10 questions! Waiting for {{name}} to finish ({{done}} / 10)...",
+    "opponentProgress": "{{name}} progress: {{done}} / 10",
+    "immediateFeedback": "Show feedback after each answer",
+    "correctBadge": "Correct (+1 pt)",
+    "incorrectBadge": "Incorrect (0 pts)",
+    "reviewTitle": "Post-Match Answer Review",
+    "yourAnswer": "Your Answer",
+    "opponentAnswer": "{{name}}'s Answer",
+    "correctAnswer": "Correct Answer",
+    "nextQuestion": "Next Question",
+    "submitAnswer": "Submit Answer"
+  },
+  "leaderboard": {
+    "title": "Leaderboards",
+    "subtitle": "Rankings calculated strictly from verified multiplayer match results.",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "allTime": "All-Time",
+    "allGames": "All Games",
+    "rank": "Rank",
+    "player": "Player",
+    "wins": "W",
+    "losses": "L",
+    "draws": "D",
+    "total": "Games",
+    "winRate": "Win %",
+    "points": "Points",
+    "empty": "No verified matches recorded in this timeframe yet.",
+    "signInHint": "Sign in to view live university leaderboards and climb the rankings."
+  },
+  "matches": {
+    "title": "Match History",
+    "subtitle": "Review every completed match, inspect side-by-side results, or request a rematch.",
+    "navLabel": "Matches",
+    "filterAllOutcomes": "All Outcomes",
+    "filterWins": "Wins",
+    "filterLosses": "Losses",
+    "filterDraws": "Draws",
+    "viewMatch": "View Result",
+    "notFound": "Match result not found.",
+    "scoreLabel": "Match Score",
+    "backToHistory": "Back to Match History",
+    "telemetryTitle": "Live Game Activity",
+    "totalSessions": "Total Sessions",
+    "activeNow": "Active / Waiting",
+    "completedMatches": "Completed Matches",
+    "practiceNote": "Only completed multiplayer matches against another registered player are recorded here."
+  },
+  "matchmaking": {
+    "randomTitle": "Quick Random Matchmaking",
+    "findOpponent": "Find Random Opponent",
+    "searching": "Searching for an opponent...",
+    "cancelSearch": "Cancel Matchmaking",
+    "inviteFriend": "Invite a Friend"
+  },
+  "friends": {
+    "title": "Friends & Discovery",
+    "searchPlaceholder": "Search students by @username or name...",
+    "addFriend": "Add Friend",
+    "requested": "Request Sent",
+    "accept": "Accept",
+    "decline": "Decline",
+    "remove": "Remove",
+    "block": "Block",
+    "unblock": "Unblock",
+    "message": "Message",
+    "inviteGame": "Invite to Game",
+    "incoming": "Incoming Friend Requests",
+    "outgoing": "Sent Friend Requests",
+    "discoverAll": "Registered Campus Players",
+    "myFriends": "My Friends",
+    "blockedList": "Blocked Users",
+    "noFriends": "No friends added yet. Pick a player on the left to add or message!",
+    "noResults": "No matching players found.",
+    "inviteSent": "Game invitation sent to {{name}}!"
+  },
+  "chat": {
+    "title": "Chat & Friends",
+    "subtitle": "Real-time private messaging and friend matchmaking — no phone number needed.",
+    "conversations": "Conversations",
+    "noConversations": "No conversations yet. Pick a player below or find friends to start chatting!",
+    "selectChat": "Choose a conversation or pick a player to begin messaging.",
+    "findPlayersBtn": "Find Players & Add Friends",
+    "quickPlayers": "Quick Start Chat with Registered Players",
+    "imageAttached": "Photo attached",
+    "typing": "typing...",
+    "messagePlaceholder": "Write a message...",
+    "send": "Send",
+    "deletedMessage": "Message deleted",
+    "deleteMessage": "Delete",
+    "reportUser": "Report",
+    "reportPrompt": "Reason for reporting this user/message:",
+    "reportSent": "Report submitted to moderators.",
+    "attachImage": "Attach image (optional)"
+  },
+  "social": {
+    "title": "Social Feed & Campus Invites",
+    "subtitle": "Share campus moments, react, comment, and send voluntary invitations for coffee, tea, juice, or snacks.",
+    "tabFeed": "Social Feed",
+    "tabInvites": "Voluntary Invitations",
+    "postPlaceholder": "Share a game highlight, study break, or friendly note...",
+    "addPhoto": "Add Photo",
+    "publishPost": "Post",
+    "publishing": "Posting...",
+    "deletePost": "Delete",
+    "commentPlaceholder": "Write a comment...",
+    "commentSubmit": "Reply",
+    "noPosts": "No posts yet. Be the first to share!",
+    "reactions": {
+      "like": "Like",
+      "love": "Love",
+      "gg": "GG",
+      "fire": "Fire"
+    },
+    "invites": {
+      "voluntaryNotice": "All invitations are 100% voluntary and friendly — losing a match never obligates anyone to buy anything. Never share private home locations.",
+      "sendTitle": "Send a Voluntary Invitation",
+      "recipientLabel": "Select Friend or Player",
+      "categoryLabel": "Category",
+      "categories": {
+        "coffee": "Coffee",
+        "tea": "Tea",
+        "juice": "Juice",
+        "snacks": "Ertib / Snacks",
+        "food": "Meal / Food",
+        "other": "Other"
+      },
+      "messageLabel": "Optional Message",
+      "messagePlaceholder": "e.g. Great chess match! Want to grab tea after class?",
+      "timeLabel": "Suggested Date & Time",
+      "timePlaceholder": "e.g. Tomorrow at 4:00 PM",
+      "placeLabel": "General Campus Meeting Place (Public)",
+      "placePlaceholder": "e.g. Main Library Cafe / Student Lounge",
+      "sendBtn": "Send Invitation",
+      "sentSuccess": "Invitation sent!",
+      "received": "Received Invitations",
+      "sent": "Sent Invitations",
+      "empty": "No invitations yet.",
+      "statuses": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "cancelled": "Cancelled",
+        "completed": "Completed"
+      },
+      "accept": "Accept",
+      "decline": "Decline",
+      "cancel": "Cancel",
+      "complete": "Mark Completed"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all read",
+    "empty": "You are all caught up!"
+  }
+}
