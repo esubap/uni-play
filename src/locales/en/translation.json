@@ -548,7 +548,11 @@
     "noHistory": "No completed matches recorded yet.",
     "botName": "Uni Play Bot",
     "guestName": "Guest Player",
-    "vs": "VS"
+    "vs": "VS",
+    "waitOpponentMove": "Please wait — {{name}} hasn't played yet. It's {{name}}'s turn!",
+    "cellOccupied": "That square is already taken. Pick an empty square.",
+    "columnFull": "That column is full. Pick another column.",
+    "pausedNotice": "Game is paused — tap Resume to continue."
   },
   "xo": {
     "yourTurn": "Your Turn ({{mark}})",

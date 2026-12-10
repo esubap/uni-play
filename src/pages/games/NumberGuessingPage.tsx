@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { MatchResultPanel } from '@/components/games/MatchResultPanel';
 import { MultiplayerLobby } from '@/components/games/MultiplayerLobby';
+import { TurnWaitBanner, useTurnWaitNotice } from '@/components/games/TurnWaitBanner';
 import {
   evaluateGuess,
   generateTwoDigitSecret,
@@ -225,6 +226,10 @@ export function NumberGuessingPage() {
       ? (session?.player1?.full_name ?? 'Player')
       : (session?.player2?.full_name ?? 'Player');
 
+  const isUserTurn =
+    mode === 'practice' ? !practiceWinner && practiceTurn === 'human' : isMyTurnMp;
+  const { waitNotice, showWaitNotice } = useTurnWaitNotice(isUserTurn);
+
   const getAttemptPlayerName = (uid: string) => {
     if (mode === 'practice') {
       return uid === 'bot' ? t('lobby.botName') : humanName;
@@ -392,8 +397,10 @@ export function NumberGuessingPage() {
                   </p>
                 </div>
 
+                <TurnWaitBanner message={waitNotice} />
+
                 {((mode === 'practice' && !practiceWinner && practiceTurn === 'human') ||
-                  (mode === 'multiplayer' && isMyTurnMp)) && (
+                  (mode === 'multiplayer' && isMyTurnMp)) ? (
                   <form onSubmit={handleGuessSubmit} className="space-y-3">
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
                       {t('guess.inputLabel')}
@@ -413,7 +420,24 @@ export function NumberGuessingPage() {
                       <span>{t('guess.submit')}</span>
                     </button>
                   </form>
-                )}
+                ) : ((mode === 'practice' && !practiceWinner) ||
+                  (mode === 'multiplayer' && session?.status === 'active')) ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      showWaitNotice(
+                        t('lobby.waitOpponentMove', {
+                          name: mode === 'practice' ? t('lobby.botName') : turnPlayerName,
+                        })
+                      )
+                    }
+                    className="w-full rounded-2xl border border-purple-200 bg-purple-50/70 p-4 text-center text-xs font-bold text-purple-800 transition-colors hover:bg-purple-100/70 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-200"
+                  >
+                    {t('guess.opponentTurn', {
+                      name: mode === 'practice' ? t('lobby.botName') : turnPlayerName,
+                    })}
+                  </button>
+                ) : null}
 
                 {mode === 'multiplayer' && session?.status === 'active' && (
                   <button

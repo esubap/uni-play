@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { MatchResultPanel } from '@/components/games/MatchResultPanel';
 import { MultiplayerLobby } from '@/components/games/MultiplayerLobby';
+import { TurnWaitBanner, useTurnWaitNotice } from '@/components/games/TurnWaitBanner';
 import { useAuth } from '@/hooks/useAuth';
 import { useSessionQueryJoin } from '@/hooks/useSessionQueryJoin';
 import {
@@ -206,6 +207,10 @@ export function RockPaperScissorsPage() {
   const p1Score = mode === 'practice' ? practiceP1Score : mpP1Score;
   const p2Score = mode === 'practice' ? practiceP2Score : mpP2Score;
 
+  const isWaitingOpponentRps =
+    mode === 'multiplayer' && session?.status === 'active' && mySubmitted;
+  const { waitNotice, showWaitNotice } = useTurnWaitNotice(!isWaitingOpponentRps);
+
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
       {/* Header */}
@@ -389,8 +394,14 @@ export function RockPaperScissorsPage() {
                 </p>
               )}
 
+              <TurnWaitBanner message={waitNotice} />
+
               {mode === 'multiplayer' && mySubmitted ? (
-                <div className="mx-auto max-w-md rounded-2xl border border-purple-200 bg-purple-50/70 p-4 text-xs font-semibold text-purple-800 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-200">
+                <button
+                  type="button"
+                  onClick={() => showWaitNotice(t('lobby.waitOpponentMove', { name: opponentName }))}
+                  className="mx-auto block w-full max-w-md rounded-2xl border border-purple-200 bg-purple-50/70 p-4 text-xs font-semibold text-purple-800 transition-colors hover:bg-purple-100/70 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-200"
+                >
                   <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />
                   <p>{t('rps.lockedIn', { name: opponentName })}</p>
                   {submittedChoiceThisRound && (
@@ -398,7 +409,7 @@ export function RockPaperScissorsPage() {
                       {t(`rps.${submittedChoiceThisRound}`)}
                     </p>
                   )}
-                </div>
+                </button>
               ) : (
                 <div className="mx-auto grid max-w-lg grid-cols-3 gap-3">
                   {CHOICES.map(({ key, icon: Icon }) => (

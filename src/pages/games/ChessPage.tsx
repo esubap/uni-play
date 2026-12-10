@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { MatchResultPanel } from '@/components/games/MatchResultPanel';
 import { MultiplayerLobby } from '@/components/games/MultiplayerLobby';
+import { TurnWaitBanner, useTurnWaitNotice } from '@/components/games/TurnWaitBanner';
 import { useAuth } from '@/hooks/useAuth';
 import { useSessionQueryJoin } from '@/hooks/useSessionQueryJoin';
 import {
@@ -197,6 +198,8 @@ export function ChessPage() {
         activeChess.turn() === isMyColor &&
         !busyMove;
 
+  const { waitNotice, showWaitNotice } = useTurnWaitNotice(canInteract);
+
   const legalTargets = useMemo(() => {
     if (!selectedSquare || !canInteract) return new Set<string>();
     const moves = activeChess.moves({ square: selectedSquare, verbose: true });
@@ -257,7 +260,18 @@ export function ChessPage() {
   };
 
   const handleSquareClick = (sq: Square) => {
-    if (!canInteract) return;
+    if (!canInteract) {
+      if (mode === 'practice' && !practiceResigned && !practiceEndInfo.isOver) {
+        showWaitNotice(t('lobby.waitOpponentMove', { name: t('lobby.botName') }));
+      } else if (mode === 'multiplayer' && session?.status === 'active' && !busyMove) {
+        const oppName =
+          session.current_turn_user_id === session.player1_id
+            ? (session.player1?.full_name ?? 'Player')
+            : (session.player2?.full_name ?? 'Player');
+        showWaitNotice(t('lobby.waitOpponentMove', { name: oppName }));
+      }
+      return;
+    }
 
     if (selectedSquare && legalTargets.has(sq)) {
       const candidateMoves = activeChess
@@ -465,6 +479,7 @@ export function ChessPage() {
             <div className="grid gap-6 lg:grid-cols-12">
               {/* Board */}
               <div className="flex flex-col items-center gap-4 lg:col-span-8">
+                <TurnWaitBanner message={waitNotice} />
                 {pendingPromotion && (
                   <div className="uni-card flex flex-wrap items-center gap-2 p-3">
                     <span className="text-xs font-bold">{t('chess.choosePromotion')}</span>

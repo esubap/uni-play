@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { MatchResultPanel } from '@/components/games/MatchResultPanel';
 import { MultiplayerLobby } from '@/components/games/MultiplayerLobby';
+import { TurnWaitBanner, useTurnWaitNotice } from '@/components/games/TurnWaitBanner';
 import {
   applyCheckerMove,
   checkCheckersWinner,
@@ -157,13 +158,27 @@ export function CheckersPage() {
     return getLegalMovesForPlayer(activeBoard, activePlayer, activeMustJump);
   }, [activeBoard, activeMustJump, activePlayer]);
 
+  const { waitNotice, showWaitNotice } = useTurnWaitNotice(Boolean(activePlayer));
+
   const selectedTargets = useMemo(() => {
     if (!selected) return [];
     return legalMoves.filter((m) => m.from.r === selected.r && m.from.c === selected.c);
   }, [legalMoves, selected]);
 
   const handleSquareClick = async (r: number, c: number) => {
-    if (!activePlayer || busyMove) return;
+    if (!activePlayer) {
+      if (mode === 'practice' && !practiceWinner) {
+        showWaitNotice(t('lobby.waitOpponentMove', { name: t('lobby.botName') }));
+      } else if (mode === 'multiplayer' && session?.status === 'active') {
+        const oppName =
+          session.current_turn_user_id === session.player1_id
+            ? (session.player1?.full_name ?? 'Player')
+            : (session.player2?.full_name ?? 'Player');
+        showWaitNotice(t('lobby.waitOpponentMove', { name: oppName }));
+      }
+      return;
+    }
+    if (busyMove) return;
 
     const targetMove = selectedTargets.find((m) => m.to.r === r && m.to.c === c);
     if (targetMove) {
@@ -405,6 +420,7 @@ export function CheckersPage() {
 
           {(mode === 'practice' || session?.status === 'active' || session?.status === 'completed') && (
             <div className="flex flex-col items-center gap-4">
+              <TurnWaitBanner message={waitNotice} />
               <div className="w-full max-w-md overflow-hidden rounded-2xl border-4 border-navy-700 shadow-glow">
                 <div className="grid grid-cols-8">
                   {activeBoard.map((row, r) =>

@@ -548,7 +548,11 @@
     "noHistory": "Taphni xumurame amma iyyuu hin galmoofne.",
     "botName": "Uni Play Bootii",
     "guestName": "Taphataa Keessummaa",
-    "vs": "VS"
+    "vs": "VS",
+    "waitOpponentMove": "Maaloo eegi — {{name}} amma iyyuu hin taphanne. Dabaree {{name}} ti!",
+    "cellOccupied": "Iddoon kun qabameera. Bakka duwwaa filadhu.",
+    "columnFull": "Tarreen kun guuteera. Tarree biraa filadhu.",
+    "pausedNotice": "Taphni dhaabameera — itti fufuuf 'Itti Fufi' cuqaasi."
   },
   "xo": {
     "yourTurn": "Dabaree Kee ({{mark}})",

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { MatchResultPanel } from '@/components/games/MatchResultPanel';
 import { MultiplayerLobby } from '@/components/games/MultiplayerLobby';
+import { TurnWaitBanner, useTurnWaitNotice } from '@/components/games/TurnWaitBanner';
 import {
   C4_COLS,
   C4_ROWS,
@@ -172,6 +173,12 @@ export function ConnectFourPage() {
       ? (session?.player1?.full_name ?? 'Player')
       : (session?.player2?.full_name ?? 'Player');
 
+  const isUserTurn =
+    mode === 'practice'
+      ? practiceTurn === 'P1' && !practiceEval.winner && !practiceEval.isDraw
+      : isMyTurnMp;
+  const { waitNotice, showWaitNotice } = useTurnWaitNotice(isUserTurn);
+
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -320,6 +327,7 @@ export function ConnectFourPage() {
 
           {(mode === 'practice' || session?.status === 'active' || session?.status === 'completed') && (
             <div className="flex flex-col items-center gap-4">
+              <TurnWaitBanner message={waitNotice} />
               <div className="w-full max-w-md rounded-3xl border border-indigo-200 bg-indigo-950 p-3 shadow-glow sm:p-4">
                 <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
                   {Array.from({ length: C4_ROWS * C4_COLS }, (_, idx) => {
@@ -334,15 +342,40 @@ export function ConnectFourPage() {
                           getLowestEmptyRow(practiceBoard, col) !== -1
                         : isMyTurnMp && !busyMove && getLowestEmptyRow(mpBoard, col) !== -1;
 
+                    const handleBoardTap = () => {
+                      if (mode === 'practice') {
+                        if (practiceEval.winner || practiceEval.isDraw) return;
+                        if (practiceTurn !== 'P1') {
+                          showWaitNotice(t('lobby.waitOpponentMove', { name: t('lobby.botName') }));
+                          return;
+                        }
+                        if (getLowestEmptyRow(practiceBoard, col) === -1) {
+                          showWaitNotice(t('lobby.columnFull'));
+                          return;
+                        }
+                        handlePracticeDrop(col);
+                        return;
+                      }
+
+                      if (session?.status !== 'active') return;
+                      if (!isMyTurnMp) {
+                        showWaitNotice(t('lobby.waitOpponentMove', { name: turnPlayerName }));
+                        return;
+                      }
+                      if (getLowestEmptyRow(mpBoard, col) === -1) {
+                        showWaitNotice(t('lobby.columnFull'));
+                        return;
+                      }
+                      void handleMpDrop(col);
+                    };
+
                     return (
                       <button
                         key={idx}
                         type="button"
-                        disabled={!canDrop}
+                        aria-disabled={!canDrop}
                         aria-label={t('connect4.dropColumn', { col: col + 1 })}
-                        onClick={() =>
-                          mode === 'practice' ? handlePracticeDrop(col) : void handleMpDrop(col)
-                        }
+                        onClick={handleBoardTap}
                         className={cn(
                           'aspect-square w-full rounded-full border-2 transition-all',
                           cell === null && 'border-indigo-900 bg-navy-950/90',
@@ -352,7 +385,7 @@ export function ConnectFourPage() {
                             'border-blue-300 bg-gradient-to-br from-blue-400 to-cyan-500 shadow-inner',
                           isWin && 'ring-4 ring-amber-400',
                           canDrop && 'cursor-pointer hover:brightness-110',
-                          !canDrop && 'cursor-default'
+                          !canDrop && 'cursor-not-allowed'
                         )}
                       />
                     );

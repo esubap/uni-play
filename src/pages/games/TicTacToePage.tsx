@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { MatchResultPanel } from '@/components/games/MatchResultPanel';
 import { MultiplayerLobby } from '@/components/games/MultiplayerLobby';
+import { TurnWaitBanner, useTurnWaitNotice } from '@/components/games/TurnWaitBanner';
 import { evaluateXoBoard, pickBotXoMove, type XoCell } from '@/games/xoLogic';
 import { useAuth } from '@/hooks/useAuth';
 import { useSessionQueryJoin } from '@/hooks/useSessionQueryJoin';
@@ -184,6 +185,12 @@ export function TicTacToePage() {
     session?.current_turn_user_id === session?.player1_id
       ? (session?.player1?.full_name ?? 'Player')
       : (session?.player2?.full_name ?? 'Player');
+
+  const isUserTurn =
+    mode === 'practice'
+      ? !practicePaused && practiceTurn === 'X' && !practiceEval.winner && !practiceEval.isDraw
+      : isMyTurnMp;
+  const { waitNotice, showWaitNotice } = useTurnWaitNotice(isUserTurn);
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
@@ -355,6 +362,7 @@ export function TicTacToePage() {
           {/* 3x3 Board */}
           {(mode === 'practice' || session?.status === 'active' || session?.status === 'completed') && (
             <div className="flex flex-col items-center gap-5">
+              <TurnWaitBanner message={waitNotice} />
               <div className="grid grid-cols-3 gap-3 rounded-3xl border border-slate-200 bg-slate-100/80 p-4 shadow-sm dark:border-navy-700 dark:bg-navy-850">
                 {activeBoard.map((cell, idx) => {
                   const isWinningCell = activeWinLine?.includes(idx) ?? false;
@@ -367,16 +375,43 @@ export function TicTacToePage() {
                         !practiceEval.isDraw
                       : isMyTurnMp && cell === null && !busyMove;
 
+                  const handleBoardTap = () => {
+                    if (mode === 'practice') {
+                      if (practiceEval.winner || practiceEval.isDraw) return;
+                      if (practicePaused) {
+                        showWaitNotice(t('lobby.pausedNotice'));
+                        return;
+                      }
+                      if (practiceTurn !== 'X') {
+                        showWaitNotice(t('lobby.waitOpponentMove', { name: t('lobby.botName') }));
+                        return;
+                      }
+                      if (cell !== null) {
+                        showWaitNotice(t('lobby.cellOccupied'));
+                        return;
+                      }
+                      handlePracticeCellClick(idx);
+                      return;
+                    }
+
+                    if (session?.status !== 'active') return;
+                    if (!isMyTurnMp) {
+                      showWaitNotice(t('lobby.waitOpponentMove', { name: currentTurnPlayerName }));
+                      return;
+                    }
+                    if (cell !== null) {
+                      showWaitNotice(t('lobby.cellOccupied'));
+                      return;
+                    }
+                    void handleMultiplayerCellClick(idx);
+                  };
+
                   return (
                     <button
                       key={idx}
                       type="button"
-                      disabled={!canClick}
-                      onClick={() =>
-                        mode === 'practice'
-                          ? handlePracticeCellClick(idx)
-                          : void handleMultiplayerCellClick(idx)
-                      }
+                      aria-disabled={!canClick}
+                      onClick={handleBoardTap}
                       aria-label={`Cell ${idx + 1}${cell ? `: ${cell}` : ''}`}
                       className={cn(
                         'flex h-24 w-24 items-center justify-center rounded-2xl border text-4xl font-extrabold transition-all sm:h-28 sm:w-28',
@@ -385,7 +420,7 @@ export function TicTacToePage() {
                           : 'border-slate-200 bg-white dark:border-navy-700 dark:bg-navy-800',
                         canClick &&
                           'cursor-pointer hover:-translate-y-0.5 hover:border-purple-400 hover:shadow-glow dark:hover:border-violet-400',
-                        !canClick && 'cursor-default'
+                        !canClick && 'cursor-not-allowed'
                       )}
                     >
                       {cell === 'X' && (

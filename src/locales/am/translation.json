@@ -548,7 +548,11 @@
     "noHistory": "ገና የተጠናቀቀ ግጥሚያ የለም።",
     "botName": "Uni Play ቦት",
     "guestName": "እንግዳ ተጫዋች",
-    "vs": "ከ"
+    "vs": "ከ",
+    "waitOpponentMove": "እባክዎ ይጠብቁ — {{name}} ገና አልተጫወቱም። የ{{name}} ተራ ነው!",
+    "cellOccupied": "ይህ ቦታ ተይዟል። ባዶ ቦታ ይምረጡ።",
+    "columnFull": "ይህ ረድፍ ሞልቷል። ሌላ ረድፍ ይምረጡ።",
+    "pausedNotice": "ጨዋታው ቆሟል — ለመቀጠል 'ቀጥል' የሚለውን ይጫኑ።"
   },
   "xo": {
     "yourTurn": "የእርስዎ ተራ ({{mark}})",
