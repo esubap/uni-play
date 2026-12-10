@@ -587,19 +587,19 @@ export function MathChallengePage() {
                     setSession(null);
                     setMode('lobby');
                   }}
-                  onRematch={() =>
-                    void requestMatchRematch(session.id).then(async (updated) => {
-                      setSession(updated);
-                      if (updated.rematch_session_id) {
-                        const nextSess = await fetchSessionById(updated.rematch_session_id);
-                        if (nextSess) {
-                          setMpQuestions([]);
-                          setMpAnswers([]);
-                          setSession(nextSess);
-                        }
+                  onRematch={async () => {
+                    setErrorMsg(null);
+                    const updated = await requestMatchRematch(session.id);
+                    setSession(updated);
+                    if (updated.rematch_session_id) {
+                      const nextSess = await fetchSessionById(updated.rematch_session_id);
+                      if (nextSess) {
+                        setMpQuestions([]);
+                        setMpAnswers([]);
+                        setSession(nextSess);
                       }
-                    })
-                  }
+                    }
+                  }}
                 />
 
                 {mpQuestions.length > 0 && (

@@ -8,6 +8,7 @@ import {
   declineGameInvite,
   fetchSessionById,
   joinGameSessionById,
+  requestMatchRematch,
 } from '@/services/gameService';
 import {
   fetchNotifications,
@@ -16,13 +17,23 @@ import {
 } from '@/services/socialService';
 import type { NotificationItem } from '@/types';
 
-export function parseGameInviteLink(
-  link: string | null
-): { gameSlug: string; sessionId: string } | null {
+export interface ParsedGameInviteLink {
+  kind: 'session' | 'rematch';
+  gameSlug: string;
+  sessionId: string;
+}
+
+export function parseGameInviteLink(link: string | null): ParsedGameInviteLink | null {
   if (!link) return null;
-  const match = link.match(/^\/games\/([a-z0-9-]+)\?session=([a-zA-Z0-9-]+)$/);
-  if (!match) return null;
-  return { gameSlug: match[1], sessionId: match[2] };
+  const sessionMatch = link.match(/^\/games\/([a-z0-9-]+)\?session=([a-zA-Z0-9-]+)$/);
+  if (sessionMatch) {
+    return { kind: 'session', gameSlug: sessionMatch[1], sessionId: sessionMatch[2] };
+  }
+  const rematchMatch = link.match(/^\/games\/([a-z0-9-]+)\?rematch=([a-zA-Z0-9-]+)$/);
+  if (rematchMatch) {
+    return { kind: 'rematch', gameSlug: rematchMatch[1], sessionId: rematchMatch[2] };
+  }
+  return null;
 }
 
 export function GameInviteBanner() {
@@ -32,8 +43,7 @@ export function GameInviteBanner() {
 
   const [invite, setInvite] = useState<{
     notification: NotificationItem;
-    gameSlug: string;
-    sessionId: string;
+    parsed: ParsedGameInviteLink;
   } | null>(null);
   const [busyAction, setBusyAction] = useState<'accept' | 'reject' | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -57,15 +67,34 @@ export function GameInviteBanner() {
         const parsed = parseGameInviteLink(notif.link);
         if (!parsed) continue;
         const sess = await fetchSessionById(parsed.sessionId);
-        if (sess && sess.status === 'waiting' && !sess.player2_id && sess.player1_id !== user.id) {
-          setInvite({
-            notification: notif,
-            gameSlug: parsed.gameSlug,
-            sessionId: parsed.sessionId,
-          });
+
+        if (
+          parsed.kind === 'session' &&
+          sess &&
+          sess.status === 'waiting' &&
+          !sess.player2_id &&
+          sess.player1_id !== user.id
+        ) {
+          setInvite({ notification: notif, parsed });
           return;
         }
-        // Clean up stale / already closed invites automatically
+
+        if (
+          parsed.kind === 'rematch' &&
+          sess &&
+          sess.status === 'completed' &&
+          !sess.rematch_session_id &&
+          (sess.player1_id === user.id || sess.player2_id === user.id)
+        ) {
+          const iAlreadyAccepted =
+            (sess.player1_id === user.id && sess.rematch_p1_accepted) ||
+            (sess.player2_id === user.id && sess.rematch_p2_accepted);
+          if (!iAlreadyAccepted) {
+            setInvite({ notification: notif, parsed });
+            return;
+          }
+        }
+
         await markNotificationRead(notif.id);
       }
 
@@ -107,19 +136,27 @@ export function GameInviteBanner() {
 
   if (!user || !invite) return null;
 
-  const gameDef = GAME_CATALOG.find((g) => g.slug === invite.gameSlug);
-  const gameTitle = gameDef ? t(gameDef.titleKey) : invite.gameSlug;
+  const { parsed } = invite;
+  const gameDef = GAME_CATALOG.find((g) => g.slug === parsed.gameSlug);
+  const gameTitle = gameDef ? t(gameDef.titleKey) : parsed.gameSlug;
 
   const handleAccept = async () => {
     setBusyAction('accept');
     setErrorMsg(null);
     try {
-      const joined = await joinGameSessionById(invite.sessionId, user.id);
+      let targetSessionId: string;
+      if (parsed.kind === 'rematch') {
+        const updated = await requestMatchRematch(parsed.sessionId);
+        targetSessionId = updated.rematch_session_id ?? updated.id;
+      } else {
+        const joined = await joinGameSessionById(parsed.sessionId, user.id);
+        targetSessionId = joined.id;
+      }
       await markNotificationRead(invite.notification.id);
       window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
-      const slug = invite.gameSlug;
+      const slug = parsed.gameSlug;
       setInvite(null);
-      navigate(`/games/${slug}?session=${joined.id}`);
+      navigate(`/games/${slug}?session=${targetSessionId}`);
     } catch (err) {
       await markNotificationRead(invite.notification.id);
       window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
@@ -134,7 +171,9 @@ export function GameInviteBanner() {
     setBusyAction('reject');
     setErrorMsg(null);
     try {
-      await declineGameInvite(invite.sessionId);
+      if (parsed.kind === 'session') {
+        await declineGameInvite(parsed.sessionId);
+      }
       await markNotificationRead(invite.notification.id);
       window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
       setInvite(null);

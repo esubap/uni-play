@@ -2,9 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Bell, Check, CheckCheck, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { parseGameInviteLink } from '@/components/common/GameInviteBanner';
+import { parseGameInviteLink, type ParsedGameInviteLink } from '@/components/common/GameInviteBanner';
 import { useAuth } from '@/hooks/useAuth';
-import { declineGameInvite, joinGameSessionById } from '@/services/gameService';
+import {
+  declineGameInvite,
+  joinGameSessionById,
+  requestMatchRematch,
+} from '@/services/gameService';
 import {
   fetchNotifications,
   markAllNotificationsRead,
@@ -75,10 +79,61 @@ export function NotificationsBell() {
 
   const unreadCount = items.filter((i) => !i.is_read).length;
 
+  const handleAcceptInvite = async (
+    item: NotificationItem,
+    parsed: ParsedGameInviteLink
+  ) => {
+    setBusyId(item.id);
+    try {
+      let targetSessionId: string;
+      if (parsed.kind === 'rematch') {
+        const updated = await requestMatchRematch(parsed.sessionId);
+        targetSessionId = updated.rematch_session_id ?? updated.id;
+      } else {
+        const joined = await joinGameSessionById(parsed.sessionId, user.id);
+        targetSessionId = joined.id;
+      }
+      await markNotificationRead(item.id);
+      setItems((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n))
+      );
+      window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
+      setOpen(false);
+      navigate(`/games/${parsed.gameSlug}?session=${targetSessionId}`);
+    } catch {
+      await markNotificationRead(item.id);
+      setItems((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n))
+      );
+      window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleRejectInvite = async (
+    item: NotificationItem,
+    parsed: ParsedGameInviteLink
+  ) => {
+    setBusyId(item.id);
+    try {
+      if (parsed.kind === 'session') {
+        await declineGameInvite(parsed.sessionId);
+      }
+      await markNotificationRead(item.id);
+      setItems((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n))
+      );
+      window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const handleItemClick = async (item: NotificationItem) => {
     const parsedInvite = item.type === 'game_invite' ? parseGameInviteLink(item.link) : null;
     if (parsedInvite && !item.is_read) {
-      await handleAcceptInvite(item, parsedInvite.gameSlug, parsedInvite.sessionId);
+      await handleAcceptInvite(item, parsedInvite);
       return;
     }
 
@@ -92,46 +147,6 @@ export function NotificationsBell() {
     setOpen(false);
     if (item.link) {
       navigate(item.link);
-    }
-  };
-
-  const handleAcceptInvite = async (
-    item: NotificationItem,
-    gameSlug: string,
-    sessionId: string
-  ) => {
-    setBusyId(item.id);
-    try {
-      const joined = await joinGameSessionById(sessionId, user.id);
-      await markNotificationRead(item.id);
-      setItems((prev) =>
-        prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n))
-      );
-      window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
-      setOpen(false);
-      navigate(`/games/${gameSlug}?session=${joined.id}`);
-    } catch {
-      await markNotificationRead(item.id);
-      setItems((prev) =>
-        prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n))
-      );
-      window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  const handleRejectInvite = async (item: NotificationItem, sessionId: string) => {
-    setBusyId(item.id);
-    try {
-      await declineGameInvite(sessionId);
-      await markNotificationRead(item.id);
-      setItems((prev) =>
-        prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n))
-      );
-      window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
-    } finally {
-      setBusyId(null);
     }
   };
 
@@ -216,13 +231,7 @@ export function NotificationsBell() {
                         <button
                           type="button"
                           disabled={busyId === item.id}
-                          onClick={() =>
-                            void handleAcceptInvite(
-                              item,
-                              parsedInvite.gameSlug,
-                              parsedInvite.sessionId
-                            )
-                          }
+                          onClick={() => void handleAcceptInvite(item, parsedInvite)}
                           className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
                         >
                           <Check className="h-3 w-3" />
@@ -231,9 +240,7 @@ export function NotificationsBell() {
                         <button
                           type="button"
                           disabled={busyId === item.id}
-                          onClick={() =>
-                            void handleRejectInvite(item, parsedInvite.sessionId)
-                          }
+                          onClick={() => void handleRejectInvite(item, parsedInvite)}
                           className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-rose-300 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-60 dark:border-rose-500/40 dark:text-rose-300 dark:hover:bg-rose-500/10"
                         >
                           <X className="h-3 w-3" />

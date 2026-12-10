@@ -6,6 +6,7 @@ import {
   Coffee,
   Eye,
   Handshake,
+  Loader2,
   RotateCcw,
   Sparkles,
   Trophy,
@@ -38,7 +39,7 @@ interface MatchResultPanelProps {
   rematchPending?: boolean;
   isMultiplayer?: boolean;
   onPlayAgain: () => void;
-  onRematch?: () => void;
+  onRematch?: () => void | Promise<void>;
 }
 
 function formatDuration(seconds: number | null | undefined): string {
@@ -66,6 +67,23 @@ export function MatchResultPanel({
   const { t } = useTranslation();
   const { user } = useAuth();
   const [showDetails, setShowDetails] = useState(false);
+  const [localRematchPending, setLocalRematchPending] = useState(false);
+  const [rematchError, setRematchError] = useState<string | null>(null);
+
+  const isBusy = rematchPending || localRematchPending;
+
+  const handleRematchClick = async () => {
+    if (!onRematch || isBusy) return;
+    setRematchError(null);
+    setLocalRematchPending(true);
+    try {
+      await onRematch();
+    } catch (err) {
+      setRematchError(err instanceof Error ? err.message : t('auth.errors.unknown'));
+    } finally {
+      setLocalRematchPending(false);
+    }
+  };
 
   const opponentId =
     isMultiplayer && user
@@ -173,12 +191,25 @@ export function MatchResultPanel({
       </div>
 
       {isMultiplayer && (rematchAcceptedByMe || rematchAcceptedByOpponent) && (
-        <div className="rounded-xl border border-purple-200 bg-purple-50/70 px-4 py-2.5 text-center text-xs font-semibold text-purple-800 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-200">
+        <div
+          className={cn(
+            'rounded-xl border px-4 py-3 text-center text-xs font-bold',
+            !rematchAcceptedByMe && rematchAcceptedByOpponent
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200'
+              : 'border-purple-200 bg-purple-50/70 text-purple-800 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-200'
+          )}
+        >
           {rematchAcceptedByMe && !rematchAcceptedByOpponent
             ? t('matchResult.waitingRematchOpponent')
             : !rematchAcceptedByMe && rematchAcceptedByOpponent
               ? t('matchResult.opponentWantsRematch')
               : t('matchResult.rematchStarting')}
+        </div>
+      )}
+
+      {rematchError && (
+        <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-center text-xs font-semibold text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200">
+          {rematchError}
         </div>
       )}
 
@@ -190,24 +221,42 @@ export function MatchResultPanel({
 
       {/* Action buttons */}
       <div className="flex flex-wrap items-center justify-center gap-2.5 border-t border-slate-200 pt-5 dark:border-navy-700">
-        <button type="button" onClick={onPlayAgain} className="uni-btn-primary text-xs">
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span>{t('matchResult.playAgain')}</span>
-        </button>
+        {isMultiplayer && onRematch ? (
+          <>
+            <button
+              type="button"
+              disabled={isBusy || rematchAcceptedByMe}
+              onClick={() => void handleRematchClick()}
+              className={cn(
+                'inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition-all disabled:opacity-60',
+                !rematchAcceptedByMe && rematchAcceptedByOpponent
+                  ? 'bg-emerald-600 hover:bg-emerald-700'
+                  : 'bg-gradient-to-r from-purple-600 to-blue-600 hover:opacity-95'
+              )}
+            >
+              {isBusy || (rematchAcceptedByMe && !rematchAcceptedByOpponent) ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RotateCcw className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {rematchAcceptedByMe
+                  ? t('matchResult.rematchAccepted')
+                  : rematchAcceptedByOpponent
+                    ? t('matchResult.acceptRematch')
+                    : t('matchResult.playAgain')}
+              </span>
+            </button>
 
-        {onRematch && (
-          <button
-            type="button"
-            disabled={rematchPending || (isMultiplayer && rematchAcceptedByMe)}
-            onClick={onRematch}
-            className="uni-btn-secondary text-xs"
-          >
-            <Handshake className="h-3.5 w-3.5" />
-            <span>
-              {rematchAcceptedByMe
-                ? t('matchResult.rematchAccepted')
-                : t('matchResult.rematch')}
-            </span>
+            <button type="button" onClick={onPlayAgain} className="uni-btn-secondary text-xs">
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>{t('lobby.backToLobby')}</span>
+            </button>
+          </>
+        ) : (
+          <button type="button" onClick={onPlayAgain} className="uni-btn-primary text-xs">
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>{t('matchResult.playAgain')}</span>
           </button>
         )}
 

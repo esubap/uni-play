@@ -511,6 +511,7 @@
     "draw": "DRAW",
     "duration": "Duration",
     "playAgain": "Play Again",
+    "acceptRematch": "Accept & Play Again",
     "rematch": "Rematch",
     "rematchAccepted": "Rematch Accepted",
     "waitingRematchOpponent": "Rematch requested — waiting for opponent to accept...",
