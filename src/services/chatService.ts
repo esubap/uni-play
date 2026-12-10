@@ -397,7 +397,7 @@ export function subscribeToChatRoom(
   }
 
   const channel: RealtimeChannel = supabase
-    .channel(`chat_room_${conversationId}`)
+    .channel(`chat_room_${conversationId}_${Math.random().toString(36).slice(2, 7)}`)
     .on(
       'postgres_changes',
       {

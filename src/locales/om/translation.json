@@ -552,7 +552,10 @@
     "waitOpponentMove": "Maaloo eegi — {{name}} amma iyyuu hin taphanne. Dabaree {{name}} ti!",
     "cellOccupied": "Iddoon kun qabameera. Bakka duwwaa filadhu.",
     "columnFull": "Tarreen kun guuteera. Tarree biraa filadhu.",
-    "pausedNotice": "Taphni dhaabameera — itti fufuuf 'Itti Fufi' cuqaasi."
+    "pausedNotice": "Taphni dhaabameera — itti fufuuf 'Itti Fufi' cuqaasi.",
+    "inGameChatTitle": "Haasawaa Taphaa Keessaa",
+    "inGameChatEmpty": "Utuma taphattanii morkataa keessan waliin haasa'aa!",
+    "loadingChat": "Haasawa fe'aa jira..."
   },
   "xo": {
     "yourTurn": "Dabaree Kee ({{mark}})",

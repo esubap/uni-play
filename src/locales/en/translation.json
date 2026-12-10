@@ -552,7 +552,10 @@
     "waitOpponentMove": "Please wait — {{name}} hasn't played yet. It's {{name}}'s turn!",
     "cellOccupied": "That square is already taken. Pick an empty square.",
     "columnFull": "That column is full. Pick another column.",
-    "pausedNotice": "Game is paused — tap Resume to continue."
+    "pausedNotice": "Game is paused — tap Resume to continue.",
+    "inGameChatTitle": "In-Game Live Chat",
+    "inGameChatEmpty": "Say hi or chat with your opponent while you play!",
+    "loadingChat": "Loading chat..."
   },
   "xo": {
     "yourTurn": "Your Turn ({{mark}})",

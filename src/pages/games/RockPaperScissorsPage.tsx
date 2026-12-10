@@ -13,6 +13,7 @@ import {
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UserAvatar } from '@/components/common/UserAvatar';
+import { InGameChat } from '@/components/games/InGameChat';
 import { MatchResultPanel } from '@/components/games/MatchResultPanel';
 import { MultiplayerLobby } from '@/components/games/MultiplayerLobby';
 import { TurnWaitBanner, useTurnWaitNotice } from '@/components/games/TurnWaitBanner';
@@ -620,6 +621,7 @@ export function RockPaperScissorsPage() {
           </div>
         )}
       </section>
+      <InGameChat session={mode === 'multiplayer' ? session : null} />
     </div>
   );
 }

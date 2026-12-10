@@ -552,7 +552,10 @@
     "waitOpponentMove": "እባክዎ ይጠብቁ — {{name}} ገና አልተጫወቱም። የ{{name}} ተራ ነው!",
     "cellOccupied": "ይህ ቦታ ተይዟል። ባዶ ቦታ ይምረጡ።",
     "columnFull": "ይህ ረድፍ ሞልቷል። ሌላ ረድፍ ይምረጡ።",
-    "pausedNotice": "ጨዋታው ቆሟል — ለመቀጠል 'ቀጥል' የሚለውን ይጫኑ።"
+    "pausedNotice": "ጨዋታው ቆሟል — ለመቀጠል 'ቀጥል' የሚለውን ይጫኑ።",
+    "inGameChatTitle": "የጨዋታ ውስጥ ቀጥታ ውይይት",
+    "inGameChatEmpty": "እየተጫወቱ ከተጋጣሚዎ ጋር በቀጥታ ይነጋገሩ!",
+    "loadingChat": "ውይይቱን በመጫን ላይ..."
   },
   "xo": {
     "yourTurn": "የእርስዎ ተራ ({{mark}})",
