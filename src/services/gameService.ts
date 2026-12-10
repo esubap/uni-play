@@ -89,6 +89,35 @@ export async function joinMultiplayerSession(roomCode: string): Promise<GameSess
   return hydrateSessionPlayers(data as GameSession);
 }
 
+export async function joinGameSessionById(
+  sessionId: string,
+  currentUserId?: string
+): Promise<GameSession> {
+  const found = await fetchSessionById(sessionId);
+  if (!found) {
+    throw new AuthServiceError('unknown', 'Room not found or expired.');
+  }
+  if (
+    found.status === 'waiting' &&
+    !found.player2_id &&
+    (!currentUserId || found.player1_id !== currentUserId)
+  ) {
+    return joinMultiplayerSession(found.room_code);
+  }
+  return found;
+}
+
+export async function declineGameInvite(sessionId: string): Promise<void> {
+  if (!supabase) return;
+  try {
+    await supabase.rpc('decline_game_invite', {
+      p_session_id: sessionId,
+    });
+  } catch {
+    // Graceful fallback if Stage 11 SQL migration has not been applied yet
+  }
+}
+
 export async function submitXoMove(sessionId: string, cell: number): Promise<GameSession> {
   const client = requireClient();
   const { data, error } = await client.rpc('submit_xo_move', {
@@ -319,8 +348,29 @@ export function subscribeToGameSession(
 ): () => void {
   if (!supabase) return () => {};
 
+  let active = true;
+  let lastSnapshotKey = '';
+
+  const emitIfChanged = (hydrated: GameSession) => {
+    if (!active) return;
+    const key = [
+      hydrated.status,
+      hydrated.updated_at,
+      hydrated.player2_id ?? '',
+      hydrated.current_turn_user_id ?? '',
+      hydrated.winner_id ?? '',
+      hydrated.rematch_session_id ?? '',
+      hydrated.rematch_p1_accepted ? '1' : '0',
+      hydrated.rematch_p2_accepted ? '1' : '0',
+    ].join('|');
+
+    if (key === lastSnapshotKey) return;
+    lastSnapshotKey = key;
+    onChange(hydrated);
+  };
+
   const channel: RealtimeChannel = supabase
-    .channel(`game_session_${sessionId}`)
+    .channel(`game_session_${sessionId}_${Math.random().toString(36).slice(2, 7)}`)
     .on(
       'postgres_changes',
       {
@@ -330,12 +380,21 @@ export function subscribeToGameSession(
         filter: `id=eq.${sessionId}`,
       },
       (payload) => {
-        void hydrateSessionPlayers(payload.new as GameSession).then(onChange);
+        void hydrateSessionPlayers(payload.new as GameSession).then(emitIfChanged);
       }
     )
     .subscribe();
 
+  // Lightweight polling fallback guarantees live sync on mobile networks or if Realtime lags
+  const pollTimer = window.setInterval(() => {
+    void fetchSessionById(sessionId).then((sess) => {
+      if (sess) emitIfChanged(sess);
+    });
+  }, 2500);
+
   return () => {
+    active = false;
+    window.clearInterval(pollTimer);
     void supabase?.removeChannel(channel);
   };
 }

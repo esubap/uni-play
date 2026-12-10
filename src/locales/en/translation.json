@@ -521,7 +521,11 @@
     "inviteTreat": "Invite for Coffee / Tea / Ertib / Meal"
   },
   "lobby": {
-    "multiplayerTitle": "Multiplayer Room",
+    "registeredStudentsTitle": "Invite a Registered Student",
+    "registeredStudentsSubtitle": "Pick any registered student below to send a live game invite.",
+    "inviteToPlay": "Invite",
+    "loadingStudents": "Loading students...",
+    "multiplayerTitle": "More Match Options",
     "createRoom": "Create Multiplayer Room",
     "codePlaceholder": "ROOM CODE",
     "joinByCode": "Join Code",
@@ -779,6 +783,13 @@
   "notifications": {
     "title": "Notifications",
     "markAllRead": "Mark all read",
-    "empty": "You are all caught up!"
+    "empty": "You are all caught up!",
+    "gameInviteBadge": "Game Invite",
+    "acceptAndPlay": "Accept & Play",
+    "rejectInvite": "Reject"
+  },
+  "homeMenu": {
+    "title": "Quick Menu",
+    "subtitle": "Open Game Center, Dashboard, Chat, or Settings in one tap."
   }
 }

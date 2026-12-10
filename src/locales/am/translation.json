@@ -521,7 +521,11 @@
     "inviteTreat": "ለቡና / ሻይ / እርጥብ / ምግብ ጋብዝ"
   },
   "lobby": {
-    "multiplayerTitle": "የጋራ መጫወቻ ክፍል",
+    "registeredStudentsTitle": "የተመዘገበ ተማሪ ጋብዝ",
+    "registeredStudentsSubtitle": "ቀጥታ የጨዋታ ግብዣ ለመላክ ከታች ያለ ተማሪ ይምረጡ።",
+    "inviteToPlay": "ጋብዝ",
+    "loadingStudents": "ተማሪዎችን በመጫን ላይ...",
+    "multiplayerTitle": "ተጨማሪ አማራጮች",
     "createRoom": "የጋራ ክፍል ፍጠር",
     "codePlaceholder": "የክፍል ኮድ",
     "joinByCode": "በኮድ ግባ",
@@ -779,6 +783,13 @@
   "notifications": {
     "title": "ማሳወቂያዎች",
     "markAllRead": "ሁሉንም እንደተነበበ ምልክት አድርግ",
-    "empty": "አዲስ ማሳወቂያ የለም!"
+    "empty": "አዲስ ማሳወቂያ የለም!",
+    "gameInviteBadge": "የጨዋታ ግብዣ",
+    "acceptAndPlay": "ተቀበል እና ተጫወት",
+    "rejectInvite": "አትቀበል"
+  },
+  "homeMenu": {
+    "title": "ፈጣን ምናሌ",
+    "subtitle": "በአንድ ንክኪ ወደ ጨዋታ ማዕከል፣ ዳሽቦርድ፣ ውይይት ወይም ቅንብሮች ይግቡ።"
   }
 }

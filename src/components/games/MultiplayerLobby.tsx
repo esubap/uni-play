@@ -1,13 +1,24 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Bot, Coffee, Loader2, Plus, RefreshCw, Send, Shuffle, Users, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import {
+  Bot,
+  Coffee,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Search,
+  Send,
+  Shuffle,
+  Users,
+  X,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { useAuth } from '@/hooks/useAuth';
 import {
   cancelRandomMatchmaking,
-  fetchFriendshipsAndBlocks,
   inviteFriendToGame,
   joinRandomMatchmaking,
+  searchUsersByUsername,
   subscribeToMatchmakingQueue,
 } from '@/services/chatService';
 import {
@@ -17,7 +28,7 @@ import {
   joinMultiplayerSession,
 } from '@/services/gameService';
 import { isSupabaseConfigured } from '@/services/supabase';
-import type { FriendshipItem, GameSession, GameSlug } from '@/types';
+import type { GameSession, GameSlug, UserProfile } from '@/types';
 
 interface MultiplayerLobbyProps {
   gameSlug: GameSlug;
@@ -37,33 +48,34 @@ export function MultiplayerLobby({
   const { t } = useTranslation();
   const { user } = useAuth();
   const [openRooms, setOpenRooms] = useState<GameSession[]>([]);
-  const [friends, setFriends] = useState<FriendshipItem[]>([]);
-  const [selectedFriendId, setSelectedFriendId] = useState('');
+  const [students, setStudents] = useState<UserProfile[]>([]);
+  const [studentQuery, setStudentQuery] = useState('');
+  const [invitingId, setInvitingId] = useState<string | null>(null);
   const [roomCodeInput, setRoomCodeInput] = useState('');
-  const [loadingRooms, setLoadingRooms] = useState(false);
+  const [loadingLobby, setLoadingLobby] = useState(false);
   const [busy, setBusy] = useState(false);
   const [searchingQueueId, setSearchingQueueId] = useState<string | null>(null);
   const [friendlyTreat, setFriendlyTreat] = useState<string>('fun');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const loadRoomsAndFriends = async () => {
+  const loadLobbyData = useCallback(async () => {
     if (!isSupabaseConfigured || !user) return;
-    setLoadingRooms(true);
+    setLoadingLobby(true);
     try {
-      const [rooms, fsData] = await Promise.all([
+      const [rooms, studentList] = await Promise.all([
         fetchOpenRooms(gameSlug),
-        fetchFriendshipsAndBlocks(user.id),
+        searchUsersByUsername('', user.id),
       ]);
       setOpenRooms(rooms);
-      setFriends(fsData.friends);
+      setStudents(studentList);
     } finally {
-      setLoadingRooms(false);
+      setLoadingLobby(false);
     }
-  };
+  }, [gameSlug, user]);
 
   useEffect(() => {
-    void loadRoomsAndFriends();
-  }, [gameSlug, user?.id]);
+    void loadLobbyData();
+  }, [loadLobbyData]);
 
   useEffect(() => {
     if (!searchingQueueId) return;
@@ -74,6 +86,30 @@ export function MultiplayerLobby({
       });
     });
   }, [onSessionJoined, searchingQueueId]);
+
+  const filteredStudents = useMemo(() => {
+    const q = studentQuery.trim().toLowerCase().replace(/^@/, '');
+    if (!q) return students;
+    return students.filter(
+      (s) =>
+        s.full_name.toLowerCase().includes(q) ||
+        s.username.toLowerCase().includes(q) ||
+        s.university.toLowerCase().includes(q)
+    );
+  }, [studentQuery, students]);
+
+  const handleInviteStudent = async (studentId: string) => {
+    setErrorMsg(null);
+    setInvitingId(studentId);
+    try {
+      const sess = await inviteFriendToGame(studentId, gameSlug);
+      onSessionJoined(sess);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : t('auth.errors.unknown'));
+    } finally {
+      setInvitingId(null);
+    }
+  };
 
   const handleCreate = async () => {
     setErrorMsg(null);
@@ -114,20 +150,6 @@ export function MultiplayerLobby({
     setSearchingQueueId(null);
   };
 
-  const handleInviteFriend = async () => {
-    if (!selectedFriendId) return;
-    setErrorMsg(null);
-    setBusy(true);
-    try {
-      const sess = await inviteFriendToGame(selectedFriendId, gameSlug);
-      onSessionJoined(sess);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : t('auth.errors.unknown'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const handleJoinCode = async (e: FormEvent) => {
     e.preventDefault();
     if (!roomCodeInput.trim()) return;
@@ -145,38 +167,30 @@ export function MultiplayerLobby({
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      {/* Left: Create / Random Matchmaking / Invite Friend / Join / Practice */}
-      <div className="uni-card space-y-5 p-6 lg:col-span-6">
-        <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-purple-600 dark:text-violet-400" />
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            {t('lobby.multiplayerTitle')}
-          </h2>
+      {/* Left: Registered Students Invite (Primary Simple Flow) */}
+      <div className="uni-card space-y-4 p-5 sm:p-6 lg:col-span-7">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Users className="h-5 w-5 text-purple-600 dark:text-violet-400" />
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-white sm:text-lg">
+              {t('lobby.registeredStudentsTitle')}
+            </h2>
+          </div>
+          {user && isSupabaseConfigured && (
+            <button
+              type="button"
+              onClick={() => void loadLobbyData()}
+              className="uni-btn-secondary px-3 py-1.5 text-xs"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loadingLobby ? 'animate-spin' : ''}`} />
+              <span>{t('lobby.refresh')}</span>
+            </button>
+          )}
         </div>
 
-        {extraConfigUi}
-
-        <div className="space-y-1.5 rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 dark:border-amber-500/25 dark:bg-amber-500/10">
-          <label className="flex items-center gap-1.5 text-[11px] font-bold text-amber-900 dark:text-amber-200">
-            <Coffee className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-            <span>{t('games.lobbyTreatLabel')}</span>
-          </label>
-          <select
-            value={friendlyTreat}
-            onChange={(e) => setFriendlyTreat(e.target.value)}
-            className="w-full rounded-lg border border-amber-300/80 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:border-navy-700 dark:bg-navy-800 dark:text-white"
-          >
-            <option value="fun">{t('games.treatJustFun')}</option>
-            <option value="coffee">{t('social.invites.categories.coffee')}</option>
-            <option value="tea">{t('social.invites.categories.tea')}</option>
-            <option value="snacks">{t('social.invites.categories.snacks')}</option>
-            <option value="food">{t('social.invites.categories.food')}</option>
-            <option value="juice">{t('social.invites.categories.juice')}</option>
-          </select>
-          <p className="text-[11px] leading-snug text-amber-800/90 dark:text-amber-200/80">
-            {t('games.cardScenario')}
-          </p>
-        </div>
+        <p className="text-xs text-slate-600 dark:text-slate-300">
+          {t('lobby.registeredStudentsSubtitle')}
+        </p>
 
         {errorMsg && (
           <div className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200">
@@ -185,10 +199,155 @@ export function MultiplayerLobby({
         )}
 
         {user && isSupabaseConfigured ? (
-          <div className="space-y-4">
-            {/* Random Matchmaking */}
+          <>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={studentQuery}
+                onChange={(e) => setStudentQuery(e.target.value)}
+                placeholder={t('friends.searchPlaceholder')}
+                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-xs font-medium text-slate-900 dark:border-navy-700 dark:bg-navy-800 dark:text-white"
+              />
+            </div>
+
+            {loadingLobby && students.length === 0 ? (
+              <div className="flex items-center justify-center py-8 text-xs text-slate-500">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <span>{t('lobby.loadingStudents')}</span>
+              </div>
+            ) : filteredStudents.length === 0 ? (
+              <p className="uni-surface p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                {t('friends.noResults')}
+              </p>
+            ) : (
+              <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                {filteredStudents.map((student) => (
+                  <div
+                    key={student.id}
+                    className="uni-surface flex items-center justify-between gap-3 p-3"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <UserAvatar
+                        name={student.full_name}
+                        avatarUrl={student.avatar_url}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                          {student.full_name}
+                        </p>
+                        <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                          @{student.username} · {student.department}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={invitingId !== null || busy}
+                      onClick={() => void handleInviteStudent(student.id)}
+                      className="uni-btn-primary shrink-0 px-3.5 py-2 text-xs"
+                    >
+                      {invitingId === student.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Send className="h-3.5 w-3.5" />
+                      )}
+                      <span>{t('lobby.inviteToPlay')}</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs font-medium text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+            {t('lobby.signInForMultiplayer')}
+          </p>
+        )}
+
+        {/* Solo Practice always easy to tap */}
+        <div className="border-t border-slate-200 pt-3 dark:border-navy-700">
+          <button
+            type="button"
+            onClick={onStartPractice}
+            className="uni-btn-secondary w-full justify-center py-2.5 text-xs"
+          >
+            <Bot className="h-4 w-4 text-purple-600 dark:text-violet-400" />
+            <span>{t('lobby.playPractice')}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Right: Open Rooms + Quick Match / Room Code */}
+      <div className="space-y-5 lg:col-span-5">
+        {user && isSupabaseConfigured && (
+          <div className="uni-card space-y-4 p-5 sm:p-6">
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+              {t('lobby.openRooms')}
+            </h2>
+
+            {openRooms.length === 0 ? (
+              <p className="uni-surface p-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                {t('lobby.noOpenRooms')}
+              </p>
+            ) : (
+              <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+                {openRooms.map((room) => (
+                  <div
+                    key={room.id}
+                    className="uni-surface flex items-center justify-between gap-3 p-3"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <UserAvatar
+                        name={room.player1?.full_name ?? 'Player'}
+                        avatarUrl={room.player1?.avatar_url}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                          {room.player1?.full_name ?? 'Member'}
+                        </p>
+                        <p className="text-[11px] font-mono font-semibold text-purple-600 dark:text-violet-400">
+                          #{room.room_code}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        void joinMultiplayerSession(room.room_code)
+                          .then(onSessionJoined)
+                          .catch((err) =>
+                            setErrorMsg(
+                              err instanceof Error ? err.message : t('auth.errors.unknown')
+                            )
+                          )
+                      }
+                      className="uni-btn-primary shrink-0 px-3 py-1.5 text-xs"
+                    >
+                      {room.player1_id === user?.id ? t('lobby.rejoin') : t('lobby.join')}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {user && isSupabaseConfigured && (
+          <div className="uni-card space-y-4 p-5 sm:p-6">
+            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+              {t('lobby.multiplayerTitle')}
+            </h3>
+
+            {extraConfigUi}
+
             {searchingQueueId ? (
-              <div className="flex items-center justify-between rounded-xl border border-purple-300 bg-purple-50/80 px-4 py-3 text-xs font-bold text-purple-800 dark:border-violet-500/40 dark:bg-violet-500/10 dark:text-violet-200">
+              <div className="flex items-center justify-between rounded-xl border border-purple-300 bg-purple-50/80 px-3.5 py-2.5 text-xs font-bold text-purple-800 dark:border-violet-500/40 dark:bg-violet-500/10 dark:text-violet-200">
                 <span className="inline-flex items-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   <span>{t('matchmaking.searching')}</span>
@@ -203,51 +362,24 @@ export function MultiplayerLobby({
                 </button>
               </div>
             ) : (
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void handleRandomMatchmaking()}
-                  className="uni-btn-primary py-2.5 text-xs"
+                  className="uni-btn-primary py-2 text-xs"
                 >
-                  <Shuffle className="h-4 w-4" />
+                  <Shuffle className="h-3.5 w-3.5" />
                   <span>{t('matchmaking.findOpponent')}</span>
                 </button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={handleCreate}
-                  className="uni-btn-secondary py-2.5 text-xs"
+                  className="uni-btn-secondary py-2 text-xs"
                 >
-                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                  {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
                   <span>{t('lobby.createRoom')}</span>
-                </button>
-              </div>
-            )}
-
-            {/* Invite a Friend */}
-            {friends.length > 0 && (
-              <div className="flex gap-2">
-                <select
-                  value={selectedFriendId}
-                  onChange={(e) => setSelectedFriendId(e.target.value)}
-                  className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold dark:border-navy-700 dark:bg-navy-800 dark:text-white"
-                >
-                  <option value="">{t('matchmaking.inviteFriend')}...</option>
-                  {friends.map((f) => (
-                    <option key={f.id} value={f.other_user?.id ?? ''}>
-                      {f.other_user?.full_name} (@{f.other_user?.username})
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  disabled={busy || !selectedFriendId}
-                  onClick={() => void handleInviteFriend()}
-                  className="uni-btn-secondary px-3 py-2 text-xs"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                  <span>{t('matchmaking.inviteFriend')}</span>
                 </button>
               </div>
             )}
@@ -259,94 +391,33 @@ export function MultiplayerLobby({
                 value={roomCodeInput}
                 onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
                 placeholder={t('lobby.codePlaceholder')}
-                className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold uppercase tracking-widest dark:border-navy-700 dark:bg-navy-800 dark:text-white"
+                className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold uppercase tracking-widest dark:border-navy-700 dark:bg-navy-800 dark:text-white"
               />
               <button
                 type="submit"
                 disabled={busy || roomCodeInput.trim().length < 4}
-                className="uni-btn-secondary"
+                className="uni-btn-secondary px-3 py-2 text-xs"
               >
                 {t('lobby.joinByCode')}
               </button>
             </form>
-          </div>
-        ) : (
-          <p className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs font-medium text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-            {t('lobby.signInForMultiplayer')}
-          </p>
-        )}
 
-        <div className="border-t border-slate-200 pt-4 dark:border-navy-700">
-          <button
-            type="button"
-            onClick={onStartPractice}
-            className="uni-btn-secondary w-full justify-center py-2.5"
-          >
-            <Bot className="h-4 w-4 text-purple-600 dark:text-violet-400" />
-            <span>{t('lobby.playPractice')}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Right: Open Rooms */}
-      <div className="uni-card space-y-4 p-6 lg:col-span-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            {t('lobby.openRooms')}
-          </h2>
-          <button
-            type="button"
-            onClick={() => void loadRoomsAndFriends()}
-            className="uni-btn-secondary px-3 py-1.5 text-xs"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loadingRooms ? 'animate-spin' : ''}`} />
-            <span>{t('lobby.refresh')}</span>
-          </button>
-        </div>
-
-        {openRooms.length === 0 ? (
-          <p className="uni-surface p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-            {t('lobby.noOpenRooms')}
-          </p>
-        ) : (
-          <div className="space-y-2.5">
-            {openRooms.map((room) => (
-              <div
-                key={room.id}
-                className="uni-surface flex items-center justify-between gap-3 p-3.5"
+            <div className="flex items-center gap-2 rounded-xl border border-amber-200/70 bg-amber-50/60 px-3 py-2 dark:border-amber-500/25 dark:bg-amber-500/10">
+              <Coffee className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <select
+                aria-label={t('games.lobbyTreatLabel')}
+                value={friendlyTreat}
+                onChange={(e) => setFriendlyTreat(e.target.value)}
+                className="w-full bg-transparent text-xs font-semibold text-slate-800 outline-none dark:text-white"
               >
-                <div className="flex items-center gap-3">
-                  <UserAvatar
-                    name={room.player1?.full_name ?? 'Player'}
-                    avatarUrl={room.player1?.avatar_url}
-                    size="sm"
-                  />
-                  <div>
-                    <p className="text-sm font-bold text-slate-900 dark:text-white">
-                      {room.player1?.full_name ?? 'Member'}
-                    </p>
-                    <p className="text-[11px] font-mono font-semibold text-purple-600 dark:text-violet-400">
-                      #{room.room_code}
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    void joinMultiplayerSession(room.room_code)
-                      .then(onSessionJoined)
-                      .catch((err) =>
-                        setErrorMsg(err instanceof Error ? err.message : t('auth.errors.unknown'))
-                      )
-                  }
-                  className="uni-btn-primary px-3.5 py-1.5 text-xs"
-                >
-                  {room.player1_id === user?.id ? t('lobby.rejoin') : t('lobby.join')}
-                </button>
-              </div>
-            ))}
+                <option value="fun">{t('games.treatJustFun')}</option>
+                <option value="coffee">{t('social.invites.categories.coffee')}</option>
+                <option value="tea">{t('social.invites.categories.tea')}</option>
+                <option value="snacks">{t('social.invites.categories.snacks')}</option>
+                <option value="food">{t('social.invites.categories.food')}</option>
+                <option value="juice">{t('social.invites.categories.juice')}</option>
+              </select>
+            </div>
           </div>
         )}
       </div>

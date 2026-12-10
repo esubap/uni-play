@@ -521,7 +521,11 @@
     "inviteTreat": "Buna / Shaayii / Ertib / Nyaataaf Afeeri"
   },
   "lobby": {
-    "multiplayerTitle": "Kutaa Namoota Hedduu",
+    "registeredStudentsTitle": "Barataa Galmaa'e Afeeri",
+    "registeredStudentsSubtitle": "Afeerraa taphaa kallattii erguuf barataa armaan gadii filadhu.",
+    "inviteToPlay": "Afeeri",
+    "loadingStudents": "Barattoota fe'aa jira...",
+    "multiplayerTitle": "Filannoo Biroo",
     "createRoom": "Kutaa Taphaa Uumi",
     "codePlaceholder": "KOODII KUTAA",
     "joinByCode": "Koodiin Seeni",
@@ -779,6 +783,13 @@
   "notifications": {
     "title": "Beeksisawwan",
     "markAllRead": "Hunda akka dubbifametti mallatteessi",
-    "empty": "Beeksisni haaraan hin jiru!"
+    "empty": "Beeksisni haaraan hin jiru!",
+    "gameInviteBadge": "Afeerraa Taphaa",
+    "acceptAndPlay": "Fudhadhuu Taphadhu",
+    "rejectInvite": "Didi"
+  },
+  "homeMenu": {
+    "title": "Menu Saffisaa",
+    "subtitle": "Wiirtuu Taphaa, Daashboordii, Haasawaa fi Qindaa'ina tuqaa tokkoon bani."
   }
 }

@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Bell, CheckCheck } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Bell, Check, CheckCheck, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { parseGameInviteLink } from '@/components/common/GameInviteBanner';
 import { useAuth } from '@/hooks/useAuth';
+import { declineGameInvite, joinGameSessionById } from '@/services/gameService';
 import {
   fetchNotifications,
   markAllNotificationsRead,
@@ -19,6 +21,20 @@ export function NotificationsBell() {
 
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const loadList = useCallback(async () => {
+    if (!user) {
+      setItems([]);
+      return;
+    }
+    try {
+      const data = await fetchNotifications(user.id);
+      setItems(data);
+    } catch {
+      // Keep current items on transient failure
+    }
+  }, [user]);
 
   useEffect(() => {
     if (!user) {
@@ -27,34 +43,51 @@ export function NotificationsBell() {
     }
 
     let active = true;
-    void fetchNotifications(user.id)
-      .then((data) => {
-        if (active) setItems(data);
-      })
-      .catch(() => {
-        if (active) setItems([]);
-      });
+    void loadList();
+
     const unsubscribe = subscribeToUserNotifications(user.id, (incoming) => {
       if (active) {
-        setItems((prev) => [incoming, ...prev].slice(0, 25));
+        setItems((prev) => {
+          if (prev.some((n) => n.id === incoming.id)) return prev;
+          return [incoming, ...prev].slice(0, 25);
+        });
       }
     });
+
+    const pollTimer = window.setInterval(() => {
+      if (active) void loadList();
+    }, 6000);
+
+    const onSync = () => {
+      if (active) void loadList();
+    };
+    window.addEventListener('uniplay:notifications-changed', onSync);
+
     return () => {
       active = false;
       unsubscribe();
+      window.clearInterval(pollTimer);
+      window.removeEventListener('uniplay:notifications-changed', onSync);
     };
-  }, [user]);
+  }, [loadList, user]);
 
   if (!user) return null;
 
   const unreadCount = items.filter((i) => !i.is_read).length;
 
   const handleItemClick = async (item: NotificationItem) => {
+    const parsedInvite = item.type === 'game_invite' ? parseGameInviteLink(item.link) : null;
+    if (parsedInvite && !item.is_read) {
+      await handleAcceptInvite(item, parsedInvite.gameSlug, parsedInvite.sessionId);
+      return;
+    }
+
     if (!item.is_read) {
       setItems((prev) =>
         prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n))
       );
       await markNotificationRead(item.id);
+      window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
     }
     setOpen(false);
     if (item.link) {
@@ -62,9 +95,50 @@ export function NotificationsBell() {
     }
   };
 
+  const handleAcceptInvite = async (
+    item: NotificationItem,
+    gameSlug: string,
+    sessionId: string
+  ) => {
+    setBusyId(item.id);
+    try {
+      const joined = await joinGameSessionById(sessionId, user.id);
+      await markNotificationRead(item.id);
+      setItems((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n))
+      );
+      window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
+      setOpen(false);
+      navigate(`/games/${gameSlug}?session=${joined.id}`);
+    } catch {
+      await markNotificationRead(item.id);
+      setItems((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n))
+      );
+      window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleRejectInvite = async (item: NotificationItem, sessionId: string) => {
+    setBusyId(item.id);
+    try {
+      await declineGameInvite(sessionId);
+      await markNotificationRead(item.id);
+      setItems((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n))
+      );
+      window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const handleMarkAll = async () => {
     setItems((prev) => prev.map((n) => ({ ...n, is_read: true })));
     await markAllNotificationsRead(user.id);
+    window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
   };
 
   return (
@@ -107,27 +181,69 @@ export function NotificationsBell() {
                 {t('notifications.empty')}
               </p>
             ) : (
-              items.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => void handleItemClick(item)}
-                  className={cn(
-                    'w-full px-4 py-3 text-left transition-colors hover:bg-slate-50 dark:hover:bg-navy-800',
-                    !item.is_read && 'bg-purple-50/60 dark:bg-violet-500/10'
-                  )}
-                >
-                  <p className="text-xs font-bold text-slate-900 dark:text-white">
-                    {item.title}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">
-                    {item.body}
-                  </p>
-                  <p className="mt-1 text-[10px] text-slate-400">
-                    {new Date(item.created_at).toLocaleString()}
-                  </p>
-                </button>
-              ))
+              items.map((item) => {
+                const parsedInvite =
+                  item.type === 'game_invite' && !item.is_read
+                    ? parseGameInviteLink(item.link)
+                    : null;
+
+                return (
+                  <div
+                    key={item.id}
+                    className={cn(
+                      'px-4 py-3 transition-colors hover:bg-slate-50 dark:hover:bg-navy-800',
+                      !item.is_read && 'bg-purple-50/60 dark:bg-violet-500/10'
+                    )}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => void handleItemClick(item)}
+                      className="w-full text-left"
+                    >
+                      <p className="text-xs font-bold text-slate-900 dark:text-white">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">
+                        {item.body}
+                      </p>
+                      <p className="mt-1 text-[10px] text-slate-400">
+                        {new Date(item.created_at).toLocaleString()}
+                      </p>
+                    </button>
+
+                    {parsedInvite && (
+                      <div className="mt-2 flex gap-2">
+                        <button
+                          type="button"
+                          disabled={busyId === item.id}
+                          onClick={() =>
+                            void handleAcceptInvite(
+                              item,
+                              parsedInvite.gameSlug,
+                              parsedInvite.sessionId
+                            )
+                          }
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
+                        >
+                          <Check className="h-3 w-3" />
+                          <span>{t('notifications.acceptAndPlay')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId === item.id}
+                          onClick={() =>
+                            void handleRejectInvite(item, parsedInvite.sessionId)
+                          }
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-rose-300 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-60 dark:border-rose-500/40 dark:text-rose-300 dark:hover:bg-rose-500/10"
+                        >
+                          <X className="h-3 w-3" />
+                          <span>{t('notifications.rejectInvite')}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })
             )}
           </div>
         </div>
