@@ -38,13 +38,13 @@ type AuthView = 'login' | 'register' | 'otp' | 'forgot';
 
 const USERNAME_REGEX = /^[a-z0-9_]{3,24}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+const PASSWORD_REGEX = /^.{6,}$/;
 const RESEND_COOLDOWN_SECONDS = 60;
 
 export function AuthPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { user, loading: authLoading, refreshProfile } = useAuth();
+  const { user, loading: authLoading, isRecoveryMode, refreshProfile } = useAuth();
   const { currentLanguage } = useLanguage();
   const { theme } = useTheme();
 
@@ -126,8 +126,8 @@ export function AuthPage() {
     };
   }, [username]);
 
-  if (!authLoading && user && view !== 'otp') {
-    return <Navigate to="/dashboard" replace />;
+  if (!authLoading && user && view !== 'otp' && view !== 'forgot') {
+    return <Navigate to={isRecoveryMode ? '/auth/reset-password' : '/dashboard'} replace />;
   }
 
   const translateError = (err: unknown): string => {

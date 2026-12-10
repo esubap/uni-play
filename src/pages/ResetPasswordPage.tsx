@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { AuthServiceError, updatePassword } from '@/services/authService';
 import { cn } from '@/utils/cn';
 
-const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+const PASSWORD_REGEX = /^.{6,}$/;
 
 export function ResetPasswordPage() {
   const { t } = useTranslation();
