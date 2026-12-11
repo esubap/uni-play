@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { AuthServiceError, updatePassword } from '@/services/authService';
 import { cn } from '@/utils/cn';
 
-const PASSWORD_REGEX = /^.{6,}$/;
+const PASSWORD_REGEX = /^.{8,}$/;
 
 export function ResetPasswordPage() {
   const { t } = useTranslation();
@@ -43,7 +43,12 @@ export function ResetPasswordPage() {
       }, 1000);
     } catch (err) {
       const code = err instanceof AuthServiceError ? err.code : 'unknown';
-      setErrorMsg(t(`auth.errors.${code}`, { defaultValue: t('auth.errors.unknown') }));
+      const translated = t(`auth.errors.${code}`, { defaultValue: t('auth.errors.unknown') });
+      if (code === 'unknown' && err instanceof Error && err.message) {
+        setErrorMsg(`${translated} (${err.message})`);
+      } else {
+        setErrorMsg(translated);
+      }
     } finally {
       setSubmitting(false);
     }

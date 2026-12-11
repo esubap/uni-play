@@ -195,4 +195,208 @@ WHERE prompt LIKE '%' || chr(8722) || '%'
    OR prompt LIKE '%' || chr(215) || '%'
    OR prompt LIKE '%' || chr(247) || '%';
 
+-- 4. Update Checkers initial board parity so dark squares satisfy (r + c) % 2 = 0
+-- (puts the 8-square long diagonal starting on the bottom-right corner for both players)
+CREATE OR REPLACE FUNCTION public.build_initial_game_state(p_game_slug text, p_config jsonb)
+RETURNS jsonb
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  v_rounds integer;
+  v_c4 jsonb := '[]'::jsonb;
+  v_checkers jsonb := '[]'::jsonb;
+  v_row jsonb;
+  r integer;
+  c integer;
+  i integer;
+BEGIN
+  IF p_game_slug = 'tic-tac-toe' THEN
+    RETURN jsonb_build_object(
+      'board', jsonb_build_array(null, null, null, null, null, null, null, null, null),
+      'winning_line', null,
+      'moves_count', 0
+    );
+  ELSIF p_game_slug = 'rock-paper-scissors' THEN
+    v_rounds := coalesce((p_config ->> 'rounds')::integer, 3);
+    IF v_rounds NOT IN (1, 3, 5) THEN v_rounds := 3; END IF;
+    RETURN jsonb_build_object(
+      'total_rounds', v_rounds,
+      'current_round', 1,
+      'p1_score', 0,
+      'p2_score', 0,
+      'p1_submitted', false,
+      'p2_submitted', false,
+      'history', jsonb_build_array()
+    );
+  ELSIF p_game_slug = 'connect-four' THEN
+    FOR i IN 1..42 LOOP
+      v_c4 := v_c4 || 'null'::jsonb;
+    END LOOP;
+    RETURN jsonb_build_object(
+      'board', v_c4,
+      'winning_cells', null,
+      'moves_count', 0
+    );
+  ELSIF p_game_slug = 'checkers' THEN
+    FOR r IN 0..7 LOOP
+      v_row := '[]'::jsonb;
+      FOR c IN 0..7 LOOP
+        IF (r + c) % 2 = 0 AND r < 3 THEN
+          v_row := v_row || to_jsonb('p2'::text);
+        ELSIF (r + c) % 2 = 0 AND r > 4 THEN
+          v_row := v_row || to_jsonb('p1'::text);
+        ELSE
+          v_row := v_row || 'null'::jsonb;
+        END IF;
+      END LOOP;
+      v_checkers := v_checkers || jsonb_build_array(v_row);
+    END LOOP;
+    RETURN jsonb_build_object(
+      'board', v_checkers,
+      'must_jump_from', null,
+      'moves_count', 0
+    );
+  ELSIF p_game_slug = 'chess' THEN
+    RETURN jsonb_build_object(
+      'fen', 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+      'moves', jsonb_build_array(),
+      'last_move', null,
+      'in_check', false,
+      'end_reason', null
+    );
+  ELSIF p_game_slug = 'number-guessing' THEN
+    RETURN jsonb_build_object(
+      'min_hint', 1,
+      'max_hint', 99,
+      'max_attempts', 14,
+      'attempts', jsonb_build_array(),
+      'revealed_secret', null
+    );
+  ELSIF p_game_slug = 'math-challenge' THEN
+    RETURN jsonb_build_object(
+      'total_questions', 10,
+      'p1_answered', 0,
+      'p2_answered', 0,
+      'p1_score', 0,
+      'p2_score', 0
+    );
+  END IF;
+  RETURN '{}'::jsonb;
+END;
+$$;
+
+-- 5. Allow -1 (unanswered / time's up) in math_answers and add timeout_math_challenge RPC
+ALTER TABLE public.math_answers
+  DROP CONSTRAINT IF EXISTS math_answers_selected_index_check;
+
+ALTER TABLE public.math_answers
+  ADD CONSTRAINT math_answers_selected_index_check CHECK (selected_index BETWEEN -1 AND 3);
+
+CREATE OR REPLACE FUNCTION public.timeout_math_challenge(p_session_id uuid)
+RETURNS public.game_sessions
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_session public.game_sessions%ROWTYPE;
+  v_idx integer;
+  v_p1_answered integer;
+  v_p2_answered integer;
+  v_p1_score integer;
+  v_p2_score integer;
+  v_done boolean := false;
+  v_winner uuid := null;
+  v_is_draw boolean := false;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Authentication required.';
+  END IF;
+
+  SELECT * INTO v_session FROM public.game_sessions WHERE id = p_session_id FOR UPDATE;
+  IF NOT FOUND OR v_session.game_slug <> 'math-challenge' THEN
+    RAISE EXCEPTION 'Math Challenge session not found.';
+  END IF;
+  IF auth.uid() NOT IN (v_session.player1_id, v_session.player2_id) THEN
+    RAISE EXCEPTION 'You are not a player in this match.';
+  END IF;
+  IF v_session.status = 'completed' THEN
+    RETURN v_session;
+  END IF;
+  IF v_session.status <> 'active' OR v_session.player2_id IS NULL THEN
+    RAISE EXCEPTION 'Match is not active.';
+  END IF;
+
+  FOR v_idx IN 1..10 LOOP
+    INSERT INTO public.math_answers (
+      session_id, user_id, question_index, selected_index, is_correct
+    )
+    VALUES (
+      v_session.id, auth.uid(), v_idx, -1, false
+    )
+    ON CONFLICT (session_id, user_id, question_index) DO NOTHING;
+  END LOOP;
+
+  SELECT count(*)::integer, coalesce(sum(CASE WHEN is_correct THEN 1 ELSE 0 END), 0)::integer
+  INTO v_p1_answered, v_p1_score
+  FROM public.math_answers
+  WHERE session_id = v_session.id AND user_id = v_session.player1_id;
+
+  SELECT count(*)::integer, coalesce(sum(CASE WHEN is_correct THEN 1 ELSE 0 END), 0)::integer
+  INTO v_p2_answered, v_p2_score
+  FROM public.math_answers
+  WHERE session_id = v_session.id AND user_id = v_session.player2_id;
+
+  IF v_p1_answered >= 10 AND v_p2_answered >= 10 THEN
+    v_done := true;
+    IF v_p1_score > v_p2_score THEN
+      v_winner := v_session.player1_id;
+    ELSIF v_p2_score > v_p1_score THEN
+      v_winner := v_session.player2_id;
+    ELSE
+      v_is_draw := true;
+    END IF;
+  END IF;
+
+  UPDATE public.game_sessions
+  SET state = jsonb_build_object(
+        'total_questions', 10,
+        'p1_answered', v_p1_answered,
+        'p2_answered', v_p2_answered,
+        'p1_score', CASE WHEN v_done THEN v_p1_score ELSE 0 END,
+        'p2_score', CASE WHEN v_done THEN v_p2_score ELSE 0 END
+      ),
+      winner_id = v_winner,
+      is_draw = v_is_draw,
+      status = CASE WHEN v_done THEN 'completed' ELSE 'active' END,
+      ended_at = CASE WHEN v_done THEN now() ELSE NULL END
+  WHERE id = v_session.id
+  RETURNING * INTO v_session;
+
+  IF v_session.status = 'completed' THEN
+    PERFORM public.finalize_match_result(
+      v_session.id,
+      v_p1_score,
+      v_p2_score,
+      jsonb_build_object(
+        'total_questions', 10,
+        'p1_correct', v_p1_score,
+        'p2_correct', v_p2_score
+      )
+    );
+
+    IF v_winner IS NOT NULL AND GREATEST(v_p1_score, v_p2_score) >= 8 THEN
+      INSERT INTO public.user_achievements (user_id, achievement_id)
+      SELECT v_winner, id FROM public.achievements WHERE code = 'math_champion'
+      ON CONFLICT DO NOTHING;
+    END IF;
+  END IF;
+
+  RETURN v_session;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.timeout_math_challenge(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.timeout_math_challenge(uuid) TO authenticated;
+
 NOTIFY pgrst, 'reload schema';

@@ -27,11 +27,20 @@ function mapSupabaseAuthError(message: string): AuthServiceError {
   if (lower.includes('invalid login credentials')) {
     return new AuthServiceError('invalidCredentials', message);
   }
+  if (lower.includes('current password') || lower.includes('current_password')) {
+    return new AuthServiceError('invalidCurrentPassword', message);
+  }
   if (lower.includes('already registered')) {
     return new AuthServiceError('emailAlreadyRegistered', message);
   }
   if (lower.includes('same password') || lower.includes('different from the old password')) {
     return new AuthServiceError('samePassword', message);
+  }
+  if (
+    lower.includes('password') &&
+    (lower.includes('at least') || lower.includes('character') || lower.includes('weak'))
+  ) {
+    return new AuthServiceError('passwordWeak', message);
   }
   if (
     lower.includes('could not find the function') ||
@@ -214,6 +223,34 @@ export async function updatePassword(newPassword: string): Promise<void> {
   const client = requireClient();
   const { error } = await client.auth.updateUser({
     password: newPassword,
+  });
+  if (error) {
+    throw mapSupabaseAuthError(error.message);
+  }
+}
+
+export async function changePasswordWithCurrent(
+  email: string,
+  currentPassword: string,
+  newPassword: string
+): Promise<void> {
+  const client = requireClient();
+  if (newPassword === currentPassword) {
+    throw new AuthServiceError('samePassword');
+  }
+
+  // Verify current password first so invalid current passwords are always caught cleanly
+  const { error: checkError } = await client.auth.signInWithPassword({
+    email: email.trim().toLowerCase(),
+    password: currentPassword,
+  });
+  if (checkError) {
+    throw new AuthServiceError('invalidCurrentPassword');
+  }
+
+  const { error } = await client.auth.updateUser({
+    password: newPassword,
+    current_password: currentPassword,
   });
   if (error) {
     throw mapSupabaseAuthError(error.message);

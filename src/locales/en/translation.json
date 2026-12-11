@@ -245,7 +245,7 @@
       "email": "Email Address",
       "emailPlaceholder": "Enter your email address",
       "password": "Password",
-      "passwordPlaceholder": "At least 6 characters",
+      "passwordPlaceholder": "At least 8 characters",
       "confirmPassword": "Confirm Password",
       "confirmPasswordPlaceholder": "Re-enter your password",
       "university": "University / Community",
@@ -279,7 +279,7 @@
       "resendSuccess": "A new 6-digit verification code was sent to your email.",
       "verifiedSuccess": "Email verified! Opening your dashboard...",
       "backToAuth": "Use a different email",
-      "tip": "Check your inbox and spam folder. Make sure Confirm Signup email template in Supabase includes {{ .Token }}."
+      "tip": "Check your inbox and spam folder for your 6-digit verification code."
     },
     "forgot": {
       "title": "Reset your password",
@@ -308,7 +308,7 @@
       "usernameInvalid": "Username must be 3–24 letters (A–Z, a–z), numbers, or underscores.",
       "usernameTaken": "This username is already taken. Please choose another.",
       "emailInvalid": "Please enter a valid email address.",
-      "passwordWeak": "Password must be at least 6 characters.",
+      "passwordWeak": "Password must be at least 8 characters.",
       "passwordsMismatch": "Passwords do not match.",
       "universityRequired": "Please enter your university or community name.",
       "departmentRequired": "Please enter your department or field.",
@@ -318,14 +318,15 @@
       "avatarRemoveFailed": "Could not remove your profile picture right now.",
       "otpIncomplete": "Please enter all 6 digits of your verification code.",
       "otpInvalid": "Invalid verification code. Please double-check and try again.",
-      "otpExpired": "That code has expired. Click Resend OTP Code to get a fresh one.",
+      "otpExpired": "That code is invalid or has expired. Check the latest email or click Resend OTP Code.",
       "rateLimited": "Too many attempts right now. Please wait a moment before trying again.",
       "emailNotConfirmed": "Your email is not verified yet. Enter or resend your 6-digit verification code.",
       "invalidCredentials": "Incorrect email or password.",
+      "invalidCurrentPassword": "Your current password is incorrect.",
       "emailAlreadyRegistered": "An account with this email is already registered. Try signing in instead.",
       "accountSuspended": "Your account is currently suspended. Contact an administrator.",
       "accountBanned": "This account has been banned.",
-      "samePassword": "Please choose a new password different from your current one.",
+      "samePassword": "You used this password recently. Please choose a different new password.",
       "databaseSetupIncomplete": "Database setup is incomplete (missing profiles table or check_username_available function). Please run the full Stage 2 SQL migration in Supabase.",
       "emailDeliveryFailed": "Supabase could not send the verification email. Check Supabase Auth Email settings / SMTP rate limits.",
       "signupsDisabled": "Email signups are currently disabled in your Supabase Authentication settings.",
@@ -649,7 +650,11 @@
     "opponentAnswer": "{{name}}'s Answer",
     "correctAnswer": "Correct Answer",
     "nextQuestion": "Next Question",
-    "submitAnswer": "Submit Answer"
+    "submitAnswer": "Submit Answer",
+    "timeRemaining": "Time Left",
+    "timesUp": "Time's up! Finalizing your score...",
+    "unanswered": "Unanswered (Time's up)",
+    "timeoutWaiting": "Time's up! Waiting for {{name}} to finish ({{done}} / 10)..."
   },
   "leaderboard": {
     "title": "Leaderboards",
@@ -801,5 +806,16 @@
   "homeMenu": {
     "title": "Quick Menu",
     "subtitle": "Open Game Center, Dashboard, Chat, or Settings in one tap."
+  },
+  "passwordSecurity": {
+    "title": "Change Password",
+    "subtitle": "Enter your current password to set a new password. You cannot reuse your current password.",
+    "currentPassword": "Current Password",
+    "currentPasswordPlaceholder": "Enter your current password",
+    "newPassword": "New Password",
+    "confirmNewPassword": "Confirm New Password",
+    "submit": "Update Password",
+    "saving": "Updating password...",
+    "success": "Your password has been updated."
   }
 }

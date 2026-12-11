@@ -41,7 +41,7 @@ type AuthView = 'login' | 'register' | 'otp' | 'forgot';
 
 const USERNAME_REGEX = /^[A-Za-z0-9_]{3,24}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PASSWORD_REGEX = /^.{6,}$/;
+const PASSWORD_REGEX = /^.{8,}$/;
 const RESEND_COOLDOWN_SECONDS = 60;
 
 export function AuthPage() {

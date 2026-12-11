@@ -245,7 +245,7 @@
       "email": "Teessoo Imeelii",
       "emailPlaceholder": "Teessoo imeelii kee galchi",
       "password": "Jecha Darbii",
-      "passwordPlaceholder": "Yoo xiqqaate arfiilee 6",
+      "passwordPlaceholder": "Yoo xiqqaate arfiilee 8",
       "confirmPassword": "Jecha Darbii Mirkaneessi",
       "confirmPasswordPlaceholder": "Jecha darbii kee irra deebi'ii galchi",
       "university": "Yuunivarsiitii / Hawaasa",
@@ -279,7 +279,7 @@
       "resendSuccess": "Koodiin mirkaneessaa dijiitii 6 haaraan gara imeelii keetti ergameera.",
       "verifiedSuccess": "Imeeliin mirkanaa'eera! Daashboordiin kee banamaa jira...",
       "backToAuth": "Imeelii biraa fayyadami",
-      "tip": "Sanduuqa ergaa fi Spam kee ilaali. Qophii Confirm Signup Supabase keessatti {{ .Token }} jiraachuu mirkaneessi."
+      "tip": "Koodii mirkaneessaa dijiitii 6 argachuuf sanduuqa ergaa fi Spam kee ilaali."
     },
     "forgot": {
       "title": "Jecha darbii kee haaromsi",
@@ -308,7 +308,7 @@
       "usernameInvalid": "Maqaan fayyadamaa qubee (A–Z, a–z), lakkoofsota ykn _ qofa (3–24) ta'uu qaba.",
       "usernameTaken": "Maqaan fayyadamaa kun qabameera. Maaloo kan biraa filadhu.",
       "emailInvalid": "Maaloo teessoo imeelii sirrii galchi.",
-      "passwordWeak": "Jechi darbii yoo xiqqaate arfiilee 6 ta'uu qaba.",
+      "passwordWeak": "Jechi darbii yoo xiqqaate arfiilee 8 ta'uu qaba.",
       "passwordsMismatch": "Jechi darbii wal hin simu.",
       "universityRequired": "Maaloo maqaa yuunivarsiitii ykn hawaasa keetii galchi.",
       "departmentRequired": "Maaloo muummee ykn damee keetii galchi.",
@@ -318,14 +318,15 @@
       "avatarRemoveFailed": "Suuraa piroofaayilii amma haquun hin danda'amne.",
       "otpIncomplete": "Maaloo dijiitii 6 hunda galchi.",
       "otpInvalid": "Koodiin mirkaneessaa sirrii miti. Irra deebi'ii mirkaneessi.",
-      "otpExpired": "Yeroon koodii kanaa darbeera. Haaraa argachuuf Irra Deebi'ii Ergi cuqaasi.",
+      "otpExpired": "Koodiin sun dogoggora ykn yeroon isaa darbeera. Imeelii haaraa ilaali ykn Irra Deebi'ii Ergi cuqaasi.",
       "rateLimited": "Yaalii baay'ee taasisteetta. Maaloo xiqqoo eegii yaali.",
       "emailNotConfirmed": "Imeeliin kee amma iyyuu hin mirkanoofne. Koodii dijiitii 6 galchi ykn irra deebi'ii ergi.",
       "invalidCredentials": "Imeeliin ykn jechi darbii sirrii miti.",
+      "invalidCurrentPassword": "Jechi darbii keessan kan ammaa sirrii miti.",
       "emailAlreadyRegistered": "Imeeliin kun duraan galmaa'eera. Seenuu yaali.",
       "accountSuspended": "Akkaawuntiin kee yeroof dhaabameera. Bulchaa qunnami.",
       "accountBanned": "Akkaawuntiin kun dhorkameera.",
-      "samePassword": "Maaloo jecha darbii haaraa isa duraanii irraa adda ta'e filadhu.",
+      "samePassword": "Jecha darbii kana dhiheenya kana fayyadamteetta. Maaloo jecha darbii haaraa adda ta'e filadhu.",
       "databaseSetupIncomplete": "Qindaa'inni kuusaa deetaa hin xumuramne (gabateen profiles ykn check_username_available hir'ateera). Maaloo SQL Sadarkaa 2 guutuu Supabase keessatti hojii irra oolchi.",
       "emailDeliveryFailed": "Supabase imeelii mirkaneessaa erguu hin dandeenye. Qindaa'ina Imeelii / SMTP Supabase Auth mirkaneessi.",
       "signupsDisabled": "Galmeen imeelii qindaa'ina Supabase Authentication keessatti cufameera.",
@@ -649,7 +650,11 @@
     "opponentAnswer": "Deebii {{name}}",
     "correctAnswer": "Deebii Sirrii",
     "nextQuestion": "Gaaffii Itti Aanu",
-    "submitAnswer": "Deebii Galchi"
+    "submitAnswer": "Deebii Galchi",
+    "timeRemaining": "Yeroo Hafe",
+    "timesUp": "Yeroon dhumateera! Qabxii ammaatiin xumuramaa jira...",
+    "unanswered": "Hin deebifamne (Yeroon dhumate)",
+    "timeoutWaiting": "Yeroon dhumateera! {{name}} hanga xumurutti eegaa jira ({{done}} / 10)..."
   },
   "leaderboard": {
     "title": "Gabatee Sadarkaa",
@@ -801,5 +806,16 @@
   "homeMenu": {
     "title": "Menu Saffisaa",
     "subtitle": "Wiirtuu Taphaa, Daashboordii, Haasawaa fi Qindaa'ina tuqaa tokkoon bani."
+  },
+  "passwordSecurity": {
+    "title": "Jecha Darbii Jijjiiri",
+    "subtitle": "Jecha darbii haaraa qopheessuuf jecha darbii kee kan ammaa galchi. Jecha darbii ammaa irra deebitee fayyadamuu hin dandeessu.",
+    "currentPassword": "Jecha Darbii Ammaa",
+    "currentPasswordPlaceholder": "Jecha darbii kee kan ammaa galchi",
+    "newPassword": "Jecha Darbii Haaraa",
+    "confirmNewPassword": "Jecha Darbii Haaraa Mirkaneessi",
+    "submit": "Jecha Darbii Haaromsi",
+    "saving": "Haaromsaa jira...",
+    "success": "Jechi darbii kee milkaa'inaan haaromfameera."
   }
 }

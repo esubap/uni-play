@@ -17,9 +17,9 @@ export function createInitialCheckersBoard(): CheckerPiece[][] {
   for (let r = 0; r < 8; r += 1) {
     const row: CheckerPiece[] = [];
     for (let c = 0; c < 8; c += 1) {
-      if ((r + c) % 2 === 1 && r < 3) {
+      if ((r + c) % 2 === 0 && r < 3) {
         row.push('p2');
-      } else if ((r + c) % 2 === 1 && r > 4) {
+      } else if ((r + c) % 2 === 0 && r > 4) {
         row.push('p1');
       } else {
         row.push(null);

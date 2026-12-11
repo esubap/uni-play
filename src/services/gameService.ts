@@ -248,6 +248,17 @@ export async function submitMathAnswer(
   return hydrateSessionPlayers(data as GameSession);
 }
 
+export async function timeoutMathChallenge(sessionId: string): Promise<GameSession> {
+  const client = requireClient();
+  const { data, error } = await client.rpc('timeout_math_challenge', {
+    p_session_id: sessionId,
+  });
+  if (error || !data) {
+    throw new AuthServiceError('unknown', error?.message);
+  }
+  return hydrateSessionPlayers(data as GameSession);
+}
+
 export async function fetchMathAnswersForSession(
   sessionId: string
 ): Promise<MathAnswerRecord[]> {

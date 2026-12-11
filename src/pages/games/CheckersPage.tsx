@@ -432,7 +432,7 @@ export function CheckersPage() {
                   {boardIndices.map((r) =>
                     boardIndices.map((c) => {
                       const piece = activeBoard[r][c];
-                      const isDark = (r + c) % 2 === 1;
+                      const isDark = (r + c) % 2 === 0;
                       const isSelected = selected?.r === r && selected?.c === c;
                       const isTarget = selectedTargets.some((m) => m.to.r === r && m.to.c === c);
                       const owner = getPieceOwner(piece);

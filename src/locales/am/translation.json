@@ -245,7 +245,7 @@
       "email": "የኢሜይል አድራሻ",
       "emailPlaceholder": "የኢሜይል አድራሻዎን ያስገቡ",
       "password": "የይለፍ ቃል",
-      "passwordPlaceholder": "ቢያንስ 6 ቁምፊዎች",
+      "passwordPlaceholder": "ቢያንስ 8 ቁምፊዎች",
       "confirmPassword": "የይለፍ ቃል ያረጋግጡ",
       "confirmPasswordPlaceholder": "የይለፍ ቃልዎን በድጋሚ ያስገቡ",
       "university": "ዩኒቨርሲቲ / ማህበረሰብ",
@@ -279,7 +279,7 @@
       "resendSuccess": "አዲስ ባለ 6-አሃዝ የማረጋገጫ ኮድ ወደ ኢሜይልዎ ተልኳል።",
       "verifiedSuccess": "ኢሜይልዎ ተረጋግጧል! ዳሽቦርድዎ በመከፈት ላይ ነው...",
       "backToAuth": "ሌላ ኢሜይል ይጠቀሙ",
-      "tip": "የገቢ መልዕክት እና የSpam አቃፊዎን ይመልከቱ። በSupabase Confirm Signup ቅጽ ውስጥ {{ .Token }} መካተቱን ያረጋግጡ።"
+      "tip": "ባለ 6-አሃዝ የማረጋገጫ ኮድዎን ለማግኘት የገቢ መልዕክት እና Spam አቃፊዎን ይመልከቱ።"
     },
     "forgot": {
       "title": "የይለፍ ቃልዎን ይቀይሩ",
@@ -308,7 +308,7 @@
       "usernameInvalid": "የተጠቃሚ ስም ከ3–24 ፊደላት (A–Z, a–z)፣ ቁጥሮች ወይም _ ብቻ መሆን አለበት።",
       "usernameTaken": "ይህ የተጠቃሚ ስም ተይዟል። እባክዎ ሌላ ይምረጡ።",
       "emailInvalid": "እባክዎ ትክክለኛ የኢሜይል አድራሻ ያስገቡ።",
-      "passwordWeak": "የይለፍ ቃል ቢያንስ 6 ቁምፊዎች መሆን አለበት።",
+      "passwordWeak": "የይለፍ ቃል ቢያንስ 8 ቁምፊዎች መሆን አለበት።",
       "passwordsMismatch": "የይለፍ ቃሎቹ አይመሳሰሉም።",
       "universityRequired": "እባክዎ የዩኒቨርሲቲ ወይም የማህበረሰብ ስምዎን ያስገቡ።",
       "departmentRequired": "እባክዎ የትምህርት ክፍልዎን ያስገቡ።",
@@ -318,14 +318,15 @@
       "avatarRemoveFailed": "የመገለጫ ፎቶዎን አሁን ማስወገድ አልተቻለም።",
       "otpIncomplete": "እባክዎ ሁሉንም 6 አሃዞች ያስገቡ።",
       "otpInvalid": "የተሳሳተ የማረጋገጫ ኮድ ነው። እባክዎ አረጋግጠው እንደገና ይሞክሩ።",
-      "otpExpired": "የኮዱ ጊዜ አልፏል። አዲስ ለማግኘት 'OTP ኮድ በድጋሚ ላክ' ይጫኑ።",
+      "otpExpired": "ኮዱ የተሳሳተ ነው ወይም ጊዜው አልፏል። የቅርብ ጊዜውን ኢሜይል ይመልከቱ ወይም 'OTP ኮድ በድጋሚ ላክ' ይጫኑ።",
       "rateLimited": "በጣም ብዙ ሙከራዎች ተደርገዋል። እባክዎ ጥቂት ቆይተው ይሞክሩ።",
       "emailNotConfirmed": "ኢሜይልዎ ገና አልተረጋገጠም። ባለ 6-አሃዝ ኮድዎን ያስገቡ ወይም በድጋሚ ይላኩ።",
       "invalidCredentials": "ኢሜይሉ ወይም የይለፍ ቃሉ ትክክል አይደለም።",
+      "invalidCurrentPassword": "ያስገቡት የአሁኑ የይለፍ ቃል ትክክል አይደለም።",
       "emailAlreadyRegistered": "ይህ ኢሜይል ቀድሞውኑ ተመዝግቧል። በምትኩ ለመግባት ይሞክሩ።",
       "accountSuspended": "መለያዎ ለጊዜው ታግዷል። እባክዎ አስተዳዳሪን ያነጋግሩ።",
       "accountBanned": "ይህ መለያ ታግዷል።",
-      "samePassword": "እባክዎ ከቀድሞው የተለየ አዲስ የይለፍ ቃል ይምረጡ።",
+      "samePassword": "ይህን የይለፍ ቃል በቅርቡ ተጠቅመውበታል። እባክዎ ሌላ አዲስ የይለፍ ቃል ይምረጡ።",
       "databaseSetupIncomplete": "የመረጃ ቋት ማዋቀሪያው አልተሟላም (የprofiles ሰንጠረዥ ወይም check_username_available ተግባር ይጎድላል)። እባክዎ ሙሉውን የደረጃ 2 SQL በSupabase ውስጥ ያሂዱ።",
       "emailDeliveryFailed": "Supabase የማረጋገጫ ኢሜይል መላክ አልቻለም። በSupabase Auth ውስጥ የኢሜይል/SMTP ቅንብሮችን ያረጋግጡ።",
       "signupsDisabled": "በSupabase Authentication ቅንብር ውስጥ የኢሜይል ምዝገባ ተዘግቷል።",
@@ -649,7 +650,11 @@
     "opponentAnswer": "የ{{name}} መልስ",
     "correctAnswer": "ትክክለኛው መልስ",
     "nextQuestion": "ቀጣይ ጥያቄ",
-    "submitAnswer": "መልስ አስገባ"
+    "submitAnswer": "መልስ አስገባ",
+    "timeRemaining": "የቀረው ጊዜ",
+    "timesUp": "ጊዜው አልቋል! አሁን ባለው ውጤት እየተጠናቀቀ ነው...",
+    "unanswered": "ያልተመለሰ (ጊዜው አልቋል)",
+    "timeoutWaiting": "ጊዜው አልቋል! {{name}} እስኪጨርስ በመጠበቅ ላይ ({{done}} / 10)..."
   },
   "leaderboard": {
     "title": "የደረጃ ሰንጠረዥ",
@@ -801,5 +806,16 @@
   "homeMenu": {
     "title": "ፈጣን ምናሌ",
     "subtitle": "በአንድ ንክኪ ወደ ጨዋታ ማዕከል፣ ዳሽቦርድ፣ ውይይት ወይም ቅንብሮች ይግቡ።"
+  },
+  "passwordSecurity": {
+    "title": "የይለፍ ቃል ቀይር",
+    "subtitle": "አዲስ የይለፍ ቃል ለማዘጋጀት የአሁኑን የይለፍ ቃልዎን ያስገቡ። የአሁኑን የይለፍ ቃል በድጋሚ መጠቀም አይቻልም።",
+    "currentPassword": "የአሁኑ የይለፍ ቃል",
+    "currentPasswordPlaceholder": "የአሁኑን የይለፍ ቃልዎን ያስገቡ",
+    "newPassword": "አዲስ የይለፍ ቃል",
+    "confirmNewPassword": "አዲሱን የይለፍ ቃል ያረጋግጡ",
+    "submit": "የይለፍ ቃል አዘምን",
+    "saving": "በማዘመን ላይ...",
+    "success": "የይለፍ ቃልዎ በተሳካ ሁኔታ ተቀይሯል።"
   }
 }

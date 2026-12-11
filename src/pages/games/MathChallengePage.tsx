@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Calculator,
   Check,
   CheckCircle2,
+  Clock,
   Copy,
   Flag,
   History,
@@ -32,11 +33,14 @@ import {
   requestMatchRematch,
   submitMathAnswer,
   subscribeToGameSession,
+  timeoutMathChallenge,
 } from '@/services/gameService';
 import type { GameResultItem, GameSession } from '@/types';
+import { cn } from '@/utils/cn';
 
 type Mode = 'lobby' | 'multiplayer' | 'practice';
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
+const MATCH_DURATION_SECONDS = 60;
 
 function formatMathPrompt(prompt: string): string {
   return prompt
@@ -55,6 +59,9 @@ export function MathChallengePage() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [busyAnswer, setBusyAnswer] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [timeLeft, setTimeLeft] = useState(MATCH_DURATION_SECONDS);
+  const [timedOut, setTimedOut] = useState(false);
+  const timeoutCalledRef = useRef(false);
 
   // Multiplayer math questions & answers
   const [mpQuestions, setMpQuestions] = useState<MathQuestionItem[]>([]);
@@ -138,6 +145,9 @@ export function MathChallengePage() {
     setPracticeBotAnswers([]);
     setPracticeStartTime(Date.now());
     setPracticeEndTime(null);
+    setTimeLeft(MATCH_DURATION_SECONDS);
+    setTimedOut(false);
+    timeoutCalledRef.current = false;
     setMode('practice');
   };
 
@@ -219,6 +229,97 @@ export function MathChallengePage() {
     mode === 'practice' && !practiceDone
       ? practiceQuestions[practiceHumanAnswers.length] ?? null
       : null;
+
+  const isPlayingActiveTimer =
+    (mode === 'practice' && !practiceDone) ||
+    (mode === 'multiplayer' &&
+      session?.status === 'active' &&
+      myAnsweredCount < 10 &&
+      mpQuestions.length > 0 &&
+      !timedOut);
+
+  // Reset 60s countdown whenever a new multiplayer active session starts
+  useEffect(() => {
+    if (mode === 'multiplayer' && session?.id && session.status === 'active') {
+      setTimeLeft(MATCH_DURATION_SECONDS);
+      setTimedOut(false);
+      timeoutCalledRef.current = false;
+    }
+  }, [mode, session?.id, session?.status]);
+
+  // 60s -> 0s countdown tick
+  useEffect(() => {
+    if (!isPlayingActiveTimer) return;
+    const interval = window.setInterval(() => {
+      setTimeLeft((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [isPlayingActiveTimer]);
+
+  // Auto-finish with remaining questions marked unanswered (-1) when countdown reaches 0
+  useEffect(() => {
+    if (timeLeft > 0) return;
+
+    if (mode === 'practice' && !practiceDone && practiceQuestions.length === 10) {
+      setTimedOut(true);
+      const remaining = 10 - practiceHumanAnswers.length;
+      if (remaining > 0) {
+        setPracticeHumanAnswers((prev) => [...prev, ...Array(remaining).fill(-1)]);
+        setPracticeBotAnswers((prev) => {
+          const extra = practiceQuestions.slice(prev.length).map((q) => {
+            const botCorrect = Math.random() < 0.72;
+            if (botCorrect) return q.correct_index;
+            const wrongs = [0, 1, 2, 3].filter((i) => i !== q.correct_index);
+            return wrongs[Math.floor(Math.random() * wrongs.length)];
+          });
+          return [...prev, ...extra];
+        });
+      }
+      setPracticeEndTime(Date.now());
+      return;
+    }
+
+    if (
+      mode === 'multiplayer' &&
+      session?.status === 'active' &&
+      myAnsweredCount < 10 &&
+      mpQuestions.length > 0 &&
+      !timeoutCalledRef.current
+    ) {
+      timeoutCalledRef.current = true;
+      setTimedOut(true);
+      setBusyAnswer(true);
+      void timeoutMathChallenge(session.id)
+        .then(async (updated) => {
+          setSession(updated);
+          await loadMpMathData(session.id);
+          if (updated.status === 'completed') {
+            void loadHistory();
+            void refreshProfile();
+          }
+        })
+        .catch((err) => {
+          setErrorMsg(err instanceof Error ? err.message : t('auth.errors.unknown'));
+        })
+        .finally(() => {
+          setBusyAnswer(false);
+        });
+    }
+  }, [
+    loadHistory,
+    loadMpMathData,
+    mode,
+    mpQuestions.length,
+    myAnsweredCount,
+    practiceDone,
+    practiceHumanAnswers.length,
+    practiceQuestions,
+    refreshProfile,
+    session?.id,
+    session?.status,
+    t,
+    timeLeft,
+  ]);
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
@@ -387,18 +488,35 @@ export function MathChallengePage() {
                 return (
                   <>
                     <div className="space-y-2 text-center">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                        <span className="uppercase tracking-wider text-purple-600 dark:text-violet-400">
+                          {t('math.questionProgress', {
+                            current: activeQ.question_index,
+                            total: 10,
+                          })}
+                        </span>
+                        <span
+                          className={cn(
+                            'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold tabular-nums transition-colors',
+                            timeLeft <= 8
+                              ? 'animate-pulse bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
+                              : timeLeft <= 15
+                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                                : 'bg-purple-100 text-purple-700 dark:bg-violet-500/20 dark:text-violet-200'
+                          )}
+                        >
+                          <Clock className="h-3.5 w-3.5" />
+                          <span>
+                            {t('math.timeRemaining')}: {timeLeft}s
+                          </span>
+                        </span>
+                      </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-navy-800">
                         <div
                           className="h-full rounded-full bg-gradient-to-r from-purple-600 to-blue-600 transition-all"
                           style={{ width: `${(activeQ.question_index / 10) * 100}%` }}
                         />
                       </div>
-                      <p className="pt-2 text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-violet-400">
-                        {t('math.questionProgress', {
-                          current: activeQ.question_index,
-                          total: 10,
-                        })}
-                      </p>
                       <h2 className="py-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
                         {formatMathPrompt(activeQ.prompt)}
                       </h2>
@@ -456,7 +574,7 @@ export function MathChallengePage() {
               <div className="uni-card mx-auto max-w-xl p-8 text-center">
                 <Loader2 className="mx-auto h-8 w-8 animate-spin text-purple-600 dark:text-violet-400" />
                 <p className="mt-4 text-sm font-bold text-slate-900 dark:text-white">
-                  {t('math.waitingOpponentFinish', {
+                  {t(timedOut ? 'math.timeoutWaiting' : 'math.waitingOpponentFinish', {
                     name: opponentName,
                     done: opponentAnsweredCount,
                   })}
@@ -525,9 +643,15 @@ export function MathChallengePage() {
                         <div className="flex flex-wrap items-center gap-3">
                           <span>
                             {t('math.yourAnswer')}:{' '}
-                            <strong>
-                              {OPTION_LETTERS[userPick]}) {q.options[userPick]}
-                            </strong>
+                            {userPick === undefined || userPick < 0 ? (
+                              <strong className="text-amber-600 dark:text-amber-300">
+                                {t('math.unanswered')}
+                              </strong>
+                            ) : (
+                              <strong>
+                                {OPTION_LETTERS[userPick]}) {q.options[userPick]}
+                              </strong>
+                            )}
                           </span>
                           <span className="text-emerald-700 dark:text-emerald-300">
                             {t('math.correctAnswer')}:{' '}
@@ -646,19 +770,31 @@ export function MathChallengePage() {
                               {myAns && (
                                 <span>
                                   {t('math.yourAnswer')}:{' '}
-                                  <strong>
-                                    {OPTION_LETTERS[myAns.selected_index]}){' '}
-                                    {q.options[myAns.selected_index]}
-                                  </strong>
+                                  {myAns.selected_index < 0 ? (
+                                    <strong className="text-amber-600 dark:text-amber-300">
+                                      {t('math.unanswered')}
+                                    </strong>
+                                  ) : (
+                                    <strong>
+                                      {OPTION_LETTERS[myAns.selected_index]}){' '}
+                                      {q.options[myAns.selected_index]}
+                                    </strong>
+                                  )}
                                 </span>
                               )}
                               {oppAns && (
                                 <span className="text-slate-500 dark:text-slate-400">
                                   {t('math.opponentAnswer', { name: opponentName })}:{' '}
-                                  <strong>
-                                    {OPTION_LETTERS[oppAns.selected_index]}){' '}
-                                    {q.options[oppAns.selected_index]}
-                                  </strong>
+                                  {oppAns.selected_index < 0 ? (
+                                    <strong className="text-amber-600 dark:text-amber-300">
+                                      {t('math.unanswered')}
+                                    </strong>
+                                  ) : (
+                                    <strong>
+                                      {OPTION_LETTERS[oppAns.selected_index]}){' '}
+                                      {q.options[oppAns.selected_index]}
+                                    </strong>
+                                  )}
                                 </span>
                               )}
                               <span className="text-emerald-700 dark:text-emerald-300">

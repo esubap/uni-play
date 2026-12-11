@@ -1,12 +1,26 @@
-import { useState } from 'react';
-import { Check, CheckCircle2, Globe, Moon, Settings as SettingsIcon, Sun } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import {
+  Check,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Globe,
+  KeyRound,
+  Loader2,
+  Moon,
+  Settings as SettingsIcon,
+  Sun,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useTheme } from '@/hooks/useTheme';
+import { AuthServiceError, changePasswordWithCurrent } from '@/services/authService';
 import { syncUserPreferences } from '@/services/profileService';
 import type { LanguageCode, ThemeMode } from '@/types';
 import { cn } from '@/utils/cn';
+
+const PASSWORD_REGEX = /^.{8,}$/;
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -14,6 +28,59 @@ export function SettingsPage() {
   const { currentLanguage, setLanguage, languages } = useLanguage();
   const { user } = useAuth();
   const [syncedNotice, setSyncedNotice] = useState(false);
+
+  // Change Password form state (requires current password when signed in)
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const [pwSubmitting, setPwSubmitting] = useState(false);
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [pwSuccess, setPwSuccess] = useState(false);
+
+  const handlePasswordChange = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user?.email) return;
+
+    setPwError(null);
+    setPwSuccess(false);
+
+    if (!currentPassword) {
+      setPwError(t('auth.errors.invalidCurrentPassword'));
+      return;
+    }
+    if (!PASSWORD_REGEX.test(newPassword)) {
+      setPwError(t('auth.errors.passwordWeak'));
+      return;
+    }
+    if (newPassword === currentPassword) {
+      setPwError(t('auth.errors.samePassword'));
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPwError(t('auth.errors.passwordsMismatch'));
+      return;
+    }
+
+    setPwSubmitting(true);
+    try {
+      await changePasswordWithCurrent(user.email, currentPassword, newPassword);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setPwSuccess(true);
+    } catch (err) {
+      const code = err instanceof AuthServiceError ? err.code : 'unknown';
+      const translated = t(`auth.errors.${code}`, { defaultValue: t('auth.errors.unknown') });
+      if (code === 'unknown' && err instanceof Error && err.message) {
+        setPwError(`${translated} (${err.message})`);
+      } else {
+        setPwError(translated);
+      }
+    } finally {
+      setPwSubmitting(false);
+    }
+  };
 
   const handleThemeSelect = (nextTheme: ThemeMode) => {
     setTheme(nextTheme);
@@ -153,6 +220,85 @@ export function SettingsPage() {
           })}
         </div>
       </section>
+
+      {user && (
+        <section className="uni-card p-6">
+          <div className="flex items-center gap-2">
+            <KeyRound className="h-5 w-5 text-purple-600 dark:text-violet-400" />
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              {t('passwordSecurity.title')}
+            </h2>
+          </div>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            {t('passwordSecurity.subtitle')}
+          </p>
+
+          <form onSubmit={handlePasswordChange} className="mt-5 max-w-md space-y-4">
+            {pwError && (
+              <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200">
+                {pwError}
+              </div>
+            )}
+            {pwSuccess && (
+              <div className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-200">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>{t('passwordSecurity.success')}</span>
+              </div>
+            )}
+
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+              {t('passwordSecurity.currentPassword')}
+              <div className="relative mt-1.5">
+                <input
+                  type={showPw ? 'text' : 'password'}
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder={t('passwordSecurity.currentPasswordPlaceholder')}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 dark:border-navy-700 dark:bg-navy-800 dark:text-white dark:focus:border-violet-400"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((prev) => !prev)}
+                  className="absolute inset-y-0 right-3 flex items-center text-slate-500 dark:text-slate-400"
+                  aria-label="Toggle password visibility"
+                >
+                  {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </label>
+
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+              {t('passwordSecurity.newPassword')}
+              <input
+                type={showPw ? 'text' : 'password'}
+                required
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder={t('auth.fields.passwordPlaceholder')}
+                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 dark:border-navy-700 dark:bg-navy-800 dark:text-white dark:focus:border-violet-400"
+              />
+            </label>
+
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+              {t('passwordSecurity.confirmNewPassword')}
+              <input
+                type={showPw ? 'text' : 'password'}
+                required
+                value={confirmNewPassword}
+                onChange={(e) => setConfirmNewPassword(e.target.value)}
+                placeholder={t('auth.fields.confirmPasswordPlaceholder')}
+                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 dark:border-navy-700 dark:bg-navy-800 dark:text-white dark:focus:border-violet-400"
+              />
+            </label>
+
+            <button type="submit" disabled={pwSubmitting} className="uni-btn-primary px-5 py-2.5">
+              {pwSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              <span>{pwSubmitting ? t('passwordSecurity.saving') : t('passwordSecurity.submit')}</span>
+            </button>
+          </form>
+        </section>
+      )}
     </div>
   );
 }
