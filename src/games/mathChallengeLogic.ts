@@ -65,7 +65,7 @@ export function generatePracticeMathQuestions(): Array<
       a = randInt(10, 85);
       b = randInt(1, Math.min(a, 45));
       answer = a - b;
-      prompt = `${a} − ${b} = ?`;
+      prompt = `${a} - ${b} = ?`;
     } else if (op === '*') {
       const combo = randInt(0, 3);
       if (combo === 0) {
@@ -82,13 +82,13 @@ export function generatePracticeMathQuestions(): Array<
         b = randInt(10, 15);
       }
       answer = a * b;
-      prompt = `${a} × ${b} = ?`;
+      prompt = `${a} * ${b} = ?`;
     } else {
       b = randInt(2, 9);
       const maxQuotient = Math.max(2, Math.floor(99 / b));
       answer = randInt(1, maxQuotient);
       a = b * answer;
-      prompt = `${a} ÷ ${b} = ?`;
+      prompt = `${a} / ${b} = ?`;
     }
 
     const deltas = [-6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 10, -10];

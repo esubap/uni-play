@@ -33,9 +33,9 @@ export async function updateMyProfile(
   payload: ProfileUpdatePayload
 ): Promise<UserProfile> {
   const client = requireClient();
-  const nextUsername = payload.username.trim().toLowerCase();
+  const nextUsername = payload.username.trim();
 
-  if (nextUsername !== currentUsername.toLowerCase()) {
+  if (nextUsername.toLowerCase() !== currentUsername.toLowerCase()) {
     const available = await checkUsernameAvailable(nextUsername);
     if (!available) {
       throw new AuthServiceError('usernameTaken');
@@ -175,12 +175,12 @@ export async function fetchPlayerProfileByUsername(
   username: string
 ): Promise<PublicPlayerView | null> {
   const client = requireClient();
-  const clean = username.trim().toLowerCase();
+  const clean = username.trim().replace(/_/g, '\\_');
 
   const { data: profileData, error } = await client
     .from('profiles')
     .select('*')
-    .eq('username', clean)
+    .ilike('username', clean)
     .maybeSingle();
 
   if (error || !profileData) {

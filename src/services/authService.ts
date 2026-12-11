@@ -59,7 +59,7 @@ function requireClient() {
 
 export async function checkUsernameAvailable(username: string): Promise<boolean> {
   const client = requireClient();
-  const normalized = username.trim().toLowerCase();
+  const normalized = username.trim();
   const { data, error } = await client.rpc('check_username_available', {
     p_username: normalized,
   });
@@ -71,7 +71,7 @@ export async function checkUsernameAvailable(username: string): Promise<boolean>
 
 export async function signUpWithOtp(payload: RegisterPayload): Promise<void> {
   const client = requireClient();
-  const normalizedUsername = payload.username.trim().toLowerCase();
+  const normalizedUsername = payload.username.trim();
 
   const available = await checkUsernameAvailable(normalizedUsername);
   if (!available) {

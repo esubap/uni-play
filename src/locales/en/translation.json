@@ -239,7 +239,7 @@
       "fullNamePlaceholder": "Enter your full name",
       "username": "Unique Username",
       "usernamePlaceholder": "Choose a unique username",
-      "usernameHint": "3–24 characters: lowercase letters, numbers, and underscores only.",
+      "usernameHint": "3–24 characters: letters (A–Z, a–z), numbers, and underscores only.",
       "usernameAvailable": "Username is available",
       "usernameChecking": "Checking availability...",
       "email": "Email Address",
@@ -305,7 +305,7 @@
     },
     "errors": {
       "fullNameInvalid": "Please enter your full name (2–80 characters).",
-      "usernameInvalid": "Username must be 3–24 lowercase letters, numbers, or underscores.",
+      "usernameInvalid": "Username must be 3–24 letters (A–Z, a–z), numbers, or underscores.",
       "usernameTaken": "This username is already taken. Please choose another.",
       "emailInvalid": "Please enter a valid email address.",
       "passwordWeak": "Password must be at least 6 characters.",

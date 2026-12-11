@@ -39,7 +39,7 @@ import { cn } from '@/utils/cn';
 
 type AuthView = 'login' | 'register' | 'otp' | 'forgot';
 
-const USERNAME_REGEX = /^[a-z0-9_]{3,24}$/;
+const USERNAME_REGEX = /^[A-Za-z0-9_]{3,24}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_REGEX = /^.{6,}$/;
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -104,7 +104,7 @@ export function AuthPage() {
 
   // Debounced username availability check
   useEffect(() => {
-    const clean = username.trim().toLowerCase();
+    const clean = username.trim();
     if (!isSupabaseConfigured || !USERNAME_REGEX.test(clean)) {
       setUsernameStatus('idle');
       return;
@@ -218,7 +218,7 @@ export function AuthPage() {
     setSuccessMsg(null);
 
     const trimmedName = fullName.trim();
-    const cleanUsername = username.trim().toLowerCase();
+    const cleanUsername = username.trim();
     const cleanEmail = regEmail.trim().toLowerCase();
 
     if (trimmedName.length < 2 || trimmedName.length > 80) {
@@ -550,7 +550,7 @@ export function AuthPage() {
                     type="text"
                     required
                     value={username}
-                    onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+                    onChange={(e) => setUsername(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))}
                     placeholder={t('auth.fields.usernamePlaceholder')}
                     className={inputClass}
                   />

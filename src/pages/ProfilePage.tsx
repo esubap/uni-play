@@ -18,7 +18,7 @@ import {
   uploadMyAvatar,
 } from '@/services/profileService';
 
-const USERNAME_REGEX = /^[a-z0-9_]{3,24}$/;
+const USERNAME_REGEX = /^[A-Za-z0-9_]{3,24}$/;
 
 export function ProfilePage() {
   const { t } = useTranslation();
@@ -105,7 +105,7 @@ export function ProfilePage() {
     setSuccessMsg(null);
 
     const cleanName = fullName.trim();
-    const cleanUsername = username.trim().toLowerCase();
+    const cleanUsername = username.trim();
 
     if (cleanName.length < 2 || cleanName.length > 80) {
       setErrorMsg(t('auth.errors.fullNameInvalid'));
@@ -302,7 +302,7 @@ export function ProfilePage() {
                   required
                   value={username}
                   onChange={(e) =>
-                    setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))
+                    setUsername(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))
                   }
                   className={inputClass}
                 />

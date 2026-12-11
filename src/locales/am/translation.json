@@ -239,7 +239,7 @@
       "fullNamePlaceholder": "ሙሉ ስምዎን ያስገቡ",
       "username": "ልዩ የተጠቃሚ ስም",
       "usernamePlaceholder": "ልዩ የተጠቃሚ ስም ይምረጡ",
-      "usernameHint": "ከ3–24 ቁምፊዎች፦ ትናንሽ የእንግሊዝኛ ፊደላት፣ ቁጥሮች እና _ ብቻ።",
+      "usernameHint": "ከ3–24 ቁምፊዎች፦ የእንግሊዝኛ ፊደላት (A–Z, a–z)፣ ቁጥሮች እና _ ብቻ።",
       "usernameAvailable": "ይህ የተጠቃሚ ስም ይገኛል",
       "usernameChecking": "በመፈተሽ ላይ...",
       "email": "የኢሜይል አድራሻ",
@@ -305,7 +305,7 @@
     },
     "errors": {
       "fullNameInvalid": "እባክዎ ሙሉ ስምዎን ያስገቡ (2–80 ቁምፊዎች)።",
-      "usernameInvalid": "የተጠቃሚ ስም ከ3–24 ትናንሽ ፊደላት፣ ቁጥሮች ወይም _ ብቻ መሆን አለበት።",
+      "usernameInvalid": "የተጠቃሚ ስም ከ3–24 ፊደላት (A–Z, a–z)፣ ቁጥሮች ወይም _ ብቻ መሆን አለበት።",
       "usernameTaken": "ይህ የተጠቃሚ ስም ተይዟል። እባክዎ ሌላ ይምረጡ።",
       "emailInvalid": "እባክዎ ትክክለኛ የኢሜይል አድራሻ ያስገቡ።",
       "passwordWeak": "የይለፍ ቃል ቢያንስ 6 ቁምፊዎች መሆን አለበት።",

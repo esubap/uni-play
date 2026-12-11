@@ -239,7 +239,7 @@
       "fullNamePlaceholder": "Maqaa guutuu kee galchi",
       "username": "Maqaa Fayyadamaa Addaa",
       "usernamePlaceholder": "Maqaa fayyadamaa addaa filadhu",
-      "usernameHint": "Arfiilee 3–24: qubee xiqqaa, lakkoofsota fi _ qofa.",
+      "usernameHint": "Arfiilee 3–24: qubee (A–Z, a–z), lakkoofsota fi _ qofa.",
       "usernameAvailable": "Maqaan fayyadamaa kun ni argama",
       "usernameChecking": "Mirkaneessaa jira...",
       "email": "Teessoo Imeelii",
@@ -305,7 +305,7 @@
     },
     "errors": {
       "fullNameInvalid": "Maaloo maqaa guutuu kee galchi (arfiilee 2–80).",
-      "usernameInvalid": "Maqaan fayyadamaa qubee xiqqaa, lakkoofsota ykn _ qofa (3–24) ta'uu qaba.",
+      "usernameInvalid": "Maqaan fayyadamaa qubee (A–Z, a–z), lakkoofsota ykn _ qofa (3–24) ta'uu qaba.",
       "usernameTaken": "Maqaan fayyadamaa kun qabameera. Maaloo kan biraa filadhu.",
       "emailInvalid": "Maaloo teessoo imeelii sirrii galchi.",
       "passwordWeak": "Jechi darbii yoo xiqqaate arfiilee 6 ta'uu qaba.",

@@ -38,6 +38,13 @@ import type { GameResultItem, GameSession } from '@/types';
 type Mode = 'lobby' | 'multiplayer' | 'practice';
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
+function formatMathPrompt(prompt: string): string {
+  return prompt
+    .replace(/â\^'|âˆ’|−/g, '-')
+    .replace(/Ã—|×/g, '*')
+    .replace(/Ã·|÷/g, '/');
+}
+
 export function MathChallengePage() {
   const { t } = useTranslation();
   const { user, profile, refreshProfile } = useAuth();
@@ -393,7 +400,7 @@ export function MathChallengePage() {
                         })}
                       </p>
                       <h2 className="py-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-                        {activeQ.prompt}
+                        {formatMathPrompt(activeQ.prompt)}
                       </h2>
                     </div>
 
@@ -512,7 +519,7 @@ export function MathChallengePage() {
                             <XCircle className="h-4 w-4 shrink-0 text-rose-500" />
                           )}
                           <span className="font-bold text-slate-900 dark:text-white">
-                            {q.question_index}. {q.prompt}
+                            {q.question_index}. {formatMathPrompt(q.prompt)}
                           </span>
                         </div>
                         <div className="flex flex-wrap items-center gap-3">
@@ -631,7 +638,7 @@ export function MathChallengePage() {
                                 <XCircle className="h-4 w-4 shrink-0 text-rose-500" />
                               )}
                               <span className="font-bold text-slate-900 dark:text-white">
-                                {q.question_index}. {q.prompt}
+                                {q.question_index}. {formatMathPrompt(q.prompt)}
                               </span>
                             </div>
 

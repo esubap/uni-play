@@ -266,6 +266,11 @@ export function CheckersPage() {
   };
 
   const counts = useMemo(() => countPieces(activeBoard), [activeBoard]);
+  const flipBoard = mode === 'multiplayer' && myMpRole === 'p2';
+  const boardIndices = useMemo(
+    () => (flipBoard ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7]),
+    [flipBoard]
+  );
   const humanName = profile?.full_name ?? t('lobby.guestName');
   const turnPlayerName =
     session?.current_turn_user_id === session?.player1_id
@@ -424,8 +429,9 @@ export function CheckersPage() {
               <TurnWaitBanner message={waitNotice} />
               <div className="w-full max-w-md overflow-hidden rounded-2xl border-4 border-navy-700 shadow-glow">
                 <div className="grid grid-cols-8">
-                  {activeBoard.map((row, r) =>
-                    row.map((piece, c) => {
+                  {boardIndices.map((r) =>
+                    boardIndices.map((c) => {
+                      const piece = activeBoard[r][c];
                       const isDark = (r + c) % 2 === 1;
                       const isSelected = selected?.r === r && selected?.c === c;
                       const isTarget = selectedTargets.some((m) => m.to.r === r && m.to.c === c);
