@@ -121,11 +121,25 @@ export async function triggerAdminPasswordRecovery(targetUserId: string): Promis
     body: { targetUserId, redirectTo },
   });
 
-  if (error || (data && typeof data === 'object' && 'error' in data)) {
-    throw new AuthServiceError(
-      'recoveryEdgeFunctionUnavailable',
-      error?.message ?? (data as { error?: string })?.error
-    );
+  if (data && typeof data === 'object' && 'error' in data && typeof data.error === 'string') {
+    throw new AuthServiceError('unknown', data.error);
+  }
+
+  if (error) {
+    let detail = error.message;
+    const context = (error as { context?: Response }).context;
+    if (context && typeof context.json === 'function') {
+      try {
+        const body = (await context.json()) as { error?: string; message?: string };
+        if (body?.error || body?.message) {
+          detail = body.error ?? body.message ?? detail;
+          throw new AuthServiceError('unknown', detail);
+        }
+      } catch (inner) {
+        if (inner instanceof AuthServiceError) throw inner;
+      }
+    }
+    throw new AuthServiceError('recoveryEdgeFunctionUnavailable', detail);
   }
 }
 

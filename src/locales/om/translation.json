@@ -289,7 +289,9 @@
       "sentNotice": "Qajeelfamni deebisaa gara {{email}} ergameera. Koodii deebisaa dijiitii 6 armaan gadiitti galchi ykn geessituu imeelii keessaa cuqaasi.",
       "recoveryCodeLabel": "Koodii Deebisaa Dijiitii 6",
       "verifyRecovery": "Koodii Deebisaa Mirkaneessi",
-      "backToLogin": "Gara Seensaatti Deebi'i"
+      "backToLogin": "Gara Seensaatti Deebi'i",
+      "needHelpTitle": "Imeelii deebisaa argachuuf gargaarsa barbaaddaa?",
+      "needHelpBody": "Deeggarsa imeelii galmaa'e keetiif kallattiin bulchaa Uni Play qunnami:"
     },
     "reset": {
       "title": "Jecha darbii haaraa filadhu",

@@ -81,7 +81,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { error: resetErr } = await callerClient.auth.resetPasswordForEmail(
+    const publicClient = createClient(supabaseUrl, anonKey);
+    const { error: resetErr } = await publicClient.auth.resetPasswordForEmail(
       targetAuth.user.email,
       redirectTo ? { redirectTo } : undefined
     );

@@ -289,7 +289,9 @@
       "sentNotice": "Recovery instructions sent to {{email}}. Enter the 6-digit recovery code below or click the link in your email.",
       "recoveryCodeLabel": "6-Digit Recovery Code",
       "verifyRecovery": "Verify Recovery Code",
-      "backToLogin": "Back to Sign In"
+      "backToLogin": "Back to Sign In",
+      "needHelpTitle": "Need help receiving your recovery email?",
+      "needHelpBody": "Contact the Uni Play administrator directly for support with your registered email:"
     },
     "reset": {
       "title": "Choose a new password",

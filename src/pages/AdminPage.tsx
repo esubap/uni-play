@@ -217,7 +217,13 @@ export function AdminPage() {
       setSuccessMsg(t('admin.users.recoverySent', { username: target.username }));
     } catch (err) {
       if (err instanceof AuthServiceError && err.code === 'recoveryEdgeFunctionUnavailable') {
-        setErrorMsg(t('admin.users.recoveryEdgeError'));
+        setErrorMsg(
+          err.message && err.message !== err.code
+            ? `${t('admin.users.recoveryEdgeError')} (${err.message})`
+            : t('admin.users.recoveryEdgeError')
+        );
+      } else if (err instanceof Error && err.message) {
+        setErrorMsg(err.message);
       } else {
         setErrorMsg(t('auth.errors.unknown'));
       }

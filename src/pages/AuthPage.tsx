@@ -8,7 +8,10 @@ import {
   ImagePlus,
   KeyRound,
   Loader2,
+  Mail,
   MailCheck,
+  MessageCircle,
+  Phone,
   RefreshCw,
   Trash2,
 } from 'lucide-react';
@@ -134,7 +137,9 @@ export function AuthPage() {
     if (err instanceof AuthServiceError) {
       const translated = t(`auth.errors.${err.code}`, { defaultValue: t('auth.errors.unknown') });
       if (
-        (err.code === 'unknown' || err.code === 'databaseSetupIncomplete') &&
+        (err.code === 'unknown' ||
+          err.code === 'databaseSetupIncomplete' ||
+          err.code === 'emailDeliveryFailed') &&
         err.message &&
         err.message !== err.code
       ) {
@@ -847,6 +852,40 @@ export function AuthPage() {
                 </button>
               </form>
             )}
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50/90 p-3.5 text-center dark:border-navy-700 dark:bg-navy-800/70">
+              <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                {t('auth.forgot.needHelpTitle')}
+              </p>
+              <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-300">
+                {t('auth.forgot.needHelpBody')}
+              </p>
+              <div className="mt-2.5 flex flex-wrap justify-center gap-2">
+                <a
+                  href="mailto:sesuba21@gmail.com"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-purple-300 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-200"
+                >
+                  <Mail className="h-3 w-3 text-purple-600 dark:text-violet-400" />
+                  <span>sesuba21@gmail.com</span>
+                </a>
+                <a
+                  href="tel:+251903974728"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-emerald-300 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-200"
+                >
+                  <Phone className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                  <span>+251903974728</span>
+                </a>
+                <a
+                  href="https://t.me/esubap"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-sky-300 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-200"
+                >
+                  <MessageCircle className="h-3 w-3 text-[#229ED9]" />
+                  <span>Telegram @esubap</span>
+                </a>
+              </div>
+            </div>
 
             <div className="border-t border-slate-200 pt-4 text-center dark:border-navy-700">
               <button
