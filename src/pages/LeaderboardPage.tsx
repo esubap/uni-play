@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Award, Loader2, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BackButton } from '@/components/common/BackButton';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { GAME_CATALOG } from '@/games/catalog';
 import { useAuth } from '@/hooks/useAuth';
@@ -44,6 +45,7 @@ export function LeaderboardPage() {
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 dark:border-navy-700 md:flex-row md:items-end">
         <div className="space-y-1.5">
+          <BackButton fallbackTo="/games" />
           <div className="inline-flex items-center gap-2 rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700 dark:bg-violet-500/20 dark:text-violet-200">
             <Trophy className="h-3.5 w-3.5" />
             <span>{t('nav.leaderboard')}</span>

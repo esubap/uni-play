@@ -13,7 +13,8 @@ export type GameSlug =
   | 'checkers'
   | 'chess'
   | 'number-guessing'
-  | 'math-challenge';
+  | 'math-challenge'
+  | 'ludo';
 
 export interface GameDefinition {
   slug: GameSlug;

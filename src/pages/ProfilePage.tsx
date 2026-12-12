@@ -8,6 +8,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BackButton } from '@/components/common/BackButton';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { AchievementsGrid } from '@/components/profile/AchievementsGrid';
 import { useAuth } from '@/hooks/useAuth';
@@ -151,7 +152,8 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="space-y-1">
+      <div className="space-y-1.5">
+        <BackButton fallbackTo="/dashboard" />
         <div className="inline-flex items-center gap-2 rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700 dark:bg-violet-500/20 dark:text-violet-200">
           <UserIcon className="h-3.5 w-3.5" />
           <span>@{profile.username}</span>

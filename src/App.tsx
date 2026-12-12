@@ -113,6 +113,11 @@ const MathChallengePage = lazy(() =>
     default: m.MathChallengePage,
   }))
 );
+const LudoPage = lazy(() =>
+  import('@/pages/games/LudoPage').then((m) => ({
+    default: m.LudoPage,
+  }))
+);
 
 function RouteFallback() {
   return (
@@ -140,6 +145,7 @@ export function App() {
                 <Route path="/games/chess" element={<ChessPage />} />
                 <Route path="/games/number-guessing" element={<NumberGuessingPage />} />
                 <Route path="/games/math-challenge" element={<MathChallengePage />} />
+                <Route path="/games/ludo" element={<LudoPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/auth" element={<AuthPage />} />
                 <Route path="/auth/reset-password" element={<ResetPasswordPage />} />

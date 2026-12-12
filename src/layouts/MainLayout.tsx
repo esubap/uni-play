@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ActiveMatchBanner } from '@/components/common/ActiveMatchBanner';
 import { GameInviteBanner } from '@/components/common/GameInviteBanner';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
@@ -13,6 +14,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-navy-900 dark:text-slate-100">
       <Navbar />
       <GameInviteBanner />
+      <ActiveMatchBanner />
       {!isSupabaseConfigured && (
         <div className="border-b border-purple-200/80 bg-purple-50/80 px-4 py-2 text-center text-xs font-medium text-purple-900 dark:border-violet-500/20 dark:bg-navy-850 dark:text-violet-200">
           <span className="inline-flex items-center gap-1.5">

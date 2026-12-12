@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import {
+  ArrowRight,
   Bot,
   Coffee,
+  Gamepad2,
   Loader2,
   Plus,
   RefreshCw,
@@ -23,8 +25,10 @@ import {
 } from '@/services/chatService';
 import {
   createMultiplayerSession,
+  fetchMyActiveSessions,
   fetchOpenRooms,
   fetchSessionById,
+  forfeitMatch,
   joinMultiplayerSession,
 } from '@/services/gameService';
 import { isSupabaseConfigured } from '@/services/supabase';
@@ -47,6 +51,7 @@ export function MultiplayerLobby({
 }: MultiplayerLobbyProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const [activeMatches, setActiveMatches] = useState<GameSession[]>([]);
   const [openRooms, setOpenRooms] = useState<GameSession[]>([]);
   const [students, setStudents] = useState<UserProfile[]>([]);
   const [studentQuery, setStudentQuery] = useState('');
@@ -62,10 +67,12 @@ export function MultiplayerLobby({
     if (!isSupabaseConfigured || !user) return;
     setLoadingLobby(true);
     try {
-      const [rooms, studentList] = await Promise.all([
+      const [activeList, rooms, studentList] = await Promise.all([
+        fetchMyActiveSessions(user.id, gameSlug),
         fetchOpenRooms(gameSlug),
         searchUsersByUsername('', user.id),
       ]);
+      setActiveMatches(activeList);
       setOpenRooms(rooms);
       setStudents(studentList);
     } finally {
@@ -280,8 +287,76 @@ export function MultiplayerLobby({
         </div>
       </div>
 
-      {/* Right: Open Rooms + Quick Match / Room Code */}
+      {/* Right: Active Matches + Open Rooms + Quick Match / Room Code */}
       <div className="space-y-5 lg:col-span-5">
+        {user && isSupabaseConfigured && activeMatches.length > 0 && (
+          <div className="uni-card space-y-3 border-emerald-300/80 p-5 dark:border-emerald-500/30 sm:p-6">
+            <div className="flex items-center gap-2">
+              <Gamepad2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                {t('lobby.activeMatchesTitle')}
+              </h2>
+            </div>
+
+            <div className="space-y-2">
+              {activeMatches.map((match) => {
+                const opponent =
+                  match.player1_id === user.id ? match.player2 : match.player1;
+                const opponentName = opponent?.full_name ?? t('lobby.opponentFallback');
+                const waitingMyMove =
+                  !match.current_turn_user_id || match.current_turn_user_id === user.id;
+
+                return (
+                  <div
+                    key={match.id}
+                    className="uni-surface flex items-center justify-between gap-2 p-3"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <UserAvatar
+                        name={opponentName}
+                        avatarUrl={opponent?.avatar_url}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                          vs {opponentName}
+                        </p>
+                        <p className="truncate text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                          {waitingMyMove
+                            ? t('lobby.waitingYourMove', { name: opponentName })
+                            : t('lobby.waitingTheirMove', { name: opponentName })}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onSessionJoined(match)}
+                        className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                      >
+                        <span>{t('lobby.returnToGame')}</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void forfeitMatch(match.id).then(() => loadLobbyData())
+                        }
+                        aria-label={t('lobby.cancelMatchBtn')}
+                        className="rounded-xl border border-slate-200 p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:border-navy-700 dark:text-slate-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {user && isSupabaseConfigured && (
           <div className="uni-card space-y-4 p-5 sm:p-6">
             <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
@@ -315,22 +390,37 @@ export function MultiplayerLobby({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() =>
-                        void joinMultiplayerSession(room.room_code)
-                          .then(onSessionJoined)
-                          .catch((err) =>
-                            setErrorMsg(
-                              err instanceof Error ? err.message : t('auth.errors.unknown')
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void joinMultiplayerSession(room.room_code)
+                            .then(onSessionJoined)
+                            .catch((err) =>
+                              setErrorMsg(
+                                err instanceof Error ? err.message : t('auth.errors.unknown')
+                              )
                             )
-                          )
-                      }
-                      className="uni-btn-primary shrink-0 px-3 py-1.5 text-xs"
-                    >
-                      {room.player1_id === user?.id ? t('lobby.rejoin') : t('lobby.join')}
-                    </button>
+                        }
+                        className="uni-btn-primary px-3 py-1.5 text-xs"
+                      >
+                        {room.player1_id === user?.id ? t('lobby.rejoin') : t('lobby.join')}
+                      </button>
+                      {room.player1_id === user?.id && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void forfeitMatch(room.id).then(() => loadLobbyData())
+                          }
+                          aria-label={t('lobby.cancelRoom')}
+                          className="rounded-xl border border-slate-200 p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:border-navy-700 dark:text-slate-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

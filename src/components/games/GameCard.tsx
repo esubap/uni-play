@@ -7,6 +7,7 @@ import {
   Clock,
   Coffee,
   Crown,
+  Dices,
   Gamepad2,
   Grid3X3,
   Hand,
@@ -28,6 +29,7 @@ const GAME_ICONS: Record<GameSlug, typeof Gamepad2> = {
   chess: Crown,
   'number-guessing': HelpCircle,
   'math-challenge': Calculator,
+  ludo: Dices,
 };
 
 const PLAYABLE_SLUGS = new Set<GameSlug>([
@@ -38,6 +40,7 @@ const PLAYABLE_SLUGS = new Set<GameSlug>([
   'chess',
   'number-guessing',
   'math-challenge',
+  'ludo',
 ]);
 
 interface GameCardProps {

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BackButton } from '@/components/common/BackButton';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { AchievementsGrid } from '@/components/profile/AchievementsGrid';
 import { useAuth } from '@/hooks/useAuth';
@@ -58,6 +59,7 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+      <BackButton fallbackTo="/" />
       {/* Active Admin Announcements */}
       {announcements.length > 0 && (
         <div className="space-y-3">

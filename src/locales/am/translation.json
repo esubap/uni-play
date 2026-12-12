@@ -6,6 +6,9 @@
     "stageBadge": "v1.0 ተጠናቋል · ሁሉም ደረጃዎች ዝግጁ",
     "supabaseNotice": "የSupabase መለያዎች በuni-play/.env ውስጥ ገና አልተሞሉም። ቀጥታ ምዝገባን እና የመረጃ ቋትን ለማገናኘት VITE_SUPABASE_URL እና VITE_SUPABASE_ANON_KEY ያስገቡ።"
   },
+  "common": {
+    "back": "ተመለስ"
+  },
   "nav": {
     "home": "መነሻ",
     "games": "የጨዋታ ማዕከል",
@@ -544,8 +547,17 @@
     "roomCodeLabel": "የክፍል ኮድ",
     "copyCode": "ኮድ ቅዳ",
     "copied": "ተቀድቷል!",
-    "forfeitMatch": "ውጣ / ተሸንፌያለሁ",
+    "forfeitMatch": "ውጣ / ግጥሚያውን ሰርዝ",
     "cancelRoom": "ክፍሉን ሰርዝ",
+    "activeMatchesTitle": "በመካሄድ ላይ ያሉ ግጥሚያዎችዎ",
+    "activeMatchBadge": "ቀጥታ ግጥሚያ",
+    "waitingYourMove": "{{name}} የእርስዎን እንቅስቃሴ በመጠበቅ ላይ ነው",
+    "waitingTheirMove": "የ{{name}} እንቅስቃሴ በመጠበቅ ላይ",
+    "returnToGame": "ወደ ጨዋታው ተመለስ",
+    "cancelMatchBtn": "ሰርዝ",
+    "opponentFallback": "ተጋጣሚ",
+    "matchCancelledTitle": "ግጥሚያው ተሰርዟል",
+    "matchCancelledBody": "አንዱ ተጫዋች በመውጣቱ ግጥሚያው ተሰርዟል። አሸናፊም ሆነ ተሸናፊ አልተመዘገበም።",
     "backToLobby": "ወደ መጠበቂያ ተመለስ",
     "matchHistory": "የቅርብ ጊዜ የግጥሚያ ታሪክ",
     "noHistory": "ገና የተጠናቀቀ ግጥሚያ የለም።",

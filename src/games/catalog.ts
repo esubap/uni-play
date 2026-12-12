@@ -79,4 +79,16 @@ export const GAME_CATALOG: GameDefinition[] = [
     stageNumber: 7,
     isFeatured: true,
   },
+  {
+    slug: 'ludo',
+    titleKey: 'games.catalog.ludo.title',
+    descriptionKey: 'games.catalog.ludo.description',
+    rulesKey: 'games.catalog.ludo.rules',
+    category: 'strategy',
+    playersLabelKey: 'games.players.twoPlayer',
+    durationLabel: '8–15 min',
+    accentGradient: 'from-violet-600 via-purple-600 to-cyan-600',
+    stageNumber: 15,
+    isFeatured: true,
+  },
 ];

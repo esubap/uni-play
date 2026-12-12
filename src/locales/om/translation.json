@@ -6,6 +6,9 @@
     "stageBadge": "v1.0 Xumurameera · Sadarkaan Hundi Qophii Dha",
     "supabaseNotice": "Qindaa'inni Supabase amma iyyuu uni-play/.env keessatti hin guutamne. Galmeen kallattii fi kuusaan deetaa akka hojjetuuf VITE_SUPABASE_URL fi VITE_SUPABASE_ANON_KEY galchi."
   },
+  "common": {
+    "back": "Deebi'i"
+  },
   "nav": {
     "home": "Mana",
     "games": "Wiirtuu Taphaa",
@@ -544,8 +547,17 @@
     "roomCodeLabel": "Koodii Kutaa",
     "copyCode": "Koodii Garagalchi",
     "copied": "Garagalfameera!",
-    "forfeitMatch": "Ba'i / Dhiisi",
+    "forfeitMatch": "Ba'i / Tapha Haqi",
     "cancelRoom": "Kutaa Haqi",
+    "activeMatchesTitle": "Taphoota Kee Hojii Irra Jiran",
+    "activeMatchBadge": "Tapha Kallattii",
+    "waitingYourMove": "{{name}} tarkaanfii kee eegaa jira",
+    "waitingTheirMove": "Tarkaanfii {{name}} eegaa jira",
+    "returnToGame": "Gara Taphaatti Deebi'i",
+    "cancelMatchBtn": "Haqi",
+    "opponentFallback": "Morkataa",
+    "matchCancelledTitle": "Taphni Haqameera",
+    "matchCancelledBody": "Taphataan tokko waan ba'eef taphni kun haqameera. Moo'ataanis moo'atamaanis hin galmoofne.",
     "backToLobby": "Gara Kutaaleetti Deebi'i",
     "matchHistory": "Seenaa Taphaa Dhihoo",
     "noHistory": "Taphni xumurame amma iyyuu hin galmoofne.",

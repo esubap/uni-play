@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BackButton } from '@/components/common/BackButton';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { useAuth } from '@/hooks/useAuth';
 import { searchUsersByUsername } from '@/services/chatService';
@@ -146,7 +147,8 @@ export function SocialPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 dark:border-navy-700 md:flex-row md:items-end">
-        <div>
+        <div className="space-y-1.5">
+          <BackButton fallbackTo="/" />
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
             {t('social.title')}
           </h1>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Coffee, CupSoda, Gamepad2, Utensils } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BackButton } from '@/components/common/BackButton';
 import { GameCard } from '@/components/games/GameCard';
 import { GAME_CATALOG } from '@/games/catalog';
 import type { GameDefinition } from '@/types';
@@ -30,6 +31,7 @@ export function GameCenterPage() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-6 border-b border-slate-200 pb-8 dark:border-navy-700 md:flex-row md:items-end md:justify-between">
         <div className="space-y-2">
+          <BackButton fallbackTo="/" />
           <div className="inline-flex items-center gap-2 rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700 dark:bg-violet-500/20 dark:text-violet-200">
             <Gamepad2 className="h-3.5 w-3.5" />
             <span>{t('hero.statGames')}</span>

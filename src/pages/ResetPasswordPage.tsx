@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BackButton } from '@/components/common/BackButton';
 import { useAuth } from '@/hooks/useAuth';
 import { AuthServiceError, updatePassword } from '@/services/authService';
 import { cn } from '@/utils/cn';
@@ -58,7 +59,8 @@ export function ResetPasswordPage() {
     'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 dark:border-navy-700 dark:bg-navy-800 dark:text-white dark:focus:border-violet-400';
 
   return (
-    <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
+    <div className="mx-auto max-w-md space-y-4 px-4 py-14 sm:px-6">
+      <BackButton fallbackTo="/auth" />
       <div className="uni-card p-6 sm:p-8">
         <div className="flex flex-col items-center text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 to-blue-600 text-white shadow-glow">

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BackButton } from '@/components/common/BackButton';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { GAME_CATALOG } from '@/games/catalog';
 import { useAuth } from '@/hooks/useAuth';
@@ -231,7 +232,8 @@ export function ChatPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 dark:border-navy-700 md:flex-row md:items-end">
-        <div>
+        <div className="space-y-1.5">
+          <BackButton fallbackTo="/" />
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
             {t('chat.title')}
           </h1>
@@ -661,25 +663,31 @@ export function ChatPage() {
               </div>
             ) : (
               <>
-                <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-navy-700">
-                  <Link
-                    to={`/players/${activeConv.other_user.username}`}
-                    className="flex items-center gap-2.5"
-                  >
-                    <UserAvatar
-                      name={activeConv.other_user.full_name}
-                      avatarUrl={activeConv.other_user.avatar_url}
-                      size="sm"
+                <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 dark:border-navy-700 sm:px-5">
+                  <div className="flex items-center gap-2.5">
+                    <BackButton
+                      onClick={() => setActiveConv(null)}
+                      className="lg:hidden"
                     />
-                    <div>
-                      <p className="text-sm font-bold text-slate-900 dark:text-white">
-                        {activeConv.other_user.full_name}
-                      </p>
-                      <p className="text-[11px] text-purple-600 dark:text-violet-400">
-                        {peerTyping ? t('chat.typing') : `@${activeConv.other_user.username}`}
-                      </p>
-                    </div>
-                  </Link>
+                    <Link
+                      to={`/players/${activeConv.other_user.username}`}
+                      className="flex items-center gap-2.5"
+                    >
+                      <UserAvatar
+                        name={activeConv.other_user.full_name}
+                        avatarUrl={activeConv.other_user.avatar_url}
+                        size="sm"
+                      />
+                      <div>
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">
+                          {activeConv.other_user.full_name}
+                        </p>
+                        <p className="text-[11px] text-purple-600 dark:text-violet-400">
+                          {peerTyping ? t('chat.typing') : `@${activeConv.other_user.username}`}
+                        </p>
+                      </div>
+                    </Link>
+                  </div>
 
                   <div className="flex items-center gap-1.5">
                     <button

@@ -6,6 +6,9 @@
     "stageBadge": "v1.0 Complete · All Stages Live",
     "supabaseNotice": "Supabase environment variables are not configured in uni-play/.env yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to enable live registration and database features."
   },
+  "common": {
+    "back": "Back"
+  },
   "nav": {
     "home": "Home",
     "games": "Game Center",
@@ -544,8 +547,17 @@
     "roomCodeLabel": "Room Code",
     "copyCode": "Copy Code",
     "copied": "Copied!",
-    "forfeitMatch": "Leave / Forfeit",
+    "forfeitMatch": "Quit / Cancel Match",
     "cancelRoom": "Cancel Room",
+    "activeMatchesTitle": "Your Active Matches",
+    "activeMatchBadge": "Live Match",
+    "waitingYourMove": "{{name}} is waiting for your move",
+    "waitingTheirMove": "Waiting for {{name}}'s move",
+    "returnToGame": "Return to Game",
+    "cancelMatchBtn": "Cancel",
+    "opponentFallback": "Opponent",
+    "matchCancelledTitle": "Match Cancelled",
+    "matchCancelledBody": "One player left and cancelled this match. No winner or loser was recorded.",
     "backToLobby": "Back to Lobby",
     "matchHistory": "Recent Match History",
     "noHistory": "No completed matches recorded yet.",

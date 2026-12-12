@@ -51,6 +51,28 @@ export async function fetchOpenRooms(gameSlug: GameSlug): Promise<GameSession[]>
   return Promise.all((data as GameSession[]).map(hydrateSessionPlayers));
 }
 
+export async function fetchMyActiveSessions(
+  userId: string,
+  gameSlug?: GameSlug
+): Promise<GameSession[]> {
+  if (!supabase) return [];
+  let query = supabase
+    .from('game_sessions')
+    .select('*')
+    .eq('status', 'active')
+    .or(`player1_id.eq.${userId},player2_id.eq.${userId}`)
+    .order('updated_at', { ascending: false })
+    .limit(6);
+
+  if (gameSlug) {
+    query = query.eq('game_slug', gameSlug);
+  }
+
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return Promise.all((data as GameSession[]).map(hydrateSessionPlayers));
+}
+
 export async function fetchSessionById(sessionId: string): Promise<GameSession | null> {
   if (!supabase) return null;
   const { data, error } = await supabase
@@ -335,6 +357,29 @@ export async function forfeitMatch(sessionId: string): Promise<GameSession> {
   const client = requireClient();
   const { data, error } = await client.rpc('forfeit_game_session', {
     p_session_id: sessionId,
+  });
+  if (error || !data) {
+    throw new AuthServiceError('unknown', error?.message);
+  }
+  return hydrateSessionPlayers(data as GameSession);
+}
+
+export async function rollLudoDice(sessionId: string): Promise<GameSession> {
+  const client = requireClient();
+  const { data, error } = await client.rpc('roll_ludo_dice', {
+    p_session_id: sessionId,
+  });
+  if (error || !data) {
+    throw new AuthServiceError('unknown', error?.message);
+  }
+  return hydrateSessionPlayers(data as GameSession);
+}
+
+export async function submitLudoMove(sessionId: string, tokenIndex: number): Promise<GameSession> {
+  const client = requireClient();
+  const { data, error } = await client.rpc('submit_ludo_move', {
+    p_session_id: sessionId,
+    p_token_index: tokenIndex,
   });
   if (error || !data) {
     throw new AuthServiceError('unknown', error?.message);

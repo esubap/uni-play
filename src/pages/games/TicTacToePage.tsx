@@ -15,6 +15,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { InGameChat } from '@/components/games/InGameChat';
+import { MatchCancelledCard } from '@/components/games/MatchCancelledCard';
 import { MatchResultPanel } from '@/components/games/MatchResultPanel';
 import { MultiplayerLobby } from '@/components/games/MultiplayerLobby';
 import { TurnWaitBanner, useTurnWaitNotice } from '@/components/games/TurnWaitBanner';
@@ -291,8 +292,17 @@ export function TicTacToePage() {
             </div>
           )}
 
+          {mode === 'multiplayer' && session?.status === 'abandoned' && (
+            <MatchCancelledCard
+              onBackToLobby={() => {
+                setSession(null);
+                setMode('lobby');
+              }}
+            />
+          )}
+
           {/* Player Header Strip */}
-          {(mode === 'practice' || (session && session.player2)) && (
+          {(mode === 'practice' || (session && session.player2 && session.status !== 'abandoned')) && (
             <div className="uni-card grid grid-cols-3 items-center gap-3 p-4">
               {/* Player 1 (X) */}
               <div

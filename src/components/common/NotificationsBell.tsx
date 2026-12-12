@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, Check, CheckCheck, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bell, Check, CheckCheck, Gamepad2, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { parseGameInviteLink, type ParsedGameInviteLink } from '@/components/common/GameInviteBanner';
+import { GAME_CATALOG } from '@/games/catalog';
 import { useAuth } from '@/hooks/useAuth';
 import {
   declineGameInvite,
+  fetchMyActiveSessions,
   joinGameSessionById,
   requestMatchRematch,
 } from '@/services/gameService';
@@ -15,7 +17,7 @@ import {
   markNotificationRead,
   subscribeToUserNotifications,
 } from '@/services/socialService';
-import type { NotificationItem } from '@/types';
+import type { GameSession, NotificationItem } from '@/types';
 import { cn } from '@/utils/cn';
 
 export function NotificationsBell() {
@@ -25,16 +27,22 @@ export function NotificationsBell() {
 
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
+  const [activeMatches, setActiveMatches] = useState<GameSession[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const loadList = useCallback(async () => {
     if (!user) {
       setItems([]);
+      setActiveMatches([]);
       return;
     }
     try {
-      const data = await fetchNotifications(user.id);
+      const [data, matches] = await Promise.all([
+        fetchNotifications(user.id),
+        fetchMyActiveSessions(user.id),
+      ]);
       setItems(data);
+      setActiveMatches(matches);
     } catch {
       // Keep current items on transient failure
     }
@@ -174,10 +182,20 @@ export function NotificationsBell() {
 
       {open && (
         <div className="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-navy-700 dark:bg-navy-900 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
-          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-navy-700">
-            <span className="text-xs font-extrabold text-slate-900 dark:text-white">
-              {t('notifications.title')}
-            </span>
+          <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2.5 dark:border-navy-700">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label={t('common.back')}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-navy-700 dark:bg-navy-800 dark:text-slate-200 dark:hover:bg-navy-700"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+              </button>
+              <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+                {t('notifications.title')}
+              </span>
+            </div>
             {unreadCount > 0 && (
               <button
                 type="button"
@@ -189,6 +207,50 @@ export function NotificationsBell() {
               </button>
             )}
           </div>
+
+          {activeMatches.length > 0 && (
+            <div className="space-y-2 border-b border-emerald-200/80 bg-emerald-50/70 p-3 dark:border-emerald-500/20 dark:bg-emerald-500/10">
+              {activeMatches.map((match) => {
+                const gameDef = GAME_CATALOG.find((g) => g.slug === match.game_slug);
+                const gameTitle = gameDef ? t(gameDef.titleKey) : match.game_slug;
+                const opponent =
+                  match.player1_id === user.id ? match.player2 : match.player1;
+                const opponentName = opponent?.full_name ?? t('lobby.opponentFallback');
+                const waitingMyMove =
+                  !match.current_turn_user_id || match.current_turn_user_id === user.id;
+
+                return (
+                  <div
+                    key={match.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-white px-3 py-2 dark:border-emerald-500/30 dark:bg-navy-800"
+                  >
+                    <div className="min-w-0">
+                      <p className="flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                        <Gamepad2 className="h-3 w-3 shrink-0" />
+                        <span className="truncate">{gameTitle} · vs {opponentName}</span>
+                      </p>
+                      <p className="truncate text-[10px] text-slate-600 dark:text-slate-300">
+                        {waitingMyMove
+                          ? t('lobby.waitingYourMove', { name: opponentName })
+                          : t('lobby.waitingTheirMove', { name: opponentName })}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        navigate(`/games/${match.game_slug}?session=${match.id}`);
+                      }}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                    >
+                      <span>{t('lobby.returnToGame')}</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto dark:divide-navy-700/70">
             {items.length === 0 ? (
