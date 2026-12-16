@@ -139,6 +139,11 @@
         "title": "Math Challenge",
         "description": "10-question mental arithmetic duel (+, −, ×, ÷) with choices A–D and identical questions for both players.",
         "rules": "Both players answer the exact same 10 questions in order using 1- and 2-digit numbers with four options (A–D). Highest score out of 10 wins; ties end in a Draw."
+      },
+      "ludo": {
+        "title": "Ludo",
+        "description": "Classic dice-rolling board race! Roll a 6 to launch tokens, capture rivals on unsafe squares, and reach Home first.",
+        "rules": "Roll 6 to bring a token onto your Start square. Rolling 6, capturing an opponent on a non-star square, or reaching Home grants a bonus roll (3 consecutive 6s pass the turn). First player to bring all 4 tokens Home with an exact roll wins."
       }
     }
   },
@@ -829,5 +834,27 @@
     "submit": "Update Password",
     "saving": "Updating password...",
     "success": "Your password has been updated."
+  },
+  "ludo": {
+    "homeCount": "Home: {{count}}/4",
+    "rollDice": "Roll Dice",
+    "readyToRoll": "Dice Ready",
+    "rolledValue": "Rolled: {{value}}",
+    "yourTokensLabel": "Your Tokens",
+    "tokenInYard": "In Yard",
+    "tokenHome": "Home!",
+    "tokenHomeStretch": "Lane {{step}}/5",
+    "tokenStep": "Step {{step}}/51",
+    "tokensHomeLabel": "Tokens Home",
+    "capturesLabel": "Captures",
+    "events": {
+      "threeSixes": "Three 6s in a row! Turn skipped.",
+      "noMoves": "Rolled {{dice}} — no legal moves. Turn passes.",
+      "captured": "Captured opponent piece! Bonus roll earned!",
+      "home": "Token reached Home! Bonus roll earned!",
+      "leftYard": "Token entered the board!",
+      "pickToken": "Rolled {{dice}}! Tap a highlighted token or button below.",
+      "rollPrompt": "Roll the dice on your turn to begin or advance."
+    }
   }
 }

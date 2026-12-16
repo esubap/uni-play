@@ -139,6 +139,11 @@
         "title": "Dorgommii Herregaa",
         "description": "Dorgommii herregaa sammuu gaaffii 10 (+, −, ×, ÷) filannoo A–D fi gaaffii wal fakkaataa taphattoota lamaaniif.",
         "rules": "Taphattoonni lamaanuu gaaffii wal fakkaataa 10 tartiiba tokkoon lakkoofsa dijiitii 1 fi 2 fayyadamuun filannoo A–D keessaa deebisu. Qabxii olaanaa kan qabu ni moo'ata."
+      },
+      "ludo": {
+        "title": "Luudoo (Ludo)",
+        "description": "Dorgommii daayisii aadaa! Lakkoofsa 6 baasuun jalqabi, kan morkataa rukutii deebisi, dursii mana galchi.",
+        "rules": "Mooraa keessaa bahuuf 6 baasi. 6 baasuun, sanduuqa urjii hin taane irratti meeyii morkataa rukutuun ykn mana gidduu galchuun carraa dabalataa argamsiisa (6 sadii walitti aanee dabaree darba). Dursaa meeyii 4nuu mana galche ni moo'ata."
       }
     }
   },
@@ -829,5 +834,27 @@
     "submit": "Jecha Darbii Haaromsi",
     "saving": "Haaromsaa jira...",
     "success": "Jechi darbii kee milkaa'inaan haaromfameera."
+  },
+  "ludo": {
+    "homeCount": "Mana: {{count}}/4",
+    "rollDice": "Daayisii Darbadhu",
+    "readyToRoll": "Daayisiin Qophii Dha",
+    "rolledValue": "Bahe: {{value}}",
+    "yourTokensLabel": "Meeyiiwwan Kee",
+    "tokenInYard": "Mooraa Keessa",
+    "tokenHome": "Galeera!",
+    "tokenHomeStretch": "Daandii {{step}}/5",
+    "tokenStep": "Tarkaanfii {{step}}/51",
+    "tokensHomeLabel": "Kan Mana Galan",
+    "capturesLabel": "Kan Rukutaman",
+    "events": {
+      "threeSixes": "6 sadii walitti aanee bahe! Dabareen darbeera.",
+      "noMoves": "{{dice}} bahe — tarkaanfiin seera qabeessi hin jiru. Dabareen darbeera.",
+      "captured": "Meeyii morkataa rukutteetta! Carraa dabalataa argatteetta!",
+      "home": "Meeyiin mana galeera! Carraa dabalataa argatteetta!",
+      "leftYard": "Meeyiin gabatee irratti baheera!",
+      "pickToken": "{{dice}} bahe! Meeyii ifee mul'atu ykn qabduu armaan gadii tuqi.",
+      "rollPrompt": "Jalqabuuf ykn itti fufuuf dabaree keetti daayisii darbadhu."
+    }
   }
 }
