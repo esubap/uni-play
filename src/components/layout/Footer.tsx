@@ -1,9 +1,13 @@
-import { Mail, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { UniPlayLogo } from '@/components/branding/UniPlayLogo';
-import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
-import { ThemeToggle } from '@/components/common/ThemeToggle';
+
+function WhatsAppLogo() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#25D366]" fill="currentColor" aria-hidden="true">
+      <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.031-.344-1.766-.656-3.109-1.344-5.141-4.484-5.297-4.688-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.109.203-.156.328-.313.516-.156.188-.328.406-.469.547-.156.156-.313.328-.141.641.188.313.813 1.344 1.75 2.172 1.203 1.078 2.219 1.406 2.531 1.563.313.156.5.125.688-.078.188-.219.781-.922.984-1.234.203-.313.422-.266.703-.156.281.109 1.797.844 2.109 1s.516.234.594.359c.078.125.078.734-.172 1.438z" />
+    </svg>
+  );
+}
 
 function TelegramLogo() {
   return (
@@ -28,80 +32,58 @@ export function Footer() {
 
   return (
     <footer className="border-t border-slate-200/80 bg-slate-50/90 dark:border-navy-700/80 dark:bg-navy-950">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
-          <div className="space-y-2">
-            <UniPlayLogo size="sm" showTagline />
-            <p className="max-w-md text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              {t('footer.note')}
-            </p>
-            <p className="text-xs font-medium text-purple-700 dark:text-violet-300">
-              {t('footer.privacyNote')}
-            </p>
-          </div>
-
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="space-y-2.5">
             <p className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               {t('footer.contactUs')}
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-3 gap-2 sm:inline-flex">
               <a
-                href="mailto:sesuba21@gmail.com"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-purple-300 hover:text-purple-700 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-200 dark:hover:border-violet-500/40 dark:hover:text-violet-300"
+                href="https://wa.me/251903974728"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-emerald-300 hover:text-emerald-700 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-200 dark:hover:border-emerald-500/40 dark:hover:text-emerald-300"
               >
-                <Mail className="h-3.5 w-3.5 shrink-0 text-purple-600 dark:text-violet-400" />
-                <span>sesuba21@gmail.com</span>
-              </a>
-
-              <a
-                href="tel:+251903974728"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-emerald-300 hover:text-emerald-700 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-200 dark:hover:border-emerald-500/40 dark:hover:text-emerald-300"
-              >
-                <Phone className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                <span>+251903974728</span>
+                <WhatsAppLogo />
+                <span>WhatsApp</span>
               </a>
 
               <a
                 href="https://t.me/esubap"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-sky-300 hover:text-sky-700 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-200 dark:hover:border-sky-500/40 dark:hover:text-sky-300"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-sky-300 hover:text-sky-700 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-200 dark:hover:border-sky-500/40 dark:hover:text-sky-300"
               >
                 <TelegramLogo />
-                <span>@esubap</span>
+                <span>Telegram</span>
               </a>
 
               <a
                 href="https://instagram.com/esubap"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-pink-300 hover:text-pink-700 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-200 dark:hover:border-pink-500/40 dark:hover:text-pink-300"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-pink-300 hover:text-pink-700 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-200 dark:hover:border-pink-500/40 dark:hover:text-pink-300"
               >
                 <InstagramLogo />
-                <span>@esubap</span>
+                <span>Instagram</span>
               </a>
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 md:items-end">
-            <div className="flex flex-wrap items-center gap-2">
-              <LanguageSwitcher />
-              <ThemeToggle />
-            </div>
-            <div className="flex flex-wrap gap-4 text-xs font-medium text-slate-600 dark:text-slate-400">
-              <Link to="/games" className="hover:text-purple-600 dark:hover:text-violet-300">
-                {t('nav.games')}
-              </Link>
-              <Link to="/social" className="hover:text-purple-600 dark:hover:text-violet-300">
-                {t('nav.social')}
-              </Link>
-              <Link to="/leaderboard" className="hover:text-purple-600 dark:hover:text-violet-300">
-                {t('nav.leaderboard')}
-              </Link>
-              <Link to="/settings" className="hover:text-purple-600 dark:hover:text-violet-300">
-                {t('nav.settings')}
-              </Link>
-            </div>
+          <div className="flex flex-wrap gap-4 text-xs font-medium text-slate-600 dark:text-slate-400">
+            <Link to="/games" className="hover:text-purple-600 dark:hover:text-violet-300">
+              {t('nav.games')}
+            </Link>
+            <Link to="/social" className="hover:text-purple-600 dark:hover:text-violet-300">
+              {t('nav.social')}
+            </Link>
+            <Link to="/leaderboard" className="hover:text-purple-600 dark:hover:text-violet-300">
+              {t('nav.leaderboard')}
+            </Link>
+            <Link to="/settings" className="hover:text-purple-600 dark:hover:text-violet-300">
+              {t('nav.settings')}
+            </Link>
           </div>
         </div>
       </div>

@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { RoleBadge } from '@/components/common/RoleBadge';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -110,6 +111,7 @@ export function MultiplayerLobby({
     setInvitingId(studentId);
     try {
       const sess = await inviteFriendToGame(studentId, gameSlug);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       onSessionJoined(sess);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : t('auth.errors.unknown'));
@@ -126,6 +128,7 @@ export function MultiplayerLobby({
         ...config,
         friendlyTreat,
       });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       onSessionJoined(session);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : t('auth.errors.unknown'));
@@ -241,9 +244,12 @@ export function MultiplayerLobby({
                         size="sm"
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
-                          {student.full_name}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                            {student.full_name}
+                          </p>
+                          <RoleBadge role={student.role} />
+                        </div>
                         <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
                           @{student.username} · {student.department}
                         </p>

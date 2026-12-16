@@ -144,18 +144,11 @@ export function Navbar() {
             )}
           </div>
 
-          {/* Mobile clean controls: Bell + Home + Menu */}
-          <div className="flex items-center gap-2 md:hidden">
+          {/* Mobile clean controls: Language + Theme + Bell + Menu */}
+          <div className="flex items-center gap-1.5 md:hidden">
+            <LanguageSwitcher compact />
+            <ThemeToggle compact />
             <NotificationsBell />
-            <Link
-              to="/"
-              onClick={() => setMobileOpen(false)}
-              aria-label={t('nav.home')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-purple-200 bg-purple-50 px-3 text-xs font-bold text-purple-700 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-200"
-            >
-              <Home className="h-4 w-4" />
-              <span>{t('nav.home')}</span>
-            </Link>
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
@@ -205,11 +198,6 @@ export function Navbar() {
                 </Link>
               )}
             </nav>
-
-            <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-200 pt-3 dark:border-navy-700">
-              <LanguageSwitcher />
-              <ThemeToggle compact />
-            </div>
 
             <div className="mt-3 flex flex-col gap-2">
               {user ? (

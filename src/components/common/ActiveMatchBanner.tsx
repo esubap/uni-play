@@ -16,6 +16,7 @@ export function ActiveMatchBanner() {
 
   const [activeMatches, setActiveMatches] = useState<GameSession[]>([]);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [cancelError, setCancelError] = useState<string | null>(null);
 
   const loadActive = useCallback(async () => {
     if (!user) {
@@ -84,8 +85,15 @@ export function ActiveMatchBanner() {
 
   const handleCancel = async () => {
     setCancellingId(current.id);
+    setCancelError(null);
+    const targetId = current.id;
     try {
-      await forfeitMatch(current.id);
+      await forfeitMatch(targetId);
+      setActiveMatches((prev) => prev.filter((m) => m.id !== targetId));
+      window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
+      await loadActive();
+    } catch (err) {
+      setCancelError(err instanceof Error ? err.message : t('auth.errors.unknown'));
       await loadActive();
     } finally {
       setCancellingId(null);
@@ -103,6 +111,7 @@ export function ActiveMatchBanner() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
                 {t('lobby.activeMatchBadge')}
+                {visibleMatches.length > 1 ? ` (1/${visibleMatches.length})` : ''}
               </span>
               <span className="text-xs font-extrabold text-slate-900 dark:text-white">
                 {gameTitle} · vs {opponentName}
@@ -113,6 +122,11 @@ export function ActiveMatchBanner() {
                 ? t('lobby.waitingYourMove', { name: opponentName })
                 : t('lobby.waitingTheirMove', { name: opponentName })}
             </p>
+            {cancelError && (
+              <p className="mt-0.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                {cancelError}
+              </p>
+            )}
           </div>
         </div>
 

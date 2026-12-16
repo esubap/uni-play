@@ -3,6 +3,7 @@ import { Award, Loader2, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/common/BackButton';
+import { RoleBadge } from '@/components/common/RoleBadge';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { GAME_CATALOG } from '@/games/catalog';
 import { useAuth } from '@/hooks/useAuth';
@@ -159,9 +160,12 @@ export function LeaderboardPage() {
                           size="sm"
                         />
                         <div className="min-w-0">
-                          <p className="truncate font-bold text-slate-900 dark:text-white">
-                            {entry.full_name}
-                          </p>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="truncate font-bold text-slate-900 dark:text-white">
+                              {entry.full_name}
+                            </p>
+                            <RoleBadge role={entry.role} />
+                          </div>
                           <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
                             @{entry.username} · {entry.university}
                           </p>

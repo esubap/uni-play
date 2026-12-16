@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, GraduationCap, Loader2 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { RoleBadge } from '@/components/common/RoleBadge';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { AchievementsGrid } from '@/components/profile/AchievementsGrid';
 import { fetchPlayerProfileByUsername } from '@/services/profileService';
@@ -64,9 +65,12 @@ export function PlayerProfilePage() {
           <div className="flex items-center gap-4">
             <UserAvatar name={profile.full_name} avatarUrl={profile.avatar_url} size="xl" />
             <div>
-              <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
-                {profile.full_name}
-              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl">
+                  {profile.full_name}
+                </h1>
+                <RoleBadge role={profile.role} />
+              </div>
               <p className="text-xs font-semibold text-purple-600 dark:text-violet-400">
                 @{profile.username}
               </p>

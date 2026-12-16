@@ -17,6 +17,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/common/BackButton';
+import { RoleBadge } from '@/components/common/RoleBadge';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { GAME_CATALOG } from '@/games/catalog';
 import { useAuth } from '@/hooks/useAuth';
@@ -321,7 +322,10 @@ export function ChatPage() {
                         <Link to={`/players/${p.username}`} className="flex items-center gap-2.5">
                           <UserAvatar name={p.full_name} avatarUrl={p.avatar_url} size="sm" />
                           <div>
-                            <p className="text-xs font-bold">{p.full_name}</p>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <p className="text-xs font-bold">{p.full_name}</p>
+                              <RoleBadge role={p.role} />
+                            </div>
                             <p className="text-[11px] text-purple-600 dark:text-violet-400">
                               @{p.username}
                             </p>
@@ -625,9 +629,12 @@ export function ChatPage() {
                         size="sm"
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
-                          {conv.other_user.full_name}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                            {conv.other_user.full_name}
+                          </p>
+                          <RoleBadge role={conv.other_user.role} />
+                        </div>
                         <p className="truncate text-[11px] text-slate-500">
                           {conv.last_message?.content ?? `@${conv.other_user.username}`}
                         </p>
@@ -679,9 +686,12 @@ export function ChatPage() {
                         size="sm"
                       />
                       <div>
-                        <p className="text-sm font-bold text-slate-900 dark:text-white">
-                          {activeConv.other_user.full_name}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="text-sm font-bold text-slate-900 dark:text-white">
+                            {activeConv.other_user.full_name}
+                          </p>
+                          <RoleBadge role={activeConv.other_user.role} />
+                        </div>
                         <p className="text-[11px] text-purple-600 dark:text-violet-400">
                           {peerTyping ? t('chat.typing') : `@${activeConv.other_user.username}`}
                         </p>

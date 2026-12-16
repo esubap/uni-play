@@ -15,11 +15,11 @@
 
 @layer components {
   .uni-card {
-    @apply rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-all duration-200 dark:border-navy-700/80 dark:bg-navy-850;
+    @apply rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-shadow duration-200 dark:border-navy-700/80 dark:bg-navy-850;
   }
 
   .uni-surface {
-    @apply rounded-2xl border border-slate-200/80 bg-slate-50 dark:border-navy-700/60 dark:bg-navy-800/70;
+    @apply rounded-2xl border border-slate-200/80 bg-slate-50 dark:border-navy-700/60 dark:bg-navy-800;
   }
 
   .uni-btn-primary {

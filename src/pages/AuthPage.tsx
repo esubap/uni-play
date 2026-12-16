@@ -15,7 +15,7 @@ import {
   RefreshCw,
   Trash2,
 } from 'lucide-react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { OtpInput } from '@/components/auth/OtpInput';
 import { UniPlayLogo } from '@/components/branding/UniPlayLogo';
@@ -47,11 +47,19 @@ const RESEND_COOLDOWN_SECONDS = 60;
 export function AuthPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user, loading: authLoading, isRecoveryMode, refreshProfile } = useAuth();
   const { currentLanguage } = useLanguage();
   const { theme } = useTheme();
 
-  const [view, setView] = useState<AuthView>('login');
+  const initialTab = searchParams.get('tab') === 'register' ? 'register' : 'login';
+  const [view, setView] = useState<AuthView>(initialTab);
+
+  useEffect(() => {
+    const requested = searchParams.get('tab');
+    if (requested === 'register') setView('register');
+    else if (requested === 'login') setView('login');
+  }, [searchParams]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);

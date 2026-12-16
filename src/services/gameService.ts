@@ -308,7 +308,22 @@ export async function fetchLeaderboard(
   });
 
   if (error || !data) return [];
-  return data as LeaderboardEntry[];
+  const rows = data as LeaderboardEntry[];
+  const ids = rows.map((r) => r.user_id).filter(Boolean);
+  if (ids.length === 0) return rows;
+
+  const { data: roleRows } = await supabase
+    .from('profiles')
+    .select('id, role')
+    .in('id', ids);
+  const roleMap = new Map<string, UserProfile['role']>();
+  for (const r of (roleRows ?? []) as Array<{ id: string; role: UserProfile['role'] }>) {
+    roleMap.set(r.id, r.role);
+  }
+  return rows.map((entry) => ({
+    ...entry,
+    role: roleMap.get(entry.user_id),
+  }));
 }
 
 export async function fetchAllMatchHistoryForUser(

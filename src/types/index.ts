@@ -112,6 +112,7 @@ export interface ProfileSummary {
   full_name: string;
   username: string;
   avatar_url?: string | null;
+  role?: UserRole;
 }
 
 export interface ReportItem {
@@ -221,6 +222,7 @@ export interface LeaderboardEntry {
   username: string;
   university: string;
   avatar_url: string | null;
+  role?: UserRole;
   wins: number;
   losses: number;
   draws: number;

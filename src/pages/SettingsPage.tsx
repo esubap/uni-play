@@ -4,15 +4,27 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Gamepad2,
   Globe,
+  History,
   KeyRound,
+  LayoutDashboard,
   Loader2,
+  LogOut,
+  MessageSquare,
   Moon,
   Settings as SettingsIcon,
+  ShieldCheck,
   Sun,
+  Trophy,
+  User,
+  Users,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/common/BackButton';
+import { RoleBadge } from '@/components/common/RoleBadge';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useTheme } from '@/hooks/useTheme';
@@ -27,8 +39,12 @@ export function SettingsPage() {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
   const { currentLanguage, setLanguage, languages } = useLanguage();
-  const { user } = useAuth();
+  const { user, profile, signOut } = useAuth();
   const [syncedNotice, setSyncedNotice] = useState(false);
+
+  const isStaff = Boolean(
+    profile && ['moderator', 'admin', 'super_admin'].includes(profile.role)
+  );
 
   // Change Password form state (requires current password when signed in)
   const [currentPassword, setCurrentPassword] = useState('');
@@ -127,6 +143,88 @@ export function SettingsPage() {
           </div>
         )}
       </div>
+
+      {/* Account & Quick Navigation Hub */}
+      {user ? (
+        <section className="uni-card space-y-5 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <UserAvatar
+                name={profile?.full_name ?? t('lobby.guestName')}
+                avatarUrl={profile?.avatar_url}
+                size="lg"
+              />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="truncate text-lg font-extrabold text-slate-900 dark:text-white">
+                    {profile?.full_name ?? t('lobby.guestName')}
+                  </h2>
+                  <RoleBadge role={profile?.role} />
+                </div>
+                <p className="truncate text-xs font-semibold text-purple-600 dark:text-violet-400">
+                  @{profile?.username ?? 'member'}
+                  {profile?.department ? ` · ${profile.department}` : ''}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>{t('nav.logout')}</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {[
+              { to: '/profile', label: t('nav.profile'), icon: User },
+              { to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
+              { to: '/games', label: t('nav.games'), icon: Gamepad2 },
+              { to: '/matches', label: t('matches.navLabel'), icon: History },
+              { to: '/leaderboard', label: t('nav.leaderboard'), icon: Trophy },
+              { to: '/chat', label: t('nav.chat'), icon: MessageSquare },
+              { to: '/social', label: t('nav.social'), icon: Users },
+              ...(isStaff
+                ? [{ to: '/admin', label: t('nav.admin'), icon: ShieldCheck }]
+                : []),
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="uni-surface flex items-center gap-2.5 px-3.5 py-3 text-xs font-bold text-slate-800 transition-colors hover:border-purple-300 hover:bg-purple-50/70 dark:text-slate-100 dark:hover:border-violet-500/40 dark:hover:bg-navy-700"
+                >
+                  <Icon className="h-4 w-4 shrink-0 text-purple-600 dark:text-violet-400" />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ) : (
+        <section className="uni-card flex flex-wrap items-center justify-between gap-4 p-6">
+          <div>
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+              {t('profilePreview.guestTitle')}
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+              {t('profilePreview.subtitle')}
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Link to="/auth?tab=login" className="uni-btn-secondary px-4 py-2 text-xs">
+              {t('nav.login')}
+            </Link>
+            <Link to="/auth?tab=register" className="uni-btn-primary px-4 py-2 text-xs">
+              {t('nav.register')}
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* Theme selection */}
       <section className="uni-card p-6">

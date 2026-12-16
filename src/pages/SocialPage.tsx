@@ -17,6 +17,7 @@ import {
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/common/BackButton';
+import { RoleBadge } from '@/components/common/RoleBadge';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { useAuth } from '@/hooks/useAuth';
 import { searchUsersByUsername } from '@/services/chatService';
@@ -250,9 +251,12 @@ export function SocialPage() {
                         size="md"
                       />
                       <div>
-                        <p className="text-sm font-bold text-slate-900 dark:text-white">
-                          {post.author?.full_name ?? 'Member'}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="text-sm font-bold text-slate-900 dark:text-white">
+                            {post.author?.full_name ?? 'Member'}
+                          </p>
+                          <RoleBadge role={post.author?.role} />
+                        </div>
                         <p className="text-[11px] text-slate-500">
                           @{post.author?.username} · {new Date(post.created_at).toLocaleString()}
                         </p>

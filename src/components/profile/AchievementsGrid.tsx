@@ -44,10 +44,10 @@ export function AchievementsGrid({ items }: AchievementsGridProps) {
             <div
               key={achievement.id}
               className={cn(
-                'flex items-start gap-3 rounded-2xl border p-4 transition-all',
+                'flex items-start gap-3 rounded-2xl border p-4 [contain:layout_paint]',
                 earned
-                  ? 'border-purple-300 bg-purple-50/70 dark:border-violet-500/40 dark:bg-violet-500/10'
-                  : 'border-slate-200 bg-slate-50/70 opacity-75 dark:border-navy-700 dark:bg-navy-800/50'
+                  ? 'border-purple-300 bg-purple-50 dark:border-violet-500/40 dark:bg-navy-800'
+                  : 'border-slate-200 bg-slate-50 dark:border-navy-700 dark:bg-navy-900'
               )}
             >
               <div
