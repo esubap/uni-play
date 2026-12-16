@@ -479,7 +479,7 @@ export function AuthPage() {
                     required
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder={t('auth.fields.loginPasswordPlaceholder')}
                     className={cn(inputClass, 'mt-0 pr-10')}
                   />
                   <button

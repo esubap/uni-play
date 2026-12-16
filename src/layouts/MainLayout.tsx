@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Info } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ActiveMatchBanner } from '@/components/common/ActiveMatchBanner';
 import { GameInviteBanner } from '@/components/common/GameInviteBanner';
@@ -9,6 +10,8 @@ import { isSupabaseConfigured } from '@/services/supabase';
 
 export function MainLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const isHomePage = pathname === '/';
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-navy-900 dark:text-slate-100">
@@ -24,7 +27,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
         </div>
       )}
       <main className="flex-1 pb-20 md:pb-0">{children}</main>
-      <Footer />
+      {isHomePage && <Footer />}
     </div>
   );
 }
