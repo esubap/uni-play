@@ -392,6 +392,8 @@ export function MultiplayerLobby({
                         </p>
                         <p className="text-[11px] font-mono font-semibold text-purple-600 dark:text-violet-400">
                           #{room.room_code}
+                          {gameSlug === 'ludo' &&
+                            ` · ${[room.player1_id, room.player2_id, room.player3_id, room.player4_id].filter(Boolean).length}/4`}
                         </p>
                       </div>
                     </div>
@@ -411,7 +413,14 @@ export function MultiplayerLobby({
                         }
                         className="uni-btn-primary px-3 py-1.5 text-xs"
                       >
-                        {room.player1_id === user?.id ? t('lobby.rejoin') : t('lobby.join')}
+                        {[
+                          room.player1_id,
+                          room.player2_id,
+                          room.player3_id,
+                          room.player4_id,
+                        ].includes(user?.id ?? '')
+                          ? t('lobby.rejoin')
+                          : t('lobby.join')}
                       </button>
                       {room.player1_id === user?.id && (
                         <button

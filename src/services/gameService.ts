@@ -21,7 +21,12 @@ function requireClient() {
 
 export async function hydrateSessionPlayers(session: GameSession): Promise<GameSession> {
   if (!supabase) return session;
-  const ids = [session.player1_id, session.player2_id].filter(Boolean) as string[];
+  const ids = [
+    session.player1_id,
+    session.player2_id,
+    session.player3_id,
+    session.player4_id,
+  ].filter(Boolean) as string[];
   if (ids.length === 0) return session;
 
   const { data } = await supabase.from('profiles').select('*').in('id', ids);
@@ -34,6 +39,8 @@ export async function hydrateSessionPlayers(session: GameSession): Promise<GameS
     ...session,
     player1: map.get(session.player1_id) ?? null,
     player2: session.player2_id ? (map.get(session.player2_id) ?? null) : null,
+    player3: session.player3_id ? (map.get(session.player3_id) ?? null) : null,
+    player4: session.player4_id ? (map.get(session.player4_id) ?? null) : null,
   };
 }
 
@@ -60,7 +67,9 @@ export async function fetchMyActiveSessions(
     .from('game_sessions')
     .select('*')
     .eq('status', 'active')
-    .or(`player1_id.eq.${userId},player2_id.eq.${userId}`)
+    .or(
+      `player1_id.eq.${userId},player2_id.eq.${userId},player3_id.eq.${userId},player4_id.eq.${userId}`
+    )
     .order('updated_at', { ascending: false })
     .limit(6);
 
@@ -119,14 +128,40 @@ export async function joinGameSessionById(
   if (!found) {
     throw new AuthServiceError('unknown', 'Room not found or expired.');
   }
-  if (
-    found.status === 'waiting' &&
-    !found.player2_id &&
-    (!currentUserId || found.player1_id !== currentUserId)
-  ) {
-    return joinMultiplayerSession(found.room_code);
+  const alreadyJoined =
+    Boolean(currentUserId) &&
+    [found.player1_id, found.player2_id, found.player3_id, found.player4_id].includes(
+      currentUserId!
+    );
+
+  if (found.status === 'waiting' && !alreadyJoined) {
+    if (found.game_slug === 'ludo' || !found.player2_id) {
+      return joinMultiplayerSession(found.room_code);
+    }
   }
   return found;
+}
+
+export async function inviteToLudoRoom(sessionId: string, friendId: string): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.rpc('invite_to_ludo_room', {
+    p_session_id: sessionId,
+    p_friend_id: friendId,
+  });
+  if (error) {
+    throw new AuthServiceError('unknown', error.message);
+  }
+}
+
+export async function startLudoMatch(sessionId: string): Promise<GameSession> {
+  const client = requireClient();
+  const { data, error } = await client.rpc('start_ludo_session', {
+    p_session_id: sessionId,
+  });
+  if (error || !data) {
+    throw new AuthServiceError('unknown', error?.message);
+  }
+  return hydrateSessionPlayers(data as GameSession);
 }
 
 export async function declineGameInvite(sessionId: string): Promise<void> {
@@ -428,6 +463,8 @@ export function subscribeToGameSession(
       hydrated.status,
       hydrated.updated_at,
       hydrated.player2_id ?? '',
+      hydrated.player3_id ?? '',
+      hydrated.player4_id ?? '',
       hydrated.current_turn_user_id ?? '',
       hydrated.winner_id ?? '',
       hydrated.rematch_session_id ?? '',

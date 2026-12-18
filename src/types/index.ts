@@ -171,6 +171,8 @@ export interface GameSession {
   status: GameSessionStatus;
   player1_id: string;
   player2_id: string | null;
+  player3_id?: string | null;
+  player4_id?: string | null;
   current_turn_user_id: string | null;
   winner_id: string | null;
   is_draw: boolean;
@@ -185,6 +187,8 @@ export interface GameSession {
   updated_at: string;
   player1?: UserProfile | null;
   player2?: UserProfile | null;
+  player3?: UserProfile | null;
+  player4?: UserProfile | null;
 }
 
 export interface GameResultItem {

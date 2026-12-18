@@ -68,12 +68,19 @@ export function GameInviteBanner() {
         if (!parsed) continue;
         const sess = await fetchSessionById(parsed.sessionId);
 
+        const alreadyInSession = [
+          sess?.player1_id,
+          sess?.player2_id,
+          sess?.player3_id,
+          sess?.player4_id,
+        ].includes(user.id);
+
         if (
           parsed.kind === 'session' &&
           sess &&
           sess.status === 'waiting' &&
-          !sess.player2_id &&
-          sess.player1_id !== user.id
+          !alreadyInSession &&
+          (sess.game_slug === 'ludo' ? !sess.player4_id : !sess.player2_id)
         ) {
           setInvite({ notification: notif, parsed });
           return;
