@@ -57,14 +57,25 @@ export function NotificationsBell() {
     let active = true;
     void loadList();
 
-    const unsubscribe = subscribeToUserNotifications(user.id, (incoming) => {
-      if (active) {
-        setItems((prev) => {
-          if (prev.some((n) => n.id === incoming.id)) return prev;
-          return [incoming, ...prev].slice(0, 25);
-        });
+    const unsubscribe = subscribeToUserNotifications(
+      user.id,
+      (incoming) => {
+        if (active) {
+          setItems((prev) => {
+            if (prev.some((n) => n.id === incoming.id)) return prev;
+            return [incoming, ...prev].slice(0, 25);
+          });
+        }
+      },
+      (eventType, item) => {
+        if (!active) return;
+        if (eventType === 'UPDATE') {
+          setItems((prev) => prev.map((n) => (n.id === item.id ? item : n)));
+        } else if (eventType === 'DELETE') {
+          setItems((prev) => prev.filter((n) => n.id !== item.id));
+        }
       }
-    });
+    );
 
     const pollTimer = window.setInterval(() => {
       if (active) void loadList();

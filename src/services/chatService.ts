@@ -5,9 +5,11 @@ import { supabase } from '@/services/supabase';
 import type {
   ChatConversationSummary,
   ChatMessage,
+  ChatMessageType,
   FriendshipItem,
   GameSession,
   GameSlug,
+  ProfileSummary,
   UserProfile,
 } from '@/types';
 import { compressAvatarImage, validateAvatarFile } from '@/utils/avatar';
@@ -226,6 +228,38 @@ export async function getOrCreateDmConversation(otherUserId: string): Promise<st
   return data as string;
 }
 
+const MAX_CHAT_MEDIA_BYTES = 5 * 1024 * 1024; // 5 MB free-tier cap
+
+export async function hydrateMessagesWithForwardProfiles(
+  rows: ChatMessage[]
+): Promise<ChatMessage[]> {
+  if (!supabase || rows.length === 0) return rows;
+  const forwardIds = Array.from(
+    new Set(
+      rows
+        .map((m) => m.forwarded_from_id)
+        .filter((id): id is string => typeof id === 'string' && id.length > 0)
+    )
+  );
+  if (forwardIds.length === 0) return rows;
+
+  const { data } = await supabase
+    .from('profiles')
+    .select('id, full_name, username, avatar_url, role')
+    .in('id', forwardIds);
+
+  const map = new Map<string, ProfileSummary>();
+  for (const p of (data ?? []) as ProfileSummary[]) {
+    map.set(p.id, p);
+  }
+
+  return rows.map((m) =>
+    m.forwarded_from_id
+      ? { ...m, forwarded_from: map.get(m.forwarded_from_id) ?? m.forwarded_from ?? null }
+      : m
+  );
+}
+
 export async function fetchConversationsForUser(
   userId: string
 ): Promise<ChatConversationSummary[]> {
@@ -254,7 +288,7 @@ export async function fetchConversationsForUser(
       .select('*')
       .in('conversation_id', convIds)
       .order('created_at', { ascending: false })
-      .limit(100),
+      .limit(200),
   ]);
 
   const otherUserIds = Array.from(
@@ -279,12 +313,14 @@ export async function fetchConversationsForUser(
     if (!otherUser) continue;
 
     const convMsgs = ((recentMsgs ?? []) as ChatMessage[]).filter(
-      (m) => m.conversation_id === cid
+      (m) => m.conversation_id === cid && !(m.deleted_for ?? []).includes(userId)
     );
     const lastRead = readMap.get(cid) ?? '1970-01-01T00:00:00Z';
-    const unread = convMsgs.filter(
-      (m) => m.sender_id !== userId && m.created_at > lastRead && !m.is_deleted
-    ).length;
+    const unread = convMsgs.filter((m) => {
+      if (m.sender_id === userId || m.is_deleted) return false;
+      if (typeof m.is_read === 'boolean') return !m.is_read;
+      return m.created_at > lastRead;
+    }).length;
 
     summaries.push({
       conversation_id: cid,
@@ -305,18 +341,19 @@ export async function fetchConversationsForUser(
 
 export async function fetchConversationMessages(
   conversationId: string,
-  limit = 80
+  limit = 100
 ): Promise<ChatMessage[]> {
   if (!supabase) return [];
   const { data, error } = await supabase
     .from('messages')
     .select('*')
     .eq('conversation_id', conversationId)
-    .order('created_at', { ascending: true })
+    .order('created_at', { ascending: false })
     .limit(limit);
 
   if (error || !data) return [];
-  return data as ChatMessage[];
+  const chronological = (data as ChatMessage[]).reverse();
+  return hydrateMessagesWithForwardProfiles(chronological);
 }
 
 export async function markConversationRead(
@@ -324,11 +361,35 @@ export async function markConversationRead(
   userId: string
 ): Promise<void> {
   if (!supabase) return;
-  await supabase
-    .from('conversation_participants')
-    .update({ last_read_at: new Date().toISOString() })
-    .eq('conversation_id', conversationId)
-    .eq('user_id', userId);
+  const { error } = await supabase.rpc('mark_chat_conversation_read', {
+    p_conversation_id: conversationId,
+  });
+
+  if (error) {
+    // Fallback if Stage 17 migration hasn't run yet
+    await supabase
+      .from('conversation_participants')
+      .update({ last_read_at: new Date().toISOString() })
+      .eq('conversation_id', conversationId)
+      .eq('user_id', userId);
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
+  }
+}
+
+function getSafeFileExt(file: File, fallback: string): string {
+  const parts = file.name.split('.');
+  if (parts.length > 1) {
+    const ext = parts[parts.length - 1].toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (ext) return ext;
+  }
+  if (file.type.includes('webm')) return 'webm';
+  if (file.type.includes('mp4')) return 'mp4';
+  if (file.type.includes('ogg')) return 'ogg';
+  if (file.type.includes('pdf')) return 'pdf';
+  return fallback;
 }
 
 export async function sendChatMessage(payload: {
@@ -336,26 +397,87 @@ export async function sendChatMessage(payload: {
   senderId: string;
   content: string;
   imageFile?: File | null;
+  mediaFile?: File | null;
+  messageType?: ChatMessageType;
+  durationSeconds?: number;
 }): Promise<ChatMessage> {
   const client = requireClient();
   let imageUrl: string | null = null;
+  let mediaUrl: string | null = null;
+  let messageType: ChatMessageType = payload.messageType ?? 'text';
+  let fileName: string | null = null;
+  let fileSize: number | null = null;
+  let mimeType: string | null = null;
 
   if (payload.imageFile) {
+    messageType = 'image';
     const validation = validateAvatarFile(payload.imageFile);
-    if (validation.valid) {
-      try {
-        const compressed = await compressAvatarImage(payload.imageFile, 960);
-        const path = `${payload.senderId}/${Date.now()}.webp`;
-        const { error: upErr } = await client.storage
-          .from('chat-images')
-          .upload(path, compressed, { contentType: 'image/webp' });
-        if (!upErr) {
-          imageUrl = client.storage.from('chat-images').getPublicUrl(path).data.publicUrl;
-        }
-      } catch {
-        // Fallback: text chat still sends even if image storage fails or reaches quota
+    const fileToUpload = validation.valid
+      ? await compressAvatarImage(payload.imageFile, 960)
+      : payload.imageFile;
+    const ext = validation.valid ? 'webp' : getSafeFileExt(payload.imageFile, 'jpg');
+    const contentType = validation.valid ? 'image/webp' : payload.imageFile.type || 'image/jpeg';
+    const path = `${payload.senderId}/img-${Date.now()}.${ext}`;
+
+    const { error: upErr } = await client.storage
+      .from('chat-images')
+      .upload(path, fileToUpload, { contentType });
+
+    if (!upErr) {
+      imageUrl = client.storage.from('chat-images').getPublicUrl(path).data.publicUrl;
+      mediaUrl = imageUrl;
+    } else {
+      const { error: fallbackErr } = await client.storage
+        .from('chat-media')
+        .upload(path, fileToUpload, { contentType });
+      if (fallbackErr) {
+        throw new AuthServiceError('unknown', fallbackErr.message);
       }
+      imageUrl = client.storage.from('chat-media').getPublicUrl(path).data.publicUrl;
+      mediaUrl = imageUrl;
     }
+    fileName = payload.imageFile.name;
+    fileSize = payload.imageFile.size;
+    mimeType = contentType;
+  } else if (payload.mediaFile) {
+    if (payload.mediaFile.size > MAX_CHAT_MEDIA_BYTES) {
+      throw new AuthServiceError('unknown', 'File size exceeds 5 MB limit.');
+    }
+    if (messageType === 'text') {
+      if (payload.mediaFile.type.startsWith('audio/')) messageType = 'voice';
+      else if (payload.mediaFile.type.startsWith('video/')) messageType = 'video';
+      else if (payload.mediaFile.type.startsWith('image/')) messageType = 'image';
+      else messageType = 'document';
+    }
+
+    const fallbackExt =
+      messageType === 'voice' || messageType === 'video'
+        ? 'webm'
+        : messageType === 'image'
+          ? 'webp'
+          : 'pdf';
+    const ext = getSafeFileExt(payload.mediaFile, fallbackExt);
+    const path = `${payload.senderId}/${messageType}-${Date.now()}.${ext}`;
+    const resolvedMime =
+      payload.mediaFile.type ||
+      (messageType === 'voice'
+        ? 'audio/webm'
+        : messageType === 'video'
+          ? 'video/webm'
+          : 'application/octet-stream');
+
+    const { error: mediaErr } = await client.storage
+      .from('chat-media')
+      .upload(path, payload.mediaFile, { contentType: resolvedMime });
+
+    if (mediaErr) {
+      throw new AuthServiceError('unknown', mediaErr.message);
+    }
+
+    mediaUrl = client.storage.from('chat-media').getPublicUrl(path).data.publicUrl;
+    fileName = payload.mediaFile.name;
+    fileSize = payload.mediaFile.size;
+    mimeType = resolvedMime;
   }
 
   const cleanText = payload.content.trim();
@@ -366,6 +488,16 @@ export async function sendChatMessage(payload: {
       sender_id: payload.senderId,
       content: cleanText.length > 0 ? cleanText : null,
       image_url: imageUrl,
+      message_type: messageType,
+      media_url: mediaUrl,
+      file_name: fileName,
+      file_size: fileSize,
+      mime_type: mimeType,
+      duration_seconds:
+        typeof payload.durationSeconds === 'number'
+          ? Math.max(0, Math.round(payload.durationSeconds))
+          : null,
+      is_read: false,
     })
     .select('*')
     .single();
@@ -376,12 +508,101 @@ export async function sendChatMessage(payload: {
   return data as ChatMessage;
 }
 
-export async function deleteOwnMessage(messageId: string): Promise<void> {
+export async function editChatMessage(
+  messageId: string,
+  newContent: string
+): Promise<ChatMessage> {
   const client = requireClient();
-  await client
-    .from('messages')
-    .update({ is_deleted: true, content: null, image_url: null })
-    .eq('id', messageId);
+  const { data, error } = await client.rpc('edit_chat_message', {
+    p_message_id: messageId,
+    p_new_content: newContent.trim(),
+  });
+  if (error || !data) {
+    throw new AuthServiceError('unknown', error?.message);
+  }
+  return data as ChatMessage;
+}
+
+export async function deleteChatMessages(
+  messageIds: string[],
+  forEveryone: boolean
+): Promise<void> {
+  if (messageIds.length === 0) return;
+  const client = requireClient();
+  const { error } = await client.rpc('delete_chat_messages', {
+    p_message_ids: messageIds,
+    p_for_everyone: forEveryone,
+  });
+  if (error) {
+    if (forEveryone) {
+      await client
+        .from('messages')
+        .update({
+          is_deleted: true,
+          content: null,
+          image_url: null,
+          media_url: null,
+          file_name: null,
+        })
+        .in('id', messageIds);
+      return;
+    }
+    throw new AuthServiceError('unknown', error.message);
+  }
+}
+
+export async function forwardChatMessages(
+  messageIds: string[],
+  targetConversationIds: string[]
+): Promise<number> {
+  if (messageIds.length === 0 || targetConversationIds.length === 0) return 0;
+  const client = requireClient();
+  const { data, error } = await client.rpc('forward_chat_messages', {
+    p_message_ids: messageIds,
+    p_target_conversation_ids: targetConversationIds,
+  });
+  if (error) {
+    throw new AuthServiceError('unknown', error.message);
+  }
+  return (data as number) ?? 0;
+}
+
+export async function deleteOwnMessage(messageId: string): Promise<void> {
+  await deleteChatMessages([messageId], true);
+}
+
+export function subscribeToInboxUpdates(
+  userId: string,
+  onInboxChanged: () => void
+): () => void {
+  if (!supabase) return () => {};
+  const suffix = Math.random().toString(36).slice(2, 7);
+  const channel = supabase
+    .channel(`chat_inbox_${userId}_${suffix}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'messages' },
+      () => {
+        onInboxChanged();
+      }
+    )
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'conversation_participants',
+        filter: `user_id=eq.${userId}`,
+      },
+      () => {
+        onInboxChanged();
+      }
+    )
+    .subscribe();
+
+  return () => {
+    void supabase?.removeChannel(channel);
+  };
 }
 
 export function subscribeToChatRoom(

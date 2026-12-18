@@ -252,7 +252,8 @@ export async function markAllNotificationsRead(userId: string): Promise<void> {
 
 export function subscribeToUserNotifications(
   userId: string,
-  onNew: (item: NotificationItem) => void
+  onNew: (item: NotificationItem) => void,
+  onChange?: (eventType: 'INSERT' | 'UPDATE' | 'DELETE', item: NotificationItem) => void
 ): () => void {
   if (!supabase) return () => {};
   const channelName = `notif_${userId}_${Math.random().toString(36).slice(2, 8)}`;
@@ -261,14 +262,20 @@ export function subscribeToUserNotifications(
     .on(
       'postgres_changes',
       {
-        event: 'INSERT',
+        event: '*',
         schema: 'public',
         table: 'notifications',
         filter: `user_id=eq.${userId}`,
       },
       (payload) => {
-        if (payload.new && typeof payload.new === 'object' && 'id' in payload.new) {
-          onNew(payload.new as NotificationItem);
+        if (payload.eventType === 'INSERT' && payload.new && 'id' in payload.new) {
+          const item = payload.new as NotificationItem;
+          onNew(item);
+          onChange?.('INSERT', item);
+        } else if (payload.eventType === 'UPDATE' && payload.new && 'id' in payload.new) {
+          onChange?.('UPDATE', payload.new as NotificationItem);
+        } else if (payload.eventType === 'DELETE' && payload.old && 'id' in payload.old) {
+          onChange?.('DELETE', payload.old as NotificationItem);
         }
       }
     )

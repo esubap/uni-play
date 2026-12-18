@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Loader2, MessageSquare, Send, X } from 'lucide-react';
+import {
+  ArrowDown,
+  Check,
+  CheckCheck,
+  FileText,
+  Loader2,
+  MessageSquare,
+  Mic,
+  Send,
+  X,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { RoleBadge } from '@/components/common/RoleBadge';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -27,6 +38,7 @@ export function InGameChat({ session }: InGameChatProps) {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [showDownArrow, setShowDownArrow] = useState(false);
   const [inputText, setInputText] = useState('');
   const [sending, setSending] = useState(false);
   const [loadingChat, setLoadingChat] = useState(false);
@@ -35,7 +47,8 @@ export function InGameChat({ session }: InGameChatProps) {
 
   const openRef = useRef(open);
   openRef.current = open;
-  const endRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const isNearBottomRef = useRef(true);
   const sendTypingRef = useRef<(() => void) | null>(null);
   const typingTimerRef = useRef<number | null>(null);
 
@@ -47,6 +60,26 @@ export function InGameChat({ session }: InGameChatProps) {
   }, [session, user]);
 
   const opponentId = opponent?.id ?? null;
+
+  const isAtBottom = useCallback(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return true;
+    return el.scrollHeight - el.scrollTop - el.clientHeight <= 40;
+  }, []);
+
+  const syncRead = useCallback(
+    async (cid: string) => {
+      if (!user) return;
+      setUnreadCount(0);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.sender_id !== user.id && !m.is_read ? { ...m, is_read: true } : m
+        )
+      );
+      await markConversationRead(cid, user.id);
+    },
+    [user]
+  );
 
   // Initialize DM conversation for the current multiplayer opponent
   useEffect(() => {
@@ -65,9 +98,14 @@ export function InGameChat({ session }: InGameChatProps) {
       .then(async (cid) => {
         if (!active) return;
         setConversationId(cid);
-        const history = await fetchConversationMessages(cid, 50);
+        const history = await fetchConversationMessages(cid, 60);
         if (!active) return;
-        setMessages(history);
+        const visible = history.filter((m) => !(m.deleted_for ?? []).includes(user.id));
+        setMessages(visible);
+        const initialUnread = visible.filter(
+          (m) => m.sender_id !== user.id && !m.is_read && !m.is_deleted
+        ).length;
+        setUnreadCount(openRef.current ? 0 : initialUnread);
       })
       .catch((err) => {
         if (active) {
@@ -91,18 +129,31 @@ export function InGameChat({ session }: InGameChatProps) {
     const room = subscribeToChatRoom(conversationId, user.id, {
       onMessage: (incoming) => {
         if (!active) return;
+        if ((incoming.deleted_for ?? []).includes(user.id)) {
+          setMessages((prev) => prev.filter((m) => m.id !== incoming.id));
+          return;
+        }
+        let isNew = false;
         setMessages((prev) => {
           const exists = prev.some((m) => m.id === incoming.id);
           if (exists) {
             return prev.map((m) => (m.id === incoming.id ? incoming : m));
           }
-          if (!openRef.current && incoming.sender_id !== user.id) {
-            setUnreadCount((c) => c + 1);
-          }
+          isNew = true;
           return [...prev, incoming];
         });
-        if (openRef.current && incoming.sender_id !== user.id) {
-          void markConversationRead(conversationId, user.id);
+
+        if (isNew && incoming.sender_id !== user.id && !incoming.is_deleted) {
+          if (openRef.current && isNearBottomRef.current) {
+            window.requestAnimationFrame(() => {
+              const el = scrollContainerRef.current;
+              if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+            });
+            void syncRead(conversationId);
+          } else {
+            setUnreadCount((c) => c + 1);
+            if (openRef.current) setShowDownArrow(true);
+          }
         }
       },
       onTyping: () => {
@@ -119,23 +170,27 @@ export function InGameChat({ session }: InGameChatProps) {
     sendTypingRef.current = room.sendTyping;
 
     const pollTimer = window.setInterval(() => {
-      void fetchConversationMessages(conversationId, 50).then((latest) => {
+      void fetchConversationMessages(conversationId, 60).then((latest) => {
         if (!active) return;
+        const visible = latest.filter((m) => !(m.deleted_for ?? []).includes(user.id));
         setMessages((prev) => {
           const prevIds = new Set(prev.map((m) => m.id));
-          const newIncoming = latest.filter(
-            (m) => !prevIds.has(m.id) && m.sender_id !== user.id
+          const newIncoming = visible.filter(
+            (m) => !prevIds.has(m.id) && m.sender_id !== user.id && !m.is_deleted
           );
-          if (!openRef.current && newIncoming.length > 0) {
-            setUnreadCount((c) => c + newIncoming.length);
+          if (newIncoming.length > 0) {
+            if (openRef.current && isNearBottomRef.current) {
+              window.requestAnimationFrame(() => {
+                const el = scrollContainerRef.current;
+                if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+              });
+              void syncRead(conversationId);
+            } else {
+              setUnreadCount((c) => c + newIncoming.length);
+              if (openRef.current) setShowDownArrow(true);
+            }
           }
-          if (
-            prev.length === latest.length &&
-            prev[prev.length - 1]?.id === latest[latest.length - 1]?.id
-          ) {
-            return prev;
-          }
-          return latest;
+          return visible;
         });
       });
     }, 3500);
@@ -149,17 +204,36 @@ export function InGameChat({ session }: InGameChatProps) {
       }
       room.cleanup();
     };
-  }, [conversationId, user]);
+  }, [conversationId, syncRead, user]);
 
-  // Clear unread count and scroll to bottom when opening chat
+  // When opening chat, jump straight to bottom and mark read
   useEffect(() => {
-    if (!open) return;
-    setUnreadCount(0);
-    if (conversationId && user) {
-      void markConversationRead(conversationId, user.id);
+    if (!open || !conversationId) return;
+    window.requestAnimationFrame(() => {
+      const el = scrollContainerRef.current;
+      if (el) el.scrollTop = el.scrollHeight;
+      isNearBottomRef.current = true;
+      setShowDownArrow(false);
+      void syncRead(conversationId);
+    });
+  }, [conversationId, open, syncRead]);
+
+  const handleScroll = () => {
+    const atBottom = isAtBottom();
+    isNearBottomRef.current = atBottom;
+    setShowDownArrow(!atBottom);
+    if (atBottom && conversationId && unreadCount > 0) {
+      void syncRead(conversationId);
     }
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [conversationId, messages.length, open, user]);
+  };
+
+  const scrollToBottom = () => {
+    const el = scrollContainerRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    isNearBottomRef.current = true;
+    setShowDownArrow(false);
+    if (conversationId) void syncRead(conversationId);
+  };
 
   const sendMessageText = useCallback(
     async (text: string) => {
@@ -176,6 +250,10 @@ export function InGameChat({ session }: InGameChatProps) {
           prev.some((m) => m.id === created.id) ? prev : [...prev, created]
         );
         setInputText('');
+        window.requestAnimationFrame(() => {
+          const el = scrollContainerRef.current;
+          if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+        });
       } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : t('auth.errors.unknown'));
       } finally {
@@ -198,7 +276,6 @@ export function InGameChat({ session }: InGameChatProps) {
 
   return (
     <div className="fixed bottom-16 right-4 z-50 md:bottom-5 md:right-6">
-      {/* Open In-Game Chat Box */}
       {open ? (
         <div className="flex h-[26rem] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-purple-300 bg-white shadow-2xl dark:border-violet-500/40 dark:bg-navy-900">
           {/* Header */}
@@ -208,10 +285,13 @@ export function InGameChat({ session }: InGameChatProps) {
                 name={opponent.full_name}
                 avatarUrl={opponent.avatar_url}
                 size="sm"
-                className="h-8 w-8 border border-white/40"
+                className="h-8 w-8 rounded-full border border-white/40"
               />
               <div className="min-w-0">
-                <p className="truncate text-xs font-extrabold">{opponent.full_name}</p>
+                <div className="flex items-center gap-1.5">
+                  <p className="truncate text-xs font-extrabold">{opponent.full_name}</p>
+                  <RoleBadge role={opponent.role} />
+                </div>
                 <p className="text-[10px] text-purple-100">
                   {opponentTyping ? t('chat.typing') : t('lobby.inGameChatTitle')}
                 </p>
@@ -228,52 +308,119 @@ export function InGameChat({ session }: InGameChatProps) {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 space-y-2 overflow-y-auto p-3">
-            {loadingChat ? (
-              <div className="flex h-full items-center justify-center text-xs text-slate-500">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                <span>{t('lobby.loadingChat')}</span>
-              </div>
-            ) : messages.length === 0 ? (
-              <p className="pt-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                {t('lobby.inGameChatEmpty')}
-              </p>
-            ) : (
-              messages.map((msg) => {
-                const isMine = msg.sender_id === user.id;
-                return (
-                  <div
-                    key={msg.id}
-                    className={cn('flex', isMine ? 'justify-end' : 'justify-start')}
-                  >
+          <div className="relative flex-1 overflow-hidden">
+            <div
+              ref={scrollContainerRef}
+              onScroll={handleScroll}
+              className="h-full space-y-2 overflow-y-auto p-3"
+            >
+              {loadingChat ? (
+                <div className="flex h-full items-center justify-center text-xs text-slate-500">
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <span>{t('lobby.loadingChat')}</span>
+                </div>
+              ) : messages.length === 0 ? (
+                <p className="pt-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                  {t('lobby.inGameChatEmpty')}
+                </p>
+              ) : (
+                messages.map((msg) => {
+                  const isMine = msg.sender_id === user.id;
+                  const mType = msg.message_type ?? (msg.image_url ? 'image' : 'text');
+                  const mediaSrc = msg.media_url ?? msg.image_url;
+
+                  return (
                     <div
-                      className={cn(
-                        'max-w-[80%] rounded-2xl px-3 py-2 text-xs',
-                        isMine
-                          ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white'
-                          : 'bg-slate-100 text-slate-900 dark:bg-navy-800 dark:text-slate-100'
-                      )}
+                      key={msg.id}
+                      className={cn('flex flex-col', isMine ? 'items-end' : 'items-start')}
                     >
-                      {msg.is_deleted ? (
-                        <span className="italic opacity-70">{t('chat.deletedMessage')}</span>
-                      ) : (
-                        <>
-                          {msg.image_url && (
-                            <img
-                              src={msg.image_url}
-                              alt="Chat attachment"
-                              className="mb-1 max-h-32 rounded-lg object-cover"
-                            />
-                          )}
-                          {msg.content && <p className="break-words">{msg.content}</p>}
-                        </>
-                      )}
+                      <div
+                        className={cn(
+                          'max-w-[82%] rounded-2xl px-3 py-2 text-xs',
+                          isMine
+                            ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white'
+                            : 'bg-slate-100 text-slate-900 dark:bg-navy-800 dark:text-slate-100'
+                        )}
+                      >
+                        {msg.is_deleted ? (
+                          <span className="italic opacity-70">{t('chat.deletedMessage')}</span>
+                        ) : (
+                          <>
+                            {mType === 'image' && mediaSrc && (
+                              <img
+                                src={mediaSrc}
+                                alt="Chat attachment"
+                                className="mb-1 max-h-32 rounded-lg object-cover"
+                              />
+                            )}
+                            {mType === 'voice' && mediaSrc && (
+                              <div className="mb-1 flex items-center gap-1.5">
+                                <Mic className="h-3.5 w-3.5 shrink-0" />
+                                <audio controls src={mediaSrc} className="h-7 w-44" />
+                              </div>
+                            )}
+                            {mType === 'video' && mediaSrc && (
+                              <video
+                                controls
+                                playsInline
+                                src={mediaSrc}
+                                className="mb-1 max-h-32 rounded-lg bg-black"
+                              />
+                            )}
+                            {mType === 'document' && mediaSrc && (
+                              <a
+                                href={mediaSrc}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mb-1 inline-flex items-center gap-1.5 underline"
+                              >
+                                <FileText className="h-3.5 w-3.5 shrink-0" />
+                                <span className="truncate">{msg.file_name || t('chat.documentLabel')}</span>
+                              </a>
+                            )}
+                            {msg.content && <p className="break-words">{msg.content}</p>}
+                          </>
+                        )}
+                      </div>
+                      <div className="mt-0.5 flex items-center gap-1 px-1 text-[9px] text-slate-400">
+                        {msg.edited_at && !msg.is_deleted && (
+                          <span className="italic">{t('chat.editedLabel')}</span>
+                        )}
+                        <span>
+                          {new Date(msg.created_at).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                        {isMine && !msg.is_deleted && (
+                          msg.is_read ? (
+                            <CheckCheck className="h-3 w-3 text-sky-500 dark:text-sky-400" />
+                          ) : (
+                            <Check className="h-3 w-3 text-slate-400" />
+                          )
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })
+                  );
+                })
+              )}
+            </div>
+
+            {(showDownArrow || (unreadCount > 0 && open)) && (
+              <button
+                type="button"
+                onClick={scrollToBottom}
+                aria-label={t('chat.scrollToBottom')}
+                className="absolute bottom-2 right-2 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md dark:border-navy-600 dark:bg-navy-800 dark:text-white"
+              >
+                <ArrowDown className="h-3.5 w-3.5" />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[9px] font-extrabold text-white">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
             )}
-            <div ref={endRef} />
           </div>
 
           {errorMsg && (
@@ -310,7 +457,7 @@ export function InGameChat({ session }: InGameChatProps) {
                 sendTypingRef.current?.();
               }}
               placeholder={t('chat.messagePlaceholder')}
-              className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-purple-600 dark:border-navy-700 dark:bg-navy-800 dark:text-white"
+              className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-[16px] text-slate-900 outline-none focus:border-purple-600 dark:border-navy-700 dark:bg-navy-800 dark:text-white sm:text-xs"
             />
             <button
               type="submit"
@@ -323,7 +470,6 @@ export function InGameChat({ session }: InGameChatProps) {
           </form>
         </div>
       ) : (
-        /* Floating Chat Button (shows unread count + live last message snippet) */
         <div className="flex flex-col items-end gap-2">
           {unreadCount > 0 && latestFromOpponent?.content && (
             <button
@@ -345,7 +491,7 @@ export function InGameChat({ session }: InGameChatProps) {
             <MessageSquare className="h-4 w-4" />
             <span>{t('nav.chat')}</span>
             {unreadCount > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[10px] font-extrabold text-white">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-[10px] font-extrabold text-white ring-2 ring-white dark:ring-navy-900">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}

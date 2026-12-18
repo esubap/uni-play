@@ -257,6 +257,8 @@ export interface FriendshipItem {
   other_user?: UserProfile | null;
 }
 
+export type ChatMessageType = 'text' | 'image' | 'document' | 'voice' | 'video';
+
 export interface ChatConversationSummary {
   conversation_id: string;
   other_user: UserProfile;
@@ -270,6 +272,18 @@ export interface ChatMessage {
   sender_id: string;
   content: string | null;
   image_url: string | null;
+  message_type?: ChatMessageType;
+  media_url?: string | null;
+  file_name?: string | null;
+  file_size?: number | null;
+  mime_type?: string | null;
+  duration_seconds?: number | null;
+  is_read?: boolean;
+  read_at?: string | null;
+  edited_at?: string | null;
+  deleted_for?: string[];
+  forwarded_from_id?: string | null;
+  forwarded_from?: ProfileSummary | null;
   is_deleted: boolean;
   created_at: string;
 }
