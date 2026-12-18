@@ -58,7 +58,7 @@ export function Navbar() {
   const mobileBottomItems = [
     { to: '/', label: t('nav.home'), icon: Home, end: true },
     { to: '/games', label: t('nav.games'), icon: Gamepad2 },
-    { to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
+    { to: '/chat', label: t('nav.chat'), icon: MessageSquare },
     { to: '/settings', label: t('nav.settings'), icon: Settings },
   ];
 

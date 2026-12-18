@@ -383,6 +383,8 @@
     "saveChanges": "ለውጦችን አስቀምጥ",
     "saving": "በማስቀመጥ ላይ...",
     "savedSuccess": "መገለጫዎ በተሳካ ሁኔታ ተዘምኗል!",
+    "editProfile": "መገለጫ አርትዕ",
+    "noBioYet": "ገና መግለጫ አልተጨመረም።",
     "notFoundTitle": "ተጫዋች አልተገኘም",
     "notFoundDesc": "ለ@{{username}} የተመዘገበ መገለጫ አልተገኘም።",
     "memberSince": "አባል ከ {{date}}"

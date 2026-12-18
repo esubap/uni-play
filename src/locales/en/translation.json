@@ -383,6 +383,8 @@
     "saveChanges": "Save Profile",
     "saving": "Saving...",
     "savedSuccess": "Profile updated successfully!",
+    "editProfile": "Edit Profile",
+    "noBioYet": "No bio added yet.",
     "notFoundTitle": "Player Not Found",
     "notFoundDesc": "No player profile was found for @{{username}}.",
     "memberSince": "Member since {{date}}"

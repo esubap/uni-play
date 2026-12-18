@@ -383,6 +383,8 @@
     "saveChanges": "Jijjiirama Olkaa'i",
     "saving": "Olkaa'aa jira...",
     "savedSuccess": "Piroofaayiliin milkaa'inaan haaromfameera!",
+    "editProfile": "Piroofaayilii Gulaali",
+    "noBioYet": "Ibsi dhuunfaa amma iyyuu hin dabalamne.",
     "notFoundTitle": "Taphataan Hin Argamne",
     "notFoundDesc": "Piroofaayiliin @{{username}} jedhamu hin argamne.",
     "memberSince": "Miseensa bara {{date}}"

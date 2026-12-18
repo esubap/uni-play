@@ -177,6 +177,8 @@ export function ChatPage() {
 
   // Long-press & recording refs
   const longPressTimerRef = useRef<number | null>(null);
+  const justLongPressedRef = useRef(false);
+  const longPressClearTimerRef = useRef<number | null>(null);
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
   const holdTimerRef = useRef<number | null>(null);
   const isHoldingRecordRef = useRef(false);
@@ -534,7 +536,14 @@ export function ChatPage() {
     pointerStartRef.current = { x: clientX, y: clientY };
     if (longPressTimerRef.current) window.clearTimeout(longPressTimerRef.current);
     longPressTimerRef.current = window.setTimeout(() => {
-      setSelectedIds([msgId]);
+      justLongPressedRef.current = true;
+      if (longPressClearTimerRef.current) {
+        window.clearTimeout(longPressClearTimerRef.current);
+      }
+      longPressClearTimerRef.current = window.setTimeout(() => {
+        justLongPressedRef.current = false;
+      }, 900);
+      setSelectedIds((prev) => (prev.includes(msgId) ? prev : [...prev, msgId]));
       longPressTimerRef.current = null;
     }, 420);
   };
@@ -613,7 +622,19 @@ export function ChatPage() {
       await navigator.clipboard.writeText(text);
       clearBannerSoon(t('chat.copied'));
     } catch {
-      setErrorMsg(t('chat.copyFailed'));
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        clearBannerSoon(t('chat.copied'));
+      } catch {
+        setErrorMsg(t('chat.copyFailed'));
+      }
     }
     setSelectedIds([]);
   };
@@ -1691,6 +1712,7 @@ export function ChatPage() {
                       return (
                         <div
                           key={m.id}
+                          style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
                           onPointerDown={(e) => {
                             if (e.button === 0) {
                               startLongPress(m.id, e.clientX, e.clientY);
@@ -1701,9 +1723,19 @@ export function ChatPage() {
                           onPointerCancel={cancelLongPress}
                           onContextMenu={(e) => {
                             e.preventDefault();
-                            toggleSelectMessage(m.id);
+                            e.stopPropagation();
+                            if (justLongPressedRef.current) return;
+                            setSelectedIds((prev) =>
+                              prev.includes(m.id) ? prev : [...prev, m.id]
+                            );
                           }}
-                          onClick={() => {
+                          onClick={(e) => {
+                            if (justLongPressedRef.current) {
+                              justLongPressedRef.current = false;
+                              e.preventDefault();
+                              e.stopPropagation();
+                              return;
+                            }
                             if (isSelectionMode) {
                               toggleSelectMessage(m.id);
                             }
