@@ -19,6 +19,7 @@ import { BackButton } from '@/components/common/BackButton';
 import { RoleBadge } from '@/components/common/RoleBadge';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { AchievementsGrid } from '@/components/profile/AchievementsGrid';
+import { AvatarCropModal } from '@/components/profile/AvatarCropModal';
 import { useAuth } from '@/hooks/useAuth';
 import { AuthServiceError } from '@/services/authService';
 import {
@@ -27,7 +28,9 @@ import {
   uploadMyAvatar,
 } from '@/services/profileService';
 
-const USERNAME_REGEX = /^[A-Za-z0-9_]{3,24}$/;
+const USERNAME_REGEX = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
+const ALLOWED_CROP_INPUT_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_CROP_INPUT_BYTES = 10 * 1024 * 1024; // 10 MB pre-crop limit
 
 export function ProfilePage() {
   const { t } = useTranslation();
@@ -45,18 +48,20 @@ export function ProfilePage() {
 
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  // Sync saved profile into form state ONLY when NOT actively editing
   useEffect(() => {
-    if (!profile) return;
+    if (!profile || isEditing) return;
     setFullName(profile.full_name);
     setUsername(profile.username);
     setUniversity(profile.university);
     setDepartment(profile.department);
     setAcademicYear(profile.academic_year);
     setBio(profile.bio ?? '');
-  }, [profile]);
+  }, [profile, isEditing]);
 
   if (!user || !profile) {
     return (
@@ -76,32 +81,55 @@ export function ProfilePage() {
   const handleToggleEdit = () => {
     setErrorMsg(null);
     if (isEditing) {
-      // Cancel edits and revert fields back to saved profile
       setFullName(profile.full_name);
       setUsername(profile.username);
       setUniversity(profile.university);
       setDepartment(profile.department);
       setAcademicYear(profile.academic_year);
       setBio(profile.bio ?? '');
+      setCropFile(null);
       setIsEditing(false);
     } else {
+      setFullName(profile.full_name);
+      setUsername(profile.username);
+      setUniversity(profile.university);
+      setDepartment(profile.department);
+      setAcademicYear(profile.academic_year);
+      setBio(profile.bio ?? '');
       setSuccessMsg(null);
       setIsEditing(true);
     }
   };
 
-  const handleAvatarSelected = async (e: ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarFilePicked = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
 
     setErrorMsg(null);
     setSuccessMsg(null);
+
+    if (!ALLOWED_CROP_INPUT_TYPES.has(file.type)) {
+      setErrorMsg(t('auth.errors.avatarInvalidType'));
+      return;
+    }
+    if (file.size > MAX_CROP_INPUT_BYTES) {
+      setErrorMsg(t('profile.avatarCropTooLarge'));
+      return;
+    }
+
+    setCropFile(file);
+  };
+
+  const handleConfirmCroppedAvatar = async (croppedFile: File) => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
     setUploadingAvatar(true);
 
     try {
-      await uploadMyAvatar(user.id, file, profile.avatar_url);
+      await uploadMyAvatar(user.id, croppedFile, profile.avatar_url);
       await refreshProfile();
+      setCropFile(null);
       setSuccessMsg(t('profile.avatarUpdated'));
     } catch (err) {
       setErrorMsg(translateErr(err));
@@ -134,20 +162,22 @@ export function ProfilePage() {
 
     const cleanName = fullName.trim();
     const cleanUsername = username.trim();
+    const cleanUniversity = university.trim();
+    const cleanDepartment = department.trim();
 
     if (cleanName.length < 2 || cleanName.length > 80) {
       setErrorMsg(t('auth.errors.fullNameInvalid'));
       return;
     }
-    if (!USERNAME_REGEX.test(cleanUsername)) {
+    if (cleanUsername !== profile.username && !USERNAME_REGEX.test(cleanUsername)) {
       setErrorMsg(t('auth.errors.usernameInvalid'));
       return;
     }
-    if (university.trim().length < 2) {
+    if (cleanUniversity.length < 2) {
       setErrorMsg(t('auth.errors.universityRequired'));
       return;
     }
-    if (department.trim().length < 2) {
+    if (cleanDepartment.length < 2) {
       setErrorMsg(t('auth.errors.departmentRequired'));
       return;
     }
@@ -157,14 +187,14 @@ export function ProfilePage() {
       await updateMyProfile(user.id, profile.username, {
         fullName: cleanName,
         username: cleanUsername,
-        university,
-        department,
-        academicYear,
-        bio: bio.slice(0, 300),
+        university: cleanUniversity,
+        department: cleanDepartment,
+        academicYear: academicYear.trim(),
+        bio: bio.trim().slice(0, 300),
       });
+      setIsEditing(false);
       await refreshProfile();
       setSuccessMsg(t('profile.savedSuccess'));
-      setIsEditing(false);
     } catch (err) {
       setErrorMsg(translateErr(err));
     } finally {
@@ -174,6 +204,7 @@ export function ProfilePage() {
 
   const totalGames = stats?.total_games ?? 0;
   const winRate = totalGames > 0 ? Math.round(((stats?.wins ?? 0) / totalGames) * 100) : 0;
+  const trimmedBio = profile.bio?.trim() ?? '';
 
   const inputClass =
     'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[16px] text-slate-900 outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 dark:border-navy-700 dark:bg-navy-800 dark:text-white dark:focus:border-violet-400 sm:text-sm';
@@ -210,9 +241,9 @@ export function ProfilePage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left: Profile Card + Actions + Match Summary */}
+        {/* Left: Clean Social Profile Header + Match Summary */}
         <div className="space-y-6 lg:col-span-5">
-          <section className="uni-card space-y-5 p-5 sm:p-6">
+          <section className="uni-card space-y-4 p-5 sm:p-6">
             <div className="flex items-center gap-4">
               <div className="relative shrink-0">
                 <UserAvatar
@@ -221,34 +252,35 @@ export function ProfilePage() {
                   size="xl"
                   className="h-20 w-20 rounded-2xl text-2xl sm:h-24 sm:w-24 sm:text-3xl"
                 />
-                <button
-                  type="button"
-                  disabled={uploadingAvatar}
-                  onClick={() => fileInputRef.current?.click()}
-                  aria-label={t('profile.changeAvatar')}
-                  className="absolute -bottom-1.5 -right-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-purple-600 shadow-md hover:bg-slate-50 dark:border-navy-600 dark:bg-navy-800 dark:text-violet-300"
-                >
-                  {uploadingAvatar ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Camera className="h-3.5 w-3.5" />
-                  )}
-                </button>
+                {/* Show camera overlay ONLY while editing */}
+                {isEditing && (
+                  <button
+                    type="button"
+                    disabled={uploadingAvatar}
+                    onClick={() => fileInputRef.current?.click()}
+                    aria-label={t('profile.changeAvatar')}
+                    className="absolute -bottom-1.5 -right-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-purple-600 shadow-md hover:bg-slate-50 dark:border-navy-600 dark:bg-navy-800 dark:text-violet-300"
+                  >
+                    {uploadingAvatar ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Camera className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                )}
               </div>
 
               <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <h2 className="truncate text-lg font-extrabold text-slate-900 dark:text-white sm:text-xl">
-                    {profile.full_name}
-                  </h2>
-                  <RoleBadge role={profile.role} />
-                </div>
+                <h2 className="truncate text-lg font-extrabold text-slate-900 dark:text-white sm:text-xl">
+                  {profile.full_name}
+                </h2>
                 <p className="truncate text-xs font-semibold text-purple-600 dark:text-violet-400">
                   @{profile.username}
                 </p>
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-                    <CheckCircle2 className="h-3 w-3" />
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <RoleBadge role={profile.role} className="px-2 py-0.5 text-[10px]" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                    <CheckCircle2 className="h-2.5 w-2.5" />
                     <span>{profile.academic_year}</span>
                   </span>
                 </div>
@@ -259,31 +291,33 @@ export function ProfilePage() {
               ref={fileInputRef}
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              onChange={handleAvatarSelected}
+              onChange={handleAvatarFilePicked}
               className="hidden"
             />
 
-            {/* Change Photo + Edit Profile / X toggle in the exact same position */}
+            {/* Header Action Slot: Only "Edit Profile" in read-only view; Change Photo + Remove + Cancel (X) in Edit mode */}
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={uploadingAvatar}
-                onClick={() => fileInputRef.current?.click()}
-                className="uni-btn-secondary flex-1 justify-center px-3 py-2 text-xs"
-              >
-                {uploadingAvatar ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Camera className="h-3.5 w-3.5" />
-                )}
-                <span>
-                  {uploadingAvatar
-                    ? t('profile.uploading')
-                    : profile.avatar_url
-                      ? t('profile.changeAvatar')
-                      : t('profile.uploadAvatar')}
-                </span>
-              </button>
+              {isEditing && (
+                <button
+                  type="button"
+                  disabled={uploadingAvatar}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="uni-btn-secondary flex-1 justify-center px-3 py-2 text-xs"
+                >
+                  {uploadingAvatar ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Camera className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {uploadingAvatar
+                      ? t('profile.uploading')
+                      : profile.avatar_url
+                        ? t('profile.changeAvatar')
+                        : t('profile.uploadAvatar')}
+                  </span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -292,7 +326,7 @@ export function ProfilePage() {
                 className={
                   isEditing
                     ? 'inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-rose-50 hover:text-rose-700 dark:border-navy-600 dark:bg-navy-800 dark:text-slate-200 dark:hover:bg-rose-500/15 dark:hover:text-rose-300'
-                    : 'uni-btn-primary flex-1 justify-center px-3 py-2 text-xs'
+                    : 'uni-btn-primary w-full justify-center px-4 py-2 text-xs'
                 }
               >
                 {isEditing ? (
@@ -308,12 +342,13 @@ export function ProfilePage() {
                 )}
               </button>
 
-              {profile.avatar_url && (
+              {isEditing && profile.avatar_url && (
                 <button
                   type="button"
                   disabled={uploadingAvatar}
                   onClick={handleRemoveAvatar}
                   title={t('profile.removeAvatar')}
+                  aria-label={t('profile.removeAvatar')}
                   className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 disabled:opacity-60 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -321,9 +356,11 @@ export function ProfilePage() {
               )}
             </div>
 
-            <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-              {t('profile.avatarHint')}
-            </p>
+            {isEditing && (
+              <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                {t('profile.avatarHint')}
+              </p>
+            )}
           </section>
 
           <section className="uni-card p-5 sm:p-6">
@@ -352,7 +389,7 @@ export function ProfilePage() {
           </section>
         </div>
 
-        {/* Right: Read-only Profile Cards by default, OR Editable Form when Edit Profile is toggled */}
+        {/* Right: Read-only Profile Cards by default, OR Editable Form when Edit Profile is active */}
         <section className="uni-card p-5 sm:p-6 lg:col-span-7">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -362,42 +399,51 @@ export function ProfilePage() {
 
           {!isEditing ? (
             <div className="mt-5 space-y-3">
+              <div className="uni-surface flex items-start gap-3 px-4 py-3">
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-600 dark:bg-violet-500/15 dark:text-violet-300">
+                  <MessageSquareText className="h-4 w-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {t('profile.bioLabel')}
+                  </p>
+                  {trimmedBio ? (
+                    <p className="mt-0.5 break-words text-sm font-bold text-slate-900 dark:text-white">
+                      {trimmedBio}
+                    </p>
+                  ) : (
+                    <p className="mt-0.5 text-xs italic text-slate-400/80 dark:text-slate-500">
+                      {t('profile.noBioYet')}
+                    </p>
+                  )}
+                </div>
+              </div>
+
               {[
-                {
-                  icon: MessageSquareText,
-                  label: t('profile.bioLabel'),
-                  value: profile.bio?.trim() ? profile.bio : t('profile.noBioYet'),
-                  muted: !profile.bio?.trim(),
-                },
                 {
                   icon: UserIcon,
                   label: t('auth.fields.fullName'),
                   value: profile.full_name,
-                  muted: false,
                 },
                 {
                   icon: AtSign,
                   label: t('auth.fields.username'),
                   value: `@${profile.username}`,
-                  muted: false,
                 },
                 {
                   icon: Building2,
                   label: t('auth.fields.university'),
                   value: profile.university,
-                  muted: false,
                 },
                 {
                   icon: BookOpen,
                   label: t('auth.fields.department'),
                   value: profile.department,
-                  muted: false,
                 },
                 {
                   icon: GraduationCap,
                   label: t('auth.fields.academicYear'),
                   value: profile.academic_year,
-                  muted: false,
                 },
               ].map((row) => {
                 const Icon = row.icon;
@@ -413,13 +459,7 @@ export function ProfilePage() {
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         {row.label}
                       </p>
-                      <p
-                        className={
-                          row.muted
-                            ? 'mt-0.5 text-sm italic text-slate-400 dark:text-slate-500'
-                            : 'mt-0.5 break-words text-sm font-bold text-slate-900 dark:text-white'
-                        }
-                      >
+                      <p className="mt-0.5 break-words text-sm font-bold text-slate-900 dark:text-white">
                         {row.value}
                       </p>
                     </div>
@@ -441,18 +481,24 @@ export function ProfilePage() {
                   />
                 </label>
 
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  {t('auth.fields.username')}
-                  <input
-                    type="text"
-                    required
-                    value={username}
-                    onChange={(e) =>
-                      setUsername(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))
-                    }
-                    className={inputClass}
-                  />
-                </label>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    {t('auth.fields.username')}
+                    <input
+                      type="text"
+                      required
+                      maxLength={20}
+                      value={username}
+                      onChange={(e) =>
+                        setUsername(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))
+                      }
+                      className={inputClass}
+                    />
+                  </label>
+                  <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                    {t('auth.fields.usernameHint')}
+                  </p>
+                </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -529,6 +575,13 @@ export function ProfilePage() {
       </div>
 
       <AchievementsGrid items={achievements} />
+
+      <AvatarCropModal
+        file={cropFile}
+        uploading={uploadingAvatar}
+        onCancel={() => setCropFile(null)}
+        onConfirm={(croppedFile) => void handleConfirmCroppedAvatar(croppedFile)}
+      />
     </div>
   );
 }

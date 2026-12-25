@@ -39,7 +39,7 @@ import { cn } from '@/utils/cn';
 
 type AuthView = 'login' | 'register' | 'otp' | 'forgot';
 
-const USERNAME_REGEX = /^[A-Za-z0-9_]{3,24}$/;
+const USERNAME_REGEX = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_REGEX = /^.{8,}$/;
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -557,6 +557,7 @@ export function AuthPage() {
                   <input
                     type="text"
                     required
+                    maxLength={20}
                     value={username}
                     onChange={(e) => setUsername(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))}
                     placeholder={t('auth.fields.usernamePlaceholder')}

@@ -313,7 +313,10 @@ export async function fetchConversationsForUser(
     if (!otherUser) continue;
 
     const convMsgs = ((recentMsgs ?? []) as ChatMessage[]).filter(
-      (m) => m.conversation_id === cid && !(m.deleted_for ?? []).includes(userId)
+      (m) =>
+        m.conversation_id === cid &&
+        !m.is_deleted &&
+        !(m.deleted_for ?? []).includes(userId)
     );
     const lastRead = readMap.get(cid) ?? '1970-01-01T00:00:00Z';
     const unread = convMsgs.filter((m) => {
@@ -348,6 +351,7 @@ export async function fetchConversationMessages(
     .from('messages')
     .select('*')
     .eq('conversation_id', conversationId)
+    .eq('is_deleted', false)
     .order('created_at', { ascending: false })
     .limit(limit);
 

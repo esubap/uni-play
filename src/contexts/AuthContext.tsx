@@ -76,12 +76,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     let mounted = true;
+    let lastLoadedUserId: string | null = null;
 
     void supabase.auth.getSession().then(async ({ data }) => {
       if (!mounted) return;
+      const uid = data.session?.user?.id ?? null;
+      lastLoadedUserId = uid;
       setSession(data.session);
       setUser(data.session?.user ?? null);
-      await loadUserDetails(data.session?.user?.id);
+      await loadUserDetails(uid ?? undefined);
       if (mounted) setLoading(false);
     });
 
@@ -92,9 +95,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'PASSWORD_RECOVERY') {
         setIsRecoveryMode(true);
       }
+      const nextUid = nextSession?.user?.id ?? null;
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
-      void loadUserDetails(nextSession?.user?.id);
+
+      // Avoid resetting active forms on background token refreshes or focus re-emissions for the same user
+      if (event === 'TOKEN_REFRESHED' && nextUid === lastLoadedUserId) {
+        return;
+      }
+      if (event === 'SIGNED_IN' && nextUid && nextUid === lastLoadedUserId) {
+        return;
+      }
+      lastLoadedUserId = nextUid;
+      void loadUserDetails(nextUid ?? undefined);
     });
 
     return () => {

@@ -100,7 +100,9 @@ export function InGameChat({ session }: InGameChatProps) {
         setConversationId(cid);
         const history = await fetchConversationMessages(cid, 60);
         if (!active) return;
-        const visible = history.filter((m) => !(m.deleted_for ?? []).includes(user.id));
+        const visible = history.filter(
+          (m) => !m.is_deleted && !(m.deleted_for ?? []).includes(user.id)
+        );
         setMessages(visible);
         const initialUnread = visible.filter(
           (m) => m.sender_id !== user.id && !m.is_read && !m.is_deleted
@@ -129,7 +131,7 @@ export function InGameChat({ session }: InGameChatProps) {
     const room = subscribeToChatRoom(conversationId, user.id, {
       onMessage: (incoming) => {
         if (!active) return;
-        if ((incoming.deleted_for ?? []).includes(user.id)) {
+        if (incoming.is_deleted || (incoming.deleted_for ?? []).includes(user.id)) {
           setMessages((prev) => prev.filter((m) => m.id !== incoming.id));
           return;
         }
@@ -172,7 +174,9 @@ export function InGameChat({ session }: InGameChatProps) {
     const pollTimer = window.setInterval(() => {
       void fetchConversationMessages(conversationId, 60).then((latest) => {
         if (!active) return;
-        const visible = latest.filter((m) => !(m.deleted_for ?? []).includes(user.id));
+        const visible = latest.filter(
+          (m) => !m.is_deleted && !(m.deleted_for ?? []).includes(user.id)
+        );
         setMessages((prev) => {
           const prevIds = new Set(prev.map((m) => m.id));
           const newIncoming = visible.filter(
@@ -324,7 +328,9 @@ export function InGameChat({ session }: InGameChatProps) {
                   {t('lobby.inGameChatEmpty')}
                 </p>
               ) : (
-                messages.map((msg) => {
+                messages
+                  .filter((msg) => !msg.is_deleted)
+                  .map((msg) => {
                   const isMine = msg.sender_id === user.id;
                   const mType = msg.message_type ?? (msg.image_url ? 'image' : 'text');
                   const mediaSrc = msg.media_url ?? msg.image_url;
@@ -342,45 +348,41 @@ export function InGameChat({ session }: InGameChatProps) {
                             : 'bg-slate-100 text-slate-900 dark:bg-navy-800 dark:text-slate-100'
                         )}
                       >
-                        {msg.is_deleted ? (
-                          <span className="italic opacity-70">{t('chat.deletedMessage')}</span>
-                        ) : (
-                          <>
-                            {mType === 'image' && mediaSrc && (
-                              <img
-                                src={mediaSrc}
-                                alt="Chat attachment"
-                                className="mb-1 max-h-32 rounded-lg object-cover"
-                              />
-                            )}
-                            {mType === 'voice' && mediaSrc && (
-                              <div className="mb-1 flex items-center gap-1.5">
-                                <Mic className="h-3.5 w-3.5 shrink-0" />
-                                <audio controls src={mediaSrc} className="h-7 w-44" />
-                              </div>
-                            )}
-                            {mType === 'video' && mediaSrc && (
-                              <video
-                                controls
-                                playsInline
-                                src={mediaSrc}
-                                className="mb-1 max-h-32 rounded-lg bg-black"
-                              />
-                            )}
-                            {mType === 'document' && mediaSrc && (
-                              <a
-                                href={mediaSrc}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="mb-1 inline-flex items-center gap-1.5 underline"
-                              >
-                                <FileText className="h-3.5 w-3.5 shrink-0" />
-                                <span className="truncate">{msg.file_name || t('chat.documentLabel')}</span>
-                              </a>
-                            )}
-                            {msg.content && <p className="break-words">{msg.content}</p>}
-                          </>
-                        )}
+                        <>
+                          {mType === 'image' && mediaSrc && (
+                            <img
+                              src={mediaSrc}
+                              alt="Chat attachment"
+                              className="mb-1 max-h-32 rounded-lg object-cover"
+                            />
+                          )}
+                          {mType === 'voice' && mediaSrc && (
+                            <div className="mb-1 flex items-center gap-1.5">
+                              <Mic className="h-3.5 w-3.5 shrink-0" />
+                              <audio controls src={mediaSrc} className="h-7 w-44" />
+                            </div>
+                          )}
+                          {mType === 'video' && mediaSrc && (
+                            <video
+                              controls
+                              playsInline
+                              src={mediaSrc}
+                              className="mb-1 max-h-32 rounded-lg bg-black"
+                            />
+                          )}
+                          {mType === 'document' && mediaSrc && (
+                            <a
+                              href={mediaSrc}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mb-1 inline-flex items-center gap-1.5 underline"
+                            >
+                              <FileText className="h-3.5 w-3.5 shrink-0" />
+                              <span className="truncate">{msg.file_name || t('chat.documentLabel')}</span>
+                            </a>
+                          )}
+                          {msg.content && <p className="break-words">{msg.content}</p>}
+                        </>
                       </div>
                       <div className="mt-0.5 flex items-center gap-1 px-1 text-[9px] text-slate-400">
                         {msg.edited_at && !msg.is_deleted && (

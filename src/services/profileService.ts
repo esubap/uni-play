@@ -34,32 +34,53 @@ export async function updateMyProfile(
 ): Promise<UserProfile> {
   const client = requireClient();
   const nextUsername = payload.username.trim();
+  const usernameChangedExact = nextUsername !== currentUsername;
+  const usernameChangedIgnoreCase =
+    nextUsername.toLowerCase() !== currentUsername.toLowerCase();
 
-  if (nextUsername.toLowerCase() !== currentUsername.toLowerCase()) {
-    const available = await checkUsernameAvailable(nextUsername);
-    if (!available) {
+  if (usernameChangedIgnoreCase) {
+    // Check uniqueness excluding current user (case-insensitive)
+    const escaped = nextUsername.replace(/_/g, '\\_');
+    const [{ data: existingOther }, availableRpc] = await Promise.all([
+      client
+        .from('profiles')
+        .select('id')
+        .ilike('username', escaped)
+        .neq('id', userId)
+        .maybeSingle(),
+      checkUsernameAvailable(nextUsername).catch(() => true),
+    ]);
+
+    if (existingOther || !availableRpc) {
       throw new AuthServiceError('usernameTaken');
     }
   }
 
   const trimmedBio = payload.bio.trim();
+  const updates: Record<string, string | null> = {
+    full_name: payload.fullName.trim(),
+    university: payload.university.trim(),
+    department: payload.department.trim(),
+    academic_year: payload.academicYear.trim(),
+    bio: trimmedBio.length > 0 ? trimmedBio : null,
+  };
+
+  if (usernameChangedExact) {
+    updates.username = nextUsername;
+  }
 
   const { data, error } = await client
     .from('profiles')
-    .update({
-      full_name: payload.fullName.trim(),
-      username: nextUsername,
-      university: payload.university.trim(),
-      department: payload.department.trim(),
-      academic_year: payload.academicYear.trim(),
-      bio: trimmedBio.length > 0 ? trimmedBio : null,
-    })
+    .update(updates)
     .eq('id', userId)
     .select('*')
     .single();
 
   if (error) {
-    if (error.message.toLowerCase().includes('duplicate') || error.code === '23505') {
+    if (
+      usernameChangedExact &&
+      (error.message.toLowerCase().includes('duplicate') || error.code === '23505')
+    ) {
       throw new AuthServiceError('usernameTaken');
     }
     throw new AuthServiceError('unknown', error.message);

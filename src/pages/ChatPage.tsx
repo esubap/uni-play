@@ -380,9 +380,10 @@ export function ChatPage() {
     const room = subscribeToChatRoom(activeConvId, user.id, {
       onMessage: (rawMsg) => {
         if (!active) return;
-        // Skip rows deleted only for current user
-        if ((rawMsg.deleted_for ?? []).includes(user.id)) {
+        // Completely remove deleted messages (deleted for everyone or only for current user)
+        if (rawMsg.is_deleted || (rawMsg.deleted_for ?? []).includes(user.id)) {
           setMessages((prev) => prev.filter((m) => m.id !== rawMsg.id));
+          void refreshConversations();
           return;
         }
 
@@ -448,7 +449,9 @@ export function ChatPage() {
       if (!active) return;
       void fetchConversationMessages(activeConvId).then((latest) => {
         if (!active) return;
-        const filteredLatest = latest.filter((m) => !(m.deleted_for ?? []).includes(user.id));
+        const filteredLatest = latest.filter(
+          (m) => !m.is_deleted && !(m.deleted_for ?? []).includes(user.id)
+        );
         setMessages((prev) => {
           const prevIds = new Set(prev.map((m) => m.id));
           const brandNewIncoming = filteredLatest.filter(
@@ -645,24 +648,7 @@ export function ChatPage() {
     setErrorMsg(null);
     try {
       await deleteChatMessages(deleteTargetIds, forEveryone);
-      if (forEveryone) {
-        setMessages((prev) =>
-          prev.map((m) =>
-            deleteTargetIds.includes(m.id)
-              ? {
-                  ...m,
-                  is_deleted: true,
-                  content: null,
-                  image_url: null,
-                  media_url: null,
-                  file_name: null,
-                }
-              : m
-          )
-        );
-      } else {
-        setMessages((prev) => prev.filter((m) => !deleteTargetIds.includes(m.id)));
-      }
+      setMessages((prev) => prev.filter((m) => !deleteTargetIds.includes(m.id)));
       setDeleteTargetIds(null);
       setSelectedIds([]);
       void refreshConversations();
@@ -1029,8 +1015,7 @@ export function ChatPage() {
 
   const formatInboxPreview = (conv: ChatConversationSummary): string => {
     const last = conv.last_message;
-    if (!last) return `@${conv.other_user.username}`;
-    if (last.is_deleted) return t('chat.deletedMessage');
+    if (!last || last.is_deleted) return `@${conv.other_user.username}`;
     if (last.message_type === 'image' || last.image_url) {
       return last.content ? `📷 ${last.content}` : `📷 ${t('chat.photoLabel')}`;
     }
@@ -1701,7 +1686,9 @@ export function ChatPage() {
                     onScroll={handleMessagesScroll}
                     className="h-full space-y-2.5 overflow-y-auto px-3 py-3 sm:px-5 sm:py-4"
                   >
-                    {messages.map((m) => {
+                    {messages
+                      .filter((m) => !m.is_deleted)
+                      .map((m) => {
                       const isMine = m.sender_id === user.id;
                       const isSelected = selectedIds.includes(m.id);
                       const msgType = m.message_type ?? (m.image_url ? 'image' : 'text');
@@ -1807,10 +1794,7 @@ export function ChatPage() {
                               </button>
                             )}
 
-                            {m.is_deleted ? (
-                              <span className="italic opacity-75">{t('chat.deletedMessage')}</span>
-                            ) : (
-                              <div className="space-y-1.5">
+                            <div className="space-y-1.5">
                                 {msgType === 'image' && mediaSrc && (
                                   <button
                                     type="button"
@@ -1952,7 +1936,6 @@ export function ChatPage() {
                                   <p className="whitespace-pre-wrap break-words">{m.content}</p>
                                 )}
                               </div>
-                            )}
                           </div>
 
                           {/* Timestamp + edited + Telegram checkmarks + single delete */}
