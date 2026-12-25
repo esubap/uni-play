@@ -79,7 +79,7 @@ export function AuthPage() {
   const [showRegPw, setShowRegPw] = useState(false);
   const [university, setUniversity] = useState('');
   const [department, setDepartment] = useState('');
-  const [academicYear, setAcademicYear] = useState('Year 1');
+  const [academicYear, setAcademicYear] = useState('');
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -259,6 +259,10 @@ export function AuthPage() {
     }
     if (department.trim().length < 2) {
       setErrorMsg(t('auth.errors.departmentRequired'));
+      return;
+    }
+    if (!academicYear.trim()) {
+      setErrorMsg(t('auth.fields.academicYearPlaceholder'));
       return;
     }
 
@@ -659,10 +663,14 @@ export function AuthPage() {
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
                 {t('auth.fields.academicYear')}
                 <select
+                  required
                   value={academicYear}
                   onChange={(e) => setAcademicYear(e.target.value)}
                   className={inputClass}
                 >
+                  <option value="" disabled>
+                    {t('auth.fields.academicYearPlaceholder')}
+                  </option>
                   <option value="Year 1">{t('auth.years.year1')}</option>
                   <option value="Year 2">{t('auth.years.year2')}</option>
                   <option value="Year 3">{t('auth.years.year3')}</option>

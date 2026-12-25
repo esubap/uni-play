@@ -295,30 +295,8 @@ export function ProfilePage() {
               className="hidden"
             />
 
-            {/* Header Action Slot: Only "Edit Profile" in read-only view; Change Photo + Remove + Cancel (X) in Edit mode */}
+            {/* Header Action Slot: "Edit Profile" in read-only view; "Cancel (X)" + "Remove Picture" in Edit mode */}
             <div className="flex flex-wrap items-center gap-2">
-              {isEditing && (
-                <button
-                  type="button"
-                  disabled={uploadingAvatar}
-                  onClick={() => fileInputRef.current?.click()}
-                  className="uni-btn-secondary flex-1 justify-center px-3 py-2 text-xs"
-                >
-                  {uploadingAvatar ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Camera className="h-3.5 w-3.5" />
-                  )}
-                  <span>
-                    {uploadingAvatar
-                      ? t('profile.uploading')
-                      : profile.avatar_url
-                        ? t('profile.changeAvatar')
-                        : t('profile.uploadAvatar')}
-                  </span>
-                </button>
-              )}
-
               <button
                 type="button"
                 onClick={handleToggleEdit}
