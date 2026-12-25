@@ -162,6 +162,14 @@ export interface AdminOverviewStats {
   activeAnnouncements: number;
 }
 
+export interface SiteSettings {
+  id: number;
+  maintenance_mode: boolean;
+  maintenance_message: string;
+  updated_at: string;
+  updated_by: string | null;
+}
+
 export type GameSessionStatus = 'waiting' | 'active' | 'paused' | 'completed' | 'abandoned';
 
 export interface GameSession {

@@ -8,6 +8,7 @@ import type {
   AnnouncementItem,
   ReportItem,
   ReportStatus,
+  SiteSettings,
   UserProfile,
   UserRole,
 } from '@/types';
@@ -272,4 +273,78 @@ export async function fetchAdminGameTelemetry(): Promise<AdminGameTelemetry | nu
   const { data, error } = await supabase.rpc('get_admin_game_telemetry');
   if (error || !data) return null;
   return data as AdminGameTelemetry;
+}
+
+export async function fetchSiteSettings(): Promise<SiteSettings | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('site_settings')
+    .select('*')
+    .eq('id', 1)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as SiteSettings;
+}
+
+export function subscribeToSiteSettings(
+  onUpdate: (settings: SiteSettings) => void
+): () => void {
+  if (!supabase) return () => {};
+  const channel = supabase
+    .channel(`site_settings_${Math.random().toString(36).slice(2, 7)}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'site_settings',
+        filter: 'id=eq.1',
+      },
+      (payload) => {
+        if (payload.new && typeof payload.new === 'object' && 'maintenance_mode' in payload.new) {
+          onUpdate(payload.new as SiteSettings);
+        }
+      }
+    )
+    .subscribe();
+
+  return () => {
+    void supabase?.removeChannel(channel);
+  };
+}
+
+export async function setMaintenanceModeWithPassword(
+  email: string,
+  adminPassword: string,
+  enabled: boolean,
+  message?: string
+): Promise<SiteSettings> {
+  const client = requireClient();
+
+  if (!adminPassword) {
+    throw new AuthServiceError('invalidCurrentPassword');
+  }
+
+  const { error: checkError } = await client.auth.signInWithPassword({
+    email: email.trim().toLowerCase(),
+    password: adminPassword,
+  });
+  if (checkError) {
+    throw new AuthServiceError('invalidCurrentPassword');
+  }
+
+  const { data, error } = await client.rpc('admin_set_maintenance_mode', {
+    p_enabled: enabled,
+    p_message: message?.trim() || null,
+  });
+
+  if (error || !data) {
+    throw new AuthServiceError('unknown', error?.message);
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('uniplay:site-settings-changed'));
+  }
+
+  return data as SiteSettings;
 }

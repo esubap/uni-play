@@ -4,14 +4,12 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Gamepad2,
   Globe,
   History,
   KeyRound,
   LayoutDashboard,
   Loader2,
   LogOut,
-  MessageSquare,
   Moon,
   Settings as SettingsIcon,
   ShieldCheck,
@@ -23,6 +21,7 @@ import {
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/common/BackButton';
+import { ConfirmSignOutModal } from '@/components/common/ConfirmSignOutModal';
 import { RoleBadge } from '@/components/common/RoleBadge';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { useAuth } from '@/hooks/useAuth';
@@ -41,6 +40,7 @@ export function SettingsPage() {
   const { currentLanguage, setLanguage, languages } = useLanguage();
   const { user, profile, signOut } = useAuth();
   const [syncedNotice, setSyncedNotice] = useState(false);
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
 
   const isStaff = Boolean(
     profile && ['moderator', 'admin', 'super_admin'].includes(profile.role)
@@ -170,7 +170,7 @@ export function SettingsPage() {
 
             <button
               type="button"
-              onClick={() => void signOut()}
+              onClick={() => setConfirmLogoutOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -182,14 +182,9 @@ export function SettingsPage() {
             {[
               { to: '/profile', label: t('nav.profile'), icon: User },
               { to: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
-              { to: '/games', label: t('nav.games'), icon: Gamepad2 },
               { to: '/matches', label: t('matches.navLabel'), icon: History },
               { to: '/leaderboard', label: t('nav.leaderboard'), icon: Trophy },
-              { to: '/chat', label: t('nav.chat'), icon: MessageSquare },
               { to: '/social', label: t('nav.social'), icon: Users },
-              ...(isStaff
-                ? [{ to: '/admin', label: t('nav.admin'), icon: ShieldCheck }]
-                : []),
             ].map((item) => {
               const Icon = item.icon;
               return (
@@ -203,6 +198,15 @@ export function SettingsPage() {
                 </Link>
               );
             })}
+            {isStaff && (
+              <Link
+                to="/admin"
+                className="flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-purple-600 via-violet-600 to-amber-500 px-3.5 py-3 text-xs font-extrabold text-white shadow-glow transition-all hover:brightness-110"
+              >
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <span className="truncate">{t('nav.admin')}</span>
+              </Link>
+            )}
           </div>
         </section>
       ) : (
@@ -399,6 +403,15 @@ export function SettingsPage() {
           </form>
         </section>
       )}
+
+      <ConfirmSignOutModal
+        open={confirmLogoutOpen}
+        onCancel={() => setConfirmLogoutOpen(false)}
+        onConfirm={() => {
+          setConfirmLogoutOpen(false);
+          void signOut();
+        }}
+      />
     </div>
   );
 }

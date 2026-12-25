@@ -1,14 +1,9 @@
 import {
   ArrowRight,
-  Gamepad2,
   History,
   LayoutDashboard,
-  MessageSquare,
-  Settings,
-  ShieldCheck,
   Sparkles,
   Trophy,
-  User,
   Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -23,40 +18,19 @@ export function HomePage() {
   const { t } = useTranslation();
   const { user, profile, stats } = useAuth();
 
-  const isStaff = Boolean(
-    profile && ['moderator', 'admin', 'super_admin'].includes(profile.role)
-  );
-
   const featuredGames = [
     GAME_CATALOG[0], // Tic Tac Toe
     GAME_CATALOG[4], // Chess
     GAME_CATALOG[6], // Math Challenge
   ];
 
+  // Clean non-duplicated shortcuts (Game Center is directly below; Chat/Settings/Home are in bottom/top bar; Profile is in Player Card)
   const homeMenuItems = [
-    {
-      to: '/games',
-      label: t('nav.games'),
-      icon: Gamepad2,
-      color: 'from-purple-600 to-violet-600',
-    },
     {
       to: '/dashboard',
       label: t('nav.dashboard'),
       icon: LayoutDashboard,
       color: 'from-blue-600 to-indigo-600',
-    },
-    {
-      to: '/chat',
-      label: t('nav.chat'),
-      icon: MessageSquare,
-      color: 'from-emerald-600 to-teal-600',
-    },
-    {
-      to: '/settings',
-      label: t('nav.settings'),
-      icon: Settings,
-      color: 'from-slate-600 to-slate-800',
     },
     {
       to: '/matches',
@@ -75,12 +49,6 @@ export function HomePage() {
       label: t('nav.social'),
       icon: Users,
       color: 'from-pink-600 to-rose-600',
-    },
-    {
-      to: '/profile',
-      label: t('nav.profile'),
-      icon: User,
-      color: 'from-cyan-600 to-blue-600',
     },
   ];
 
@@ -189,19 +157,11 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Home Quick Menu Hub (Mobile & Desktop) */}
+      {/* Home Quick Menu Hub (Zero duplicated shortcuts) */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white sm:text-xl">
-            {t('homeMenu.title')}
-          </h2>
-          {isStaff && (
-            <Link to="/admin" className="uni-btn-secondary px-3 py-1.5 text-xs">
-              <ShieldCheck className="h-3.5 w-3.5 text-purple-600 dark:text-violet-400" />
-              <span>{t('nav.admin')}</span>
-            </Link>
-          )}
-        </div>
+        <h2 className="text-lg font-extrabold text-slate-900 dark:text-white sm:text-xl">
+          {t('homeMenu.title')}
+        </h2>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {homeMenuItems.map((item) => {
