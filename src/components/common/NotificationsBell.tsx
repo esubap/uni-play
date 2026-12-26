@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Bell, Check, CheckCheck, Gamepad2, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Bell, BellRing, Check, CheckCheck, Gamepad2, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { parseGameInviteLink, type ParsedGameInviteLink } from '@/components/common/GameInviteBanner';
@@ -19,6 +19,13 @@ import {
 } from '@/services/socialService';
 import type { GameSession, NotificationItem } from '@/types';
 import { cn } from '@/utils/cn';
+import {
+  DEVICE_NOTIF_EVENT,
+  getDeviceNotificationPermission,
+  isDeviceNotificationsEnabled,
+  requestDeviceNotificationPermission,
+  showDeviceNotification,
+} from '@/utils/pwaNotifications';
 
 export function NotificationsBell() {
   const { t } = useTranslation();
@@ -29,11 +36,47 @@ export function NotificationsBell() {
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [activeMatches, setActiveMatches] = useState<GameSession[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [devicePerm, setDevicePerm] = useState(() => getDeviceNotificationPermission());
+  const [deviceEnabled, setDeviceEnabled] = useState(() => isDeviceNotificationsEnabled());
+  const notifiedIdsRef = useRef<Set<string>>(new Set());
+  const initializedRef = useRef(false);
+
+  useEffect(() => {
+    const syncPref = () => {
+      setDevicePerm(getDeviceNotificationPermission());
+      setDeviceEnabled(isDeviceNotificationsEnabled());
+    };
+    window.addEventListener(DEVICE_NOTIF_EVENT, syncPref);
+    return () => window.removeEventListener(DEVICE_NOTIF_EVENT, syncPref);
+  }, []);
+
+  const maybeAlertDevice = useCallback((item: NotificationItem) => {
+    if (item.is_read) return;
+    if (notifiedIdsRef.current.has(item.id)) return;
+    notifiedIdsRef.current.add(item.id);
+    if (!isDeviceNotificationsEnabled()) return;
+
+    const viewingChatInForeground =
+      typeof document !== 'undefined' &&
+      document.visibilityState === 'visible' &&
+      item.type === 'message' &&
+      window.location.pathname === '/chat';
+    if (viewingChatInForeground) return;
+
+    void showDeviceNotification({
+      title: item.title,
+      body: item.body,
+      url: item.link || '/',
+      tag: `uniplay-${item.id}`,
+    });
+  }, []);
 
   const loadList = useCallback(async () => {
     if (!user) {
       setItems([]);
       setActiveMatches([]);
+      initializedRef.current = false;
+      notifiedIdsRef.current.clear();
       return;
     }
     try {
@@ -41,16 +84,30 @@ export function NotificationsBell() {
         fetchNotifications(user.id),
         fetchMyActiveSessions(user.id),
       ]);
+      if (!initializedRef.current) {
+        for (const n of data) {
+          notifiedIdsRef.current.add(n.id);
+        }
+        initializedRef.current = true;
+      } else {
+        for (const n of data) {
+          if (!notifiedIdsRef.current.has(n.id)) {
+            maybeAlertDevice(n);
+          }
+        }
+      }
       setItems(data);
       setActiveMatches(matches);
     } catch {
       // Keep current items on transient failure
     }
-  }, [user]);
+  }, [maybeAlertDevice, user]);
 
   useEffect(() => {
     if (!user) {
       setItems([]);
+      initializedRef.current = false;
+      notifiedIdsRef.current.clear();
       return;
     }
 
@@ -61,6 +118,7 @@ export function NotificationsBell() {
       user.id,
       (incoming) => {
         if (active) {
+          maybeAlertDevice(incoming);
           setItems((prev) => {
             if (prev.some((n) => n.id === incoming.id)) return prev;
             return [incoming, ...prev].slice(0, 25);
@@ -92,7 +150,7 @@ export function NotificationsBell() {
       window.clearInterval(pollTimer);
       window.removeEventListener('uniplay:notifications-changed', onSync);
     };
-  }, [loadList, user]);
+  }, [loadList, maybeAlertDevice, user]);
 
   if (!user) return null;
 
@@ -218,6 +276,33 @@ export function NotificationsBell() {
               </button>
             )}
           </div>
+
+          {devicePerm === 'default' && !deviceEnabled && (
+            <div className="flex items-center justify-between gap-2 border-b border-purple-200/70 bg-purple-50/70 px-3 py-2 dark:border-violet-500/20 dark:bg-violet-500/10">
+              <p className="text-[11px] font-semibold text-purple-800 dark:text-violet-200">
+                {t('pwaNotifications.bellBanner')}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  void requestDeviceNotificationPermission().then((perm) => {
+                    if (perm === 'granted') {
+                      void showDeviceNotification({
+                        title: t('pwaNotifications.testTitle'),
+                        body: t('pwaNotifications.testBody'),
+                        url: '/',
+                        tag: 'uniplay-welcome',
+                      });
+                    }
+                  });
+                }}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-purple-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-purple-700"
+              >
+                <BellRing className="h-3 w-3" />
+                <span>{t('pwaNotifications.enableBtn')}</span>
+              </button>
+            </div>
+          )}
 
           {activeMatches.length > 0 && (
             <div className="space-y-2 border-b border-emerald-200/80 bg-emerald-50/70 p-3 dark:border-emerald-500/20 dark:bg-emerald-500/10">

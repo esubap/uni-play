@@ -1,5 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
+  BellOff,
+  BellRing,
   Check,
   CheckCircle2,
   Eye,
@@ -31,6 +33,14 @@ import { AuthServiceError, changePasswordWithCurrent } from '@/services/authServ
 import { syncUserPreferences } from '@/services/profileService';
 import type { LanguageCode, ThemeMode } from '@/types';
 import { cn } from '@/utils/cn';
+import {
+  DEVICE_NOTIF_EVENT,
+  getDeviceNotificationPermission,
+  isDeviceNotificationsEnabled,
+  requestDeviceNotificationPermission,
+  setDeviceNotificationsEnabled,
+  showDeviceNotification,
+} from '@/utils/pwaNotifications';
 
 const PASSWORD_REGEX = /^.{8,}$/;
 
@@ -41,6 +51,43 @@ export function SettingsPage() {
   const { user, profile, signOut } = useAuth();
   const [syncedNotice, setSyncedNotice] = useState(false);
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  const [devicePerm, setDevicePerm] = useState(() => getDeviceNotificationPermission());
+  const [deviceNotifOn, setDeviceNotifOn] = useState(() => isDeviceNotificationsEnabled());
+
+  useEffect(() => {
+    const sync = () => {
+      setDevicePerm(getDeviceNotificationPermission());
+      setDeviceNotifOn(isDeviceNotificationsEnabled());
+    };
+    window.addEventListener(DEVICE_NOTIF_EVENT, sync);
+    return () => window.removeEventListener(DEVICE_NOTIF_EVENT, sync);
+  }, []);
+
+  const handleToggleDeviceNotifications = async () => {
+    if (devicePerm === 'unsupported' || devicePerm === 'denied') return;
+    if (devicePerm === 'default') {
+      const result = await requestDeviceNotificationPermission();
+      if (result === 'granted') {
+        void showDeviceNotification({
+          title: t('pwaNotifications.testTitle'),
+          body: t('pwaNotifications.testBody'),
+          url: '/settings',
+          tag: 'uniplay-enabled',
+        });
+      }
+      return;
+    }
+    const next = !deviceNotifOn;
+    setDeviceNotificationsEnabled(next);
+    if (next) {
+      void showDeviceNotification({
+        title: t('pwaNotifications.testTitle'),
+        body: t('pwaNotifications.testBody'),
+        url: '/settings',
+        tag: 'uniplay-enabled',
+      });
+    }
+  };
 
   const isStaff = Boolean(
     profile && ['moderator', 'admin', 'super_admin'].includes(profile.role)
@@ -322,6 +369,91 @@ export function SettingsPage() {
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* Phone & Browser Alerts */}
+      <section className="uni-card p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              {deviceNotifOn ? (
+                <BellRing className="h-5 w-5 text-emerald-500" />
+              ) : (
+                <BellOff className="h-5 w-5 text-purple-600 dark:text-violet-400" />
+              )}
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                {t('pwaNotifications.title')}
+              </h2>
+            </div>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              {t('pwaNotifications.subtitle')}
+            </p>
+            <p
+              className={cn(
+                'pt-1 text-xs font-semibold',
+                devicePerm === 'denied'
+                  ? 'text-rose-600 dark:text-rose-300'
+                  : deviceNotifOn
+                    ? 'text-emerald-600 dark:text-emerald-300'
+                    : 'text-slate-500 dark:text-slate-400'
+              )}
+            >
+              {devicePerm === 'unsupported'
+                ? t('pwaNotifications.statusUnsupported')
+                : devicePerm === 'denied'
+                  ? t('pwaNotifications.statusBlocked')
+                  : deviceNotifOn
+                    ? t('pwaNotifications.statusEnabled')
+                    : devicePerm === 'granted'
+                      ? t('pwaNotifications.statusDisabled')
+                      : t('pwaNotifications.statusPrompt')}
+            </p>
+          </div>
+
+          {devicePerm !== 'unsupported' && devicePerm !== 'denied' && (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleToggleDeviceNotifications()}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all',
+                  deviceNotifOn
+                    ? 'border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-navy-700 dark:bg-navy-800 dark:text-slate-200 dark:hover:bg-navy-700'
+                    : 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow-glow'
+                )}
+              >
+                {deviceNotifOn ? (
+                  <>
+                    <BellOff className="h-3.5 w-3.5" />
+                    <span>{t('pwaNotifications.disableBtn')}</span>
+                  </>
+                ) : (
+                  <>
+                    <BellRing className="h-3.5 w-3.5" />
+                    <span>{t('pwaNotifications.enableBtn')}</span>
+                  </>
+                )}
+              </button>
+
+              {deviceNotifOn && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    void showDeviceNotification({
+                      title: t('pwaNotifications.testTitle'),
+                      body: t('pwaNotifications.testBody'),
+                      url: '/',
+                      tag: `uniplay-test-${Date.now()}`,
+                    })
+                  }
+                  className="uni-btn-secondary px-3.5 py-2 text-xs"
+                >
+                  {t('pwaNotifications.testBtn')}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

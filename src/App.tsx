@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
@@ -135,6 +135,28 @@ function ScrollToTop() {
   return null;
 }
 
+function ServiceWorkerNavigationBridge() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; url?: string } | null;
+      if (data?.type === 'UNIPLAY_NOTIFICATION_CLICK' && data.url) {
+        navigate(data.url);
+      }
+    };
+
+    navigator.serviceWorker.addEventListener('message', onMessage);
+    return () => {
+      navigator.serviceWorker.removeEventListener('message', onMessage);
+    };
+  }, [navigate]);
+
+  return null;
+}
+
 export function App() {
   return (
     <AppErrorBoundary>
@@ -142,6 +164,7 @@ export function App() {
         <AuthProvider>
           <BrowserRouter>
             <ScrollToTop />
+            <ServiceWorkerNavigationBridge />
             <MainLayout>
               <Suspense fallback={<RouteFallback />}>
               <Routes>

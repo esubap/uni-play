@@ -953,5 +953,20 @@
       "pickToken": "{{dice}} bahe! Meeyii ifee mul'atu ykn qabduu armaan gadii tuqi.",
       "rollPrompt": "Jalqabuuf ykn itti fufuuf dabaree keetti daayisii darbadhu."
     }
+  },
+  "pwaNotifications": {
+    "title": "Beeksisa Bilbilaa fi Biraawuzarii",
+    "subtitle": "Ergaawwan haasawaa haaraa, afeerraa taphaa fi odeeffannoo taphaa baarii beeksisa bilbila keetii irratti argadhu.",
+    "enableBtn": "Beeksisa Bani",
+    "disableBtn": "Beeksisa Cufi",
+    "testBtn": "Beeksisa Yaalii Ergi",
+    "statusEnabled": "Beeksisni meeshaa banaadha",
+    "statusDisabled": "Beeksisni meeshaa dhaabbateera",
+    "statusPrompt": "Beeksisni amma iyyuu hin banamne",
+    "statusBlocked": "Qindaa'ina biraawuzarii keessatti cufameera — banuuf marsariitii kanaaf beeksisa eeyyami.",
+    "statusUnsupported": "Biraawuzariin kun beeksisa sirnaa hin deeggaru.",
+    "bellBanner": "Haasawaa fi afeerraa haaraaf beeksisa bilbilaa bani",
+    "testTitle": "Beeksisni Uni Play Hojjechaa Jira",
+    "testBody": "Amma irraa eegalee ergaawwan haaraa fi afeerraa taphaa baarii beeksisaa irratti argita!"
   }
 }

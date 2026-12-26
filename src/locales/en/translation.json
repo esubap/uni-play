@@ -953,5 +953,20 @@
       "pickToken": "Rolled {{dice}}! Tap a highlighted token or button below.",
       "rollPrompt": "Roll the dice on your turn to begin or advance."
     }
+  },
+  "pwaNotifications": {
+    "title": "Phone & Browser Alerts",
+    "subtitle": "Receive new chat messages, game invites, and match updates in your device notification bar.",
+    "enableBtn": "Enable Alerts",
+    "disableBtn": "Turn Off Alerts",
+    "testBtn": "Send Test Alert",
+    "statusEnabled": "Device alerts are active",
+    "statusDisabled": "Device alerts are paused",
+    "statusPrompt": "Alerts are not enabled yet",
+    "statusBlocked": "Blocked in browser settings — allow notifications for this site to enable alerts.",
+    "statusUnsupported": "System notifications are not supported on this browser.",
+    "bellBanner": "Turn on phone/browser alerts for new chats & invites",
+    "testTitle": "Uni Play Alerts Active",
+    "testBody": "You will now see new chat messages and game invites in your notification bar!"
   }
 }
