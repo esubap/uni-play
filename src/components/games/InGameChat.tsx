@@ -23,6 +23,7 @@ import {
 } from '@/services/chatService';
 import type { ChatMessage, GameSession } from '@/types';
 import { cn } from '@/utils/cn';
+import { setActiveChatConversationId } from '@/utils/pwaNotifications';
 
 interface InGameChatProps {
   session: GameSession | null;
@@ -48,6 +49,7 @@ export function InGameChat({ session }: InGameChatProps) {
   const openRef = useRef(open);
   openRef.current = open;
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const composerRef = useRef<HTMLTextAreaElement | null>(null);
   const isNearBottomRef = useRef(true);
   const sendTypingRef = useRef<(() => void) | null>(null);
   const typingTimerRef = useRef<number | null>(null);
@@ -211,6 +213,20 @@ export function InGameChat({ session }: InGameChatProps) {
   }, [conversationId, syncRead, user]);
 
   // When opening chat, jump straight to bottom and mark read
+  useEffect(() => {
+    setActiveChatConversationId(open && conversationId ? conversationId : null);
+    return () => {
+      setActiveChatConversationId(null);
+    };
+  }, [conversationId, open]);
+
+  useEffect(() => {
+    const el = composerRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 108)}px`;
+  }, [inputText]);
+
   useEffect(() => {
     if (!open || !conversationId) return;
     window.requestAnimationFrame(() => {
@@ -381,7 +397,9 @@ export function InGameChat({ session }: InGameChatProps) {
                               <span className="truncate">{msg.file_name || t('chat.documentLabel')}</span>
                             </a>
                           )}
-                          {msg.content && <p className="break-words">{msg.content}</p>}
+                          {msg.content && (
+                            <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                          )}
                         </>
                       </div>
                       <div className="mt-0.5 flex items-center gap-1 px-1 text-[9px] text-slate-400">
@@ -449,17 +467,33 @@ export function InGameChat({ session }: InGameChatProps) {
           {/* Input Form */}
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-slate-200 p-2.5 dark:border-navy-700"
+            className="flex items-end gap-2 border-t border-slate-200 p-2.5 dark:border-navy-700"
           >
-            <input
-              type="text"
+            <textarea
+              ref={composerRef}
+              rows={1}
               value={inputText}
               onChange={(e) => {
                 setInputText(e.target.value);
                 sendTypingRef.current?.();
+                const el = e.currentTarget;
+                el.style.height = 'auto';
+                el.style.height = `${Math.min(el.scrollHeight, 108)}px`;
+              }}
+              onKeyDown={(e) => {
+                if (
+                  e.key === 'Enter' &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing &&
+                  typeof window !== 'undefined' &&
+                  !window.matchMedia('(pointer: coarse)').matches
+                ) {
+                  e.preventDefault();
+                  void handleSubmit(e as unknown as FormEvent);
+                }
               }}
               placeholder={t('chat.messagePlaceholder')}
-              className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-[16px] text-slate-900 outline-none focus:border-purple-600 dark:border-navy-700 dark:bg-navy-800 dark:text-white sm:text-xs"
+              className="min-h-[38px] max-h-[108px] min-w-0 flex-1 resize-none overflow-y-auto rounded-2xl border border-slate-300 bg-white px-3 py-2 text-[16px] leading-5 text-slate-900 outline-none focus:border-purple-600 dark:border-navy-700 dark:bg-navy-800 dark:text-white sm:text-xs sm:leading-4"
             />
             <button
               type="submit"

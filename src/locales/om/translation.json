@@ -967,6 +967,11 @@
     "statusUnsupported": "Biraawuzariin kun beeksisa sirnaa hin deeggaru.",
     "bellBanner": "Haasawaa fi afeerraa haaraaf beeksisa bilbilaa bani",
     "testTitle": "Beeksisni Uni Play Hojjechaa Jira",
-    "testBody": "Amma irraa eegalee ergaawwan haaraa fi afeerraa taphaa baarii beeksisaa irratti argita!"
+    "testBody": "Amma irraa eegalee ergaawwan haaraa fi afeerraa taphaa baarii beeksisaa irratti argita!",
+    "replyBtn": "Deebisi",
+    "markReadBtn": "Akka dubbifametti mallatteessi",
+    "replyPlaceholder": "Deebii ariifataa barreessi...",
+    "replySent": "Deebiin ergameera!",
+    "newMessageLabel": "Ergaa Haaraa"
   }
 }

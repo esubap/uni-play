@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { UniPlayLogo } from '@/components/branding/UniPlayLogo';
 import { ActiveMatchBanner } from '@/components/common/ActiveMatchBanner';
 import { GameInviteBanner } from '@/components/common/GameInviteBanner';
+import { IncomingMessagePopup } from '@/components/common/IncomingMessagePopup';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { useAuth } from '@/hooks/useAuth';
@@ -91,6 +92,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-navy-900 dark:text-slate-100">
       <Navbar />
+      <IncomingMessagePopup />
       {isMaintenance && isSuperAdmin && (
         <div className="border-b border-amber-400/50 bg-gradient-to-r from-amber-500/20 via-purple-600/20 to-rose-500/20 px-4 py-2 text-xs font-bold text-amber-900 dark:text-amber-200">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">

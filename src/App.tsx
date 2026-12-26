@@ -4,7 +4,10 @@ import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-ro
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
+import { useAuth } from '@/hooks/useAuth';
 import { MainLayout } from '@/layouts/MainLayout';
+import { markConversationRead, sendChatMessage } from '@/services/chatService';
+import { markNotificationRead } from '@/services/socialService';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -137,14 +140,52 @@ function ScrollToTop() {
 
 function ServiceWorkerNavigationBridge() {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
 
     const onMessage = (event: MessageEvent) => {
-      const data = event.data as { type?: string; url?: string } | null;
-      if (data?.type === 'UNIPLAY_NOTIFICATION_CLICK' && data.url) {
+      const data = event.data as {
+        type?: string;
+        action?: string;
+        url?: string;
+        conversationId?: string | null;
+        notificationId?: string | null;
+        replyText?: string;
+      } | null;
+
+      if (!data) return;
+
+      if (data.type === 'UNIPLAY_NOTIFICATION_CLICK' && data.url) {
         navigate(data.url);
+        return;
+      }
+
+      if (data.type === 'UNIPLAY_NOTIFICATION_ACTION') {
+        if (data.action === 'mark_read' && user) {
+          if (data.conversationId) {
+            void markConversationRead(data.conversationId, user.id);
+          } else if (data.notificationId) {
+            void markNotificationRead(data.notificationId).then(() => {
+              window.dispatchEvent(new CustomEvent('uniplay:notifications-changed'));
+            });
+          }
+          return;
+        }
+
+        if (data.action === 'reply' && data.replyText && data.conversationId && user) {
+          void sendChatMessage({
+            conversationId: data.conversationId,
+            senderId: user.id,
+            content: data.replyText,
+          }).then(() => markConversationRead(data.conversationId!, user.id));
+          return;
+        }
+
+        if (data.url) {
+          navigate(data.url);
+        }
       }
     };
 
@@ -152,7 +193,7 @@ function ServiceWorkerNavigationBridge() {
     return () => {
       navigator.serviceWorker.removeEventListener('message', onMessage);
     };
-  }, [navigate]);
+  }, [navigate, user]);
 
   return null;
 }

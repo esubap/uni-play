@@ -21,8 +21,11 @@ import type { GameSession, NotificationItem } from '@/types';
 import { cn } from '@/utils/cn';
 import {
   DEVICE_NOTIF_EVENT,
+  getActiveChatConversationId,
   getDeviceNotificationPermission,
+  INCOMING_CHAT_POPUP_EVENT,
   isDeviceNotificationsEnabled,
+  parseConversationIdFromLink,
   requestDeviceNotificationPermission,
   showDeviceNotification,
 } from '@/utils/pwaNotifications';
@@ -50,26 +53,61 @@ export function NotificationsBell() {
     return () => window.removeEventListener(DEVICE_NOTIF_EVENT, syncPref);
   }, []);
 
-  const maybeAlertDevice = useCallback((item: NotificationItem) => {
-    if (item.is_read) return;
-    if (notifiedIdsRef.current.has(item.id)) return;
-    notifiedIdsRef.current.add(item.id);
-    if (!isDeviceNotificationsEnabled()) return;
+  const maybeAlertDevice = useCallback(
+    (item: NotificationItem) => {
+      if (item.is_read) return;
+      if (notifiedIdsRef.current.has(item.id)) return;
+      notifiedIdsRef.current.add(item.id);
 
-    const viewingChatInForeground =
-      typeof document !== 'undefined' &&
-      document.visibilityState === 'visible' &&
-      item.type === 'message' &&
-      window.location.pathname === '/chat';
-    if (viewingChatInForeground) return;
+      const convId =
+        item.type === 'message' ? parseConversationIdFromLink(item.link) : null;
+      const isViewingThisConv =
+        Boolean(convId) &&
+        getActiveChatConversationId() === convId &&
+        (window.location.pathname === '/chat' ||
+          window.location.pathname.startsWith('/games/'));
+      const isTabVisible =
+        typeof document !== 'undefined' && document.visibilityState === 'visible';
 
-    void showDeviceNotification({
-      title: item.title,
-      body: item.body,
-      url: item.link || '/',
-      tag: `uniplay-${item.id}`,
-    });
-  }, []);
+      if (item.type === 'message' && !isViewingThisConv && isTabVisible) {
+        window.dispatchEvent(
+          new CustomEvent(INCOMING_CHAT_POPUP_EVENT, {
+            detail: { notification: item, conversationId: convId },
+          })
+        );
+      }
+
+      if (!isDeviceNotificationsEnabled()) return;
+      if (isViewingThisConv && isTabVisible) return;
+
+      const actions =
+        item.type === 'message'
+          ? [
+              {
+                action: 'reply',
+                title: t('pwaNotifications.replyBtn'),
+                type: 'text' as const,
+                placeholder: t('pwaNotifications.replyPlaceholder'),
+              },
+              {
+                action: 'mark_read',
+                title: t('pwaNotifications.markReadBtn'),
+              },
+            ]
+          : undefined;
+
+      void showDeviceNotification({
+        title: item.title,
+        body: item.body,
+        url: item.link || '/',
+        tag: convId ? `uniplay-conv-${convId}` : `uniplay-${item.id}`,
+        conversationId: convId,
+        notificationId: item.id,
+        actions,
+      });
+    },
+    [t]
+  );
 
   const loadList = useCallback(async () => {
     if (!user) {

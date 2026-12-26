@@ -967,6 +967,11 @@
     "statusUnsupported": "System notifications are not supported on this browser.",
     "bellBanner": "Turn on phone/browser alerts for new chats & invites",
     "testTitle": "Uni Play Alerts Active",
-    "testBody": "You will now see new chat messages and game invites in your notification bar!"
+    "testBody": "You will now see new chat messages and game invites in your notification bar!",
+    "replyBtn": "Reply",
+    "markReadBtn": "Mark as read",
+    "replyPlaceholder": "Write a quick reply...",
+    "replySent": "Reply sent!",
+    "newMessageLabel": "New Message"
   }
 }

@@ -1,5 +1,29 @@
 const DEVICE_NOTIF_PREF_KEY = 'uni-play-device-notifications';
 export const DEVICE_NOTIF_EVENT = 'uniplay:device-notif-pref-changed';
+export const INCOMING_CHAT_POPUP_EVENT = 'uniplay:incoming-message-popup';
+
+let activeChatConversationId: string | null = null;
+
+export function setActiveChatConversationId(conversationId: string | null): void {
+  activeChatConversationId = conversationId;
+}
+
+export function getActiveChatConversationId(): string | null {
+  return activeChatConversationId;
+}
+
+export function parseConversationIdFromLink(
+  link: string | null | undefined
+): string | null {
+  if (!link) return null;
+  try {
+    const url = new URL(link, 'https://uni-play.local');
+    if (!url.pathname.startsWith('/chat')) return null;
+    return url.searchParams.get('conv');
+  } catch {
+    return null;
+  }
+}
 
 export type DeviceNotificationState =
   | 'granted'
@@ -50,11 +74,21 @@ export async function requestDeviceNotificationPermission(): Promise<DeviceNotif
   }
 }
 
+export interface DeviceNotificationAction {
+  action: string;
+  title: string;
+  type?: 'button' | 'text';
+  placeholder?: string;
+}
+
 export interface DeviceAlertPayload {
   title: string;
   body: string;
   url?: string;
   tag?: string;
+  conversationId?: string | null;
+  notificationId?: string | null;
+  actions?: DeviceNotificationAction[];
 }
 
 export async function showDeviceNotification(
@@ -71,13 +105,23 @@ export async function showDeviceNotification(
         new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 800)),
       ]);
       if (registration && 'showNotification' in registration) {
-        await registration.showNotification(payload.title, {
+        const options: NotificationOptions & {
+          actions?: DeviceNotificationAction[];
+        } = {
           body: payload.body,
           icon: '/icon-192.png',
           badge: '/icon-192.png',
           tag: payload.tag,
-          data: { url: targetUrl },
-        });
+          data: {
+            url: targetUrl,
+            conversationId: payload.conversationId ?? null,
+            notificationId: payload.notificationId ?? null,
+          },
+        };
+        if (payload.actions && payload.actions.length > 0) {
+          options.actions = payload.actions;
+        }
+        await registration.showNotification(payload.title, options);
         return true;
       }
     }

@@ -82,6 +82,7 @@ import type {
   UserProfile,
 } from '@/types';
 import { cn } from '@/utils/cn';
+import { setActiveChatConversationId } from '@/utils/pwaNotifications';
 
 const QUICK_EMOJIS = ['😊', '😂', '🔥', '🎮', '👏', '👍', '🎉', '☕', '❤️', '🙌'];
 
@@ -165,7 +166,7 @@ export function ChatPage() {
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const docInputRef = useRef<HTMLInputElement | null>(null);
-  const composerInputRef = useRef<HTMLInputElement | null>(null);
+  const composerInputRef = useRef<HTMLTextAreaElement | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const liveVideoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -273,7 +274,16 @@ export function ChatPage() {
     };
   }, [refreshConversations, user]);
 
-  // Open conversation directly if ?conv=... was passed (e.g., from NotificationsBell)
+  // Auto-resize multi-line composer up to ~5 lines (Telegram style), then scroll inside
+  useEffect(() => {
+    const ta = composerInputRef.current;
+    if (!ta) return;
+    ta.style.height = 'auto';
+    const maxHeight = 132;
+    ta.style.height = `${Math.min(ta.scrollHeight, maxHeight)}px`;
+  }, [msgText, activeConv]);
+
+  // Open conversation directly if ?conv=... was passed (e.g., from NotificationsBell or popup)
   useEffect(() => {
     const convParam = searchParams.get('conv');
     if (!convParam || conversations.length === 0) return;
@@ -281,9 +291,14 @@ export function ChatPage() {
     if (found) {
       setActiveConv(found);
       setTab('chat');
+      const focusReply = searchParams.get('focusReply') === '1';
       const next = new URLSearchParams(searchParams);
       next.delete('conv');
+      next.delete('focusReply');
       setSearchParams(next, { replace: true });
+      if (focusReply) {
+        window.setTimeout(() => composerInputRef.current?.focus(), 120);
+      }
     }
   }, [conversations, searchParams, setSearchParams]);
 
@@ -341,6 +356,25 @@ export function ChatPage() {
 
   // Active conversation message loading, Realtime subscription & fallback poll
   const activeConvId = activeConv?.conversation_id ?? null;
+
+  useEffect(() => {
+    setActiveChatConversationId(activeConvId);
+    return () => {
+      setActiveChatConversationId(null);
+    };
+  }, [activeConvId]);
+
+  // Handle ?markRead=<convId> when opened from a device notification button
+  useEffect(() => {
+    const markReadId = searchParams.get('markRead');
+    if (!markReadId || !user) return;
+    void markConversationRead(markReadId, user.id).then(() => {
+      void refreshConversations();
+    });
+    const next = new URLSearchParams(searchParams);
+    next.delete('markRead');
+    setSearchParams(next, { replace: true });
+  }, [refreshConversations, searchParams, setSearchParams, user]);
 
   useEffect(() => {
     if (!activeConvId || !user) {
@@ -2216,7 +2250,7 @@ export function ChatPage() {
                     </div>
                   )}
 
-                  <div className="flex items-center gap-1.5 sm:gap-2">
+                  <div className="flex items-end gap-1.5 sm:gap-2">
                     <button
                       type="button"
                       onClick={() => setShowEmojiBar((prev) => !prev)}
@@ -2226,16 +2260,28 @@ export function ChatPage() {
                       <Smile className="h-5 w-5" />
                     </button>
 
-                    <input
+                    <textarea
                       ref={composerInputRef}
-                      type="text"
+                      rows={1}
                       value={msgText}
                       onChange={(e) => {
                         setMsgText(e.target.value);
                         sendTypingRef.current?.();
                       }}
+                      onKeyDown={(e) => {
+                        if (
+                          e.key === 'Enter' &&
+                          !e.shiftKey &&
+                          !e.nativeEvent.isComposing &&
+                          typeof window !== 'undefined' &&
+                          !window.matchMedia('(pointer: coarse)').matches
+                        ) {
+                          e.preventDefault();
+                          void handleSend(e as unknown as FormEvent);
+                        }
+                      }}
                       placeholder={t('chat.messagePlaceholder')}
-                      className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-[16px] text-slate-900 outline-none focus:border-purple-600 dark:border-navy-700 dark:bg-navy-800 dark:text-white sm:text-sm"
+                      className="min-h-[40px] max-h-[132px] min-w-0 flex-1 resize-none overflow-y-auto rounded-2xl border border-slate-300 bg-white px-3.5 py-2 text-[16px] leading-5 text-slate-900 outline-none focus:border-purple-600 dark:border-navy-700 dark:bg-navy-800 dark:text-white sm:text-sm sm:leading-5"
                     />
 
                     {/* Right side: Attachment FIRST, Hold-to-Record Mic/Video SECOND */}
